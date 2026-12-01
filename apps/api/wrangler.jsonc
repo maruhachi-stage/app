@@ -14,7 +14,7 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "local-database",
+      "database_name": "maruhachi-stage-db",
       "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "d1/migrations",
     },

@@ -1,6 +1,6 @@
 import type { Context } from 'hono'
-import { z } from 'zod'
 import {
+  cancelReservationRequestSchema,
   quoteRequestSchema,
   holdRequestSchema,
   createReservationRequestSchema,
@@ -130,7 +130,7 @@ export class ReservationController {
     let email: string | undefined
     if (!c.get('session')) {
       const body = await c.req.json().catch(() => ({ email: '' }))
-      email = z.object({ email: z.string().email() }).parse(body).email
+      email = cancelReservationRequestSchema.parse(body).email
     }
     const r = await this.call(() =>
       this.service.cancel(code, c.get('session')?.memberId ?? null, email),

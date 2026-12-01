@@ -1,11 +1,9 @@
 import type { Context } from 'hono'
-import { z } from 'zod'
+import { posSaleRequestSchema } from '#application/dto/pos-dto.js'
 import { AppError } from '#domain/errors/appError.js'
 import type { PosService } from '#application/services/pos-service.js'
 import type { AppEnv } from '#types.js'
 import { successResponse } from '#presentation/response.js'
-
-const paymentMethods = ['cash', 'card', 'qr'] as const
 
 export class PosController {
   constructor(private readonly posService: PosService) {}
@@ -21,20 +19,7 @@ export class PosController {
     const body = await context.req.json().catch(() => {
       throw new AppError('VALIDATION_ERROR', 'Invalid JSON')
     })
-    const data = z
-      .object({
-        paymentMethod: z.enum(paymentMethods),
-        items: z
-          .array(
-            z.object({
-              productId: z.number().int().positive(),
-              quantity: z.number().int().min(1).max(99),
-            }),
-          )
-          .min(1)
-          .max(50),
-      })
-      .parse(body)
+    const data = posSaleRequestSchema.parse(body)
     const items = Array.from(
       data.items.reduce((map, item) => {
         map.set(item.productId, (map.get(item.productId) ?? 0) + item.quantity)

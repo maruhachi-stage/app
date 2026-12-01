@@ -1,4 +1,5 @@
 import { z } from 'zod'
+export const cancelReservationRequestSchema = z.object({ email: z.string().email() })
 export const quoteRequestSchema = z.object({
   scheduleId: z.number().int().positive(),
   ticketCounts: z.object({

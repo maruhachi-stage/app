@@ -33,30 +33,45 @@ export type StaffChangePasswordRequestDTO = z.infer<typeof staffChangePasswordRe
 export type StaffCreateAccountRequestDTO = z.infer<typeof staffCreateAccountRequestSchema>
 export type StaffUpdateAccountRequestDTO = z.infer<typeof staffUpdateAccountRequestSchema>
 
-export type StaffProfileDTO = {
-  id: number
-  userId: string
-  displayName: string
-  roleId: number
-  roleName: string | undefined
-  permissions: readonly string[]
-}
+export const staffProfileSchema = z.object({
+  id: z.number().int(),
+  userId: z.string(),
+  displayName: z.string(),
+  roleId: z.number().int(),
+  roleName: z.string().optional(),
+  permissions: z.array(z.string()).readonly(),
+})
 
-export type StaffAccountDTO = StaffProfileDTO & {
-  email: string
-  status: string
-  lastLoginAt: string | null
-}
+export const staffAccountSchema = staffProfileSchema.extend({
+  email: z.string(),
+  status: z.string(),
+  lastLoginAt: z.string().nullable(),
+})
+export const staffLoginResponseSchema = z.object({
+  otpRequired: z.literal(true),
+  expiresInSec: z.number().int(),
+})
+export const staffVerifyOtpResponseSchema = z.object({
+  authenticated: z.literal(true),
+  staff: staffProfileSchema,
+})
+export const staffMeResponseSchema = z.union([
+  z.object({ authenticated: z.literal(false) }),
+  staffVerifyOtpResponseSchema,
+])
+export const staffResendOtpResponseSchema = z.object({
+  resent: z.literal(true),
+  expiresInSec: z.number().int(),
+})
+export const staffLogoutResponseSchema = z.object({ loggedOut: z.literal(true) })
+export const staffChangePasswordResponseSchema = z.object({ changed: z.literal(true) })
+export const staffAccountsResponseSchema = z.object({ accounts: z.array(staffAccountSchema) })
+export const staffCreateAccountResponseSchema = z.object({ id: z.number().int() })
+export const staffUpdateAccountResponseSchema = z.object({ updated: z.literal(true) })
+export const staffResetOtpResponseSchema = z.object({ reset: z.literal(true) })
 
-export type StaffLoginResponseDTO = {
-  otpRequired: true
-  expiresInSec: number
-}
-
-export type StaffVerifyOtpResponseDTO = {
-  authenticated: true
-  staff: StaffProfileDTO
-}
-
-export type StaffMeResponseDTO =
-  { authenticated: false } | { authenticated: true; staff: StaffProfileDTO }
+export type StaffProfileDTO = z.infer<typeof staffProfileSchema>
+export type StaffAccountDTO = z.infer<typeof staffAccountSchema>
+export type StaffLoginResponseDTO = z.infer<typeof staffLoginResponseSchema>
+export type StaffVerifyOtpResponseDTO = z.infer<typeof staffVerifyOtpResponseSchema>
+export type StaffMeResponseDTO = z.infer<typeof staffMeResponseSchema>

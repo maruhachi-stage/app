@@ -25,7 +25,8 @@ DI → Application / Infrastructure
 
 | Path                                  | 配置するもの                              |
 | ------------------------------------- | ----------------------------------------- |
-| `src/app.ts`                          | HonoアプリとRoute定義                     |
+| `src/app.ts`                          | Honoアプリ、MiddlewareとRouteの登録       |
+| `src/presentation/openapi/routes.ts`  | 業務APIのルート、権限、Handler、公開仕様  |
 | `src/worker.ts`                       | Workers entry point（fetch/scheduled）    |
 | `src/presentation/routes/`            | API prefixを持たないルート（`/images/*`） |
 | `src/presentation/controllers/`       | HTTP入力とレスポンス変換                  |
@@ -68,6 +69,9 @@ DI → Application / Infrastructure
 ## 各層のルール
 
 ### Presentation
+
+- 業務APIの追加は `openapi/routes.ts` にメソッド、パス、Handler、必要な権限、公開仕様をまとめて記述する。同じ定義からHonoへの登録とOpenAPIの生成を行う。
+- request bodyとスタッフ系responseは `application/dto/` のZod schemaを `openapi/schemas.ts` で公開する。成功レスポンスは標準で `{ data, meta }` を返し、ヘルスチェックは素のJSONを返す。
 
 - ControllerはHTTP入力の取得と検証、HTTPレスポンスへの変換を行う。
 - MiddlewareはHTTPに共通する処理だけを持つ。

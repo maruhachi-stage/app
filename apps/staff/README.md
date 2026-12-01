@@ -8,6 +8,7 @@ npm の依存関係はリポジトリルートで `npm.cmd install` を1回実�
 
 - ログイン（ユーザーID・パスワード・メールOTP）
 - トップ（管理メニューのタイル。メニューは `app/config/admin-menu.ts` で定義し、未実装の画面は `/coming-soon/:menuKey` へ遷移）
+- ユーザ管理・ロール管理・料金設定（`/users`、`/roles`、`/pricing`）。API（#83）ができるまでは各 feature の `mock/` のダミーデータを表示し、保存などの操作は画面上だけに反映する
 - ダッシュボード（`/dashboard`）
 - 座席レイアウト（`/seat-layouts`）
 

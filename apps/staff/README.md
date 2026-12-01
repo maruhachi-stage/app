@@ -7,8 +7,11 @@ npm の依存関係はリポジトリルートで `npm.cmd install` を1回実�
 ## 主な画面
 
 - ログイン（ユーザーID・パスワード・メールOTP）
-- ダッシュボード
-- 座席レイアウト
+- トップ（管理メニューのタイル。メニューは `app/config/admin-menu.ts` で定義し、未実装の画面は `/coming-soon/:menuKey` へ遷移）
+- ダッシュボード（`/dashboard`）
+- 座席レイアウト（`/seat-layouts`）
+
+画面デザインは Figma（hal-cinema）に合わせています。現在はダークテーマ固定で、`app/config/theme.ts` の `FIXED_THEME_MODE` を `null` にするとテーマ切り替えが戻ります。
 
 ## Development
 

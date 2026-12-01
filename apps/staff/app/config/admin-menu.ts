@@ -11,7 +11,7 @@ export type AdminMenuItem = {
 
 export const ADMIN_MENU = [
     { key: 'works', label: '映画・演劇管理', path: '/works', available: false },
-    { key: 'users', label: 'ユーザ管理', path: '/users', available: false },
+    { key: 'users', label: 'ユーザ管理', path: '/users', available: true },
     { key: 'reservations', label: '予約管理', path: '/reservations', available: false },
     {
         key: 'screen-schedules',
@@ -21,8 +21,8 @@ export const ADMIN_MENU = [
     },
     { key: 'merchandise', label: '物販在庫', path: '/merchandise', available: false },
     { key: 'sales', label: '売上管理', path: '/sales', available: false },
-    { key: 'pricing', label: '料金設定', path: '/pricing', available: false },
-    { key: 'roles', label: 'ロール管理', path: '/roles', available: false },
+    { key: 'pricing', label: '料金設定', path: '/pricing', available: true },
+    { key: 'roles', label: 'ロール管理', path: '/roles', available: true },
 ] as const satisfies readonly AdminMenuItem[]
 
 export type AdminMenuKey = (typeof ADMIN_MENU)[number]['key']

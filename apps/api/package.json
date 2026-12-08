@@ -31,7 +31,7 @@
   },
   "dependencies": {
     "@hono/swagger-ui": "^0.6.3",
-    "drizzle-orm": "^1.0.0-rc.4",
+    "drizzle-orm": "^1.0.0-rc.6",
     "hono": "^4.13.23",
     "resend": "^6.42.0",
     "zod": "^4.3.6"

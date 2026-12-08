@@ -9,7 +9,14 @@ import {
 const settings = (): PricingSettings => ({
     effectiveFrom: '2026-12-15',
     tickets: [
-        { id: 'general', label: '一般', condition: '', movie: 1900, playS: 7500, playA: 5500 },
+        {
+            id: 'general',
+            label: '一般',
+            condition: '',
+            price: 1900,
+            lateNight: 950,
+            lateNightA: 1450,
+        },
     ],
     surcharges: [{ id: '3d', label: '3D上映', amount: 400 }],
     serviceDays: [
@@ -51,10 +58,10 @@ describe('validatePricing', () => {
 
     it('不正な金額の箇所を示す', () => {
         const value = settings()
-        value.tickets[0].playA = -100
+        value.tickets[0].lateNightA = -100
         value.merchandise[0].price = Number.NaN
         expect(validatePricing(value)).toEqual([
-            '一般（演劇 A席）の料金が正しくありません',
+            '一般（深夜A席）の料金が正しくありません',
             'ポップコーン 塩 Mの販売価格が正しくありません',
         ])
     })

@@ -21,7 +21,7 @@ export function PermissionTable({ roleName, permissions, onToggle }: PermissionT
                     <tr>
                         <th>機能</th>
                         {PERMISSION_ACTIONS.map((action) => (
-                            <th key={action.key} className="w-1/5 text-center">
+                            <th key={action.key} className="w-1/4 text-center">
                                 {action.label}
                             </th>
                         ))}

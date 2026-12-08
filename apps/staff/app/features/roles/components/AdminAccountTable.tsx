@@ -26,7 +26,6 @@ export function AdminAccountTable({
             <table className="admin-table">
                 <thead>
                     <tr>
-                        <th>名前</th>
                         <th>メールアドレス</th>
                         <th>ロール</th>
                         <th>最終ログイン</th>
@@ -37,11 +36,10 @@ export function AdminAccountTable({
                 <tbody>
                     {accounts.map((account) => (
                         <tr key={account.id}>
-                            <td className="font-bold whitespace-nowrap">{account.name}</td>
-                            <td>{account.email}</td>
+                            <td className="font-bold">{account.email}</td>
                             <td>
                                 <select
-                                    aria-label={`${account.name}のロール`}
+                                    aria-label={`${account.email}のロール`}
                                     value={account.roleId}
                                     disabled={account.status === 'disabled'}
                                     onChange={(event) =>
@@ -86,7 +84,7 @@ export function AdminAccountTable({
                     {accounts.length === 0 && (
                         <tr>
                             <td
-                                colSpan={6}
+                                colSpan={5}
                                 className="py-10 text-center text-admin-muted-foreground"
                             >
                                 該当する管理者がいません

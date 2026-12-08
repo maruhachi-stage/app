@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { ErrorMessage, LoadingMessage } from '~/components/ui/AsyncState'
 import { PageHeader } from '~/components/ui/PageHeader'
 import { MemberDetailDialog } from '~/features/users/components/MemberDetailDialog'
-import { MEMBER_STATUS_LABELS, type Member } from '~/features/users/domain/member'
+import type { Member } from '~/features/users/domain/member'
 import { useMembers } from '~/features/users/hooks/useMembers'
 import { formatDate } from '~/lib/format'
 
@@ -47,7 +47,6 @@ export function UsersPage() {
                         <table className="admin-table">
                             <thead>
                                 <tr>
-                                    <th className="w-12 text-center">状態</th>
                                     <th>ユーザーID</th>
                                     <th>ユーザー名</th>
                                     <th>メールアドレス</th>
@@ -58,9 +57,6 @@ export function UsersPage() {
                             <tbody>
                                 {members.map((member) => (
                                     <tr key={member.id}>
-                                        <td className="text-center">
-                                            <StatusDot status={member.status} />
-                                        </td>
                                         <td>{member.id}</td>
                                         <td className="font-bold">{member.name}</td>
                                         <td>{member.email}</td>
@@ -79,7 +75,7 @@ export function UsersPage() {
                                 {members.length === 0 && (
                                     <tr>
                                         <td
-                                            colSpan={6}
+                                            colSpan={5}
                                             className="py-10 text-center text-admin-muted-foreground"
                                         >
                                             該当するユーザーがいません
@@ -94,17 +90,5 @@ export function UsersPage() {
 
             {selected && <MemberDetailDialog member={selected} onClose={() => setSelected(null)} />}
         </>
-    )
-}
-
-function StatusDot({ status }: { status: Member['status'] }) {
-    const label = MEMBER_STATUS_LABELS[status]
-    return (
-        <span
-            role="img"
-            aria-label={label}
-            title={label}
-            className={`inline-block size-2.5 rounded-full ${status === 'active' ? 'bg-admin-success' : 'bg-admin-muted-foreground/50'}`}
-        />
     )
 }

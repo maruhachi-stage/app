@@ -1,20 +1,20 @@
-/** 料金設定画面の型と入力チェック（Figma の料金設定画面に合わせる）。金額はすべて税込。 */
+/** 料金設定画面の型と入力チェック（項目は Issue #82 の表に合わせる）。金額はすべて税込。 */
 
 export type TicketPrice = {
     id: string
     label: string
     condition: string
-    movie: number
-    playS: number
-    playA: number
+    price: number
+    lateNight: number
+    lateNightA: number
 }
 
-export type TicketPriceColumn = 'movie' | 'playS' | 'playA'
+export type TicketPriceColumn = 'price' | 'lateNight' | 'lateNightA'
 
 export const TICKET_PRICE_COLUMNS: readonly { key: TicketPriceColumn; label: string }[] = [
-    { key: 'movie', label: '映画' },
-    { key: 'playS', label: '演劇 S席' },
-    { key: 'playA', label: '演劇 A席' },
+    { key: 'price', label: '料金' },
+    { key: 'lateNight', label: '深夜5割' },
+    { key: 'lateNightA', label: '深夜A席' },
 ]
 
 export type Surcharge = {
@@ -83,5 +83,5 @@ export function validatePricing(settings: PricingSettings): string[] {
 }
 
 export function createTicketPrice(id: string): TicketPrice {
-    return { id, label: '', condition: '', movie: 0, playS: 0, playA: 0 }
+    return { id, label: '', condition: '', price: 0, lateNight: 0, lateNightA: 0 }
 }

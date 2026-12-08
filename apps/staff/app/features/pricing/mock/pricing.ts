@@ -1,55 +1,62 @@
 import type { PricingSettings } from '~/features/pricing/domain/pricing'
 
-/** 画面確認用のダミー料金（Figma の値。#83 で料金 API ができたら削除する）。 */
+/** 画面確認用のダミー料金（Figma・Issue #82 をもとにした値。#83 で料金 API ができたら削除する）。 */
 export const mockPricingSettings: PricingSettings = {
     effectiveFrom: '2026-12-15',
     tickets: [
-        { id: 'general', label: '一般', condition: '', movie: 1900, playS: 7500, playA: 5500 },
+        {
+            id: 'general',
+            label: '一般',
+            condition: '',
+            price: 1900,
+            lateNight: 950,
+            lateNightA: 1450,
+        },
         {
             id: 'university',
             label: '大学生・専門学生',
             condition: '学生証の提示が必要',
-            movie: 1500,
-            playS: 6000,
-            playA: 4500,
+            price: 1500,
+            lateNight: 750,
+            lateNightA: 1250,
         },
         {
             id: 'highschool',
             label: '高校生',
             condition: '学生証の提示が必要',
-            movie: 1000,
-            playS: 4000,
-            playA: 3000,
+            price: 1000,
+            lateNight: 500,
+            lateNightA: 1000,
         },
         {
             id: 'child',
             label: '小人',
             condition: '3歳〜中学生',
-            movie: 1000,
-            playS: 3000,
-            playA: 2000,
+            price: 1000,
+            lateNight: 500,
+            lateNightA: 1000,
         },
         {
             id: 'senior',
             label: 'シニア',
             condition: '60歳以上',
-            movie: 1300,
-            playS: 6500,
-            playA: 5000,
+            price: 1300,
+            lateNight: 650,
+            lateNightA: 1150,
         },
         {
             id: 'disability',
             label: '障がい者割引',
             condition: '手帳提示・付添1名まで同額',
-            movie: 1000,
-            playS: 3800,
-            playA: 2800,
+            price: 1000,
+            lateNight: 500,
+            lateNightA: 1000,
         },
     ],
     surcharges: [
         { id: '3d', label: '3D上映', amount: 400 },
         { id: 'premium', label: 'プレミアムシート', amount: 1000 },
-        { id: 'pair', label: 'ペアシート（2名）', amount: 1000 },
+        { id: 'pair', label: 'ペアシート', amount: 1000 },
     ],
     serviceDays: [
         {

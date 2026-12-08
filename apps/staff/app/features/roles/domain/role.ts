@@ -1,4 +1,4 @@
-/** ロール管理画面の型と業務ルール（Figma のロール管理画面に合わせる）。 */
+/** ロール管理画面の型と業務ルール（項目は Issue #82 の表に合わせる）。 */
 
 export const PERMISSION_FEATURES = [
     { key: 'works', label: '映画・演劇管理' },
@@ -15,8 +15,7 @@ export type PermissionFeature = (typeof PERMISSION_FEATURES)[number]['key']
 
 export const PERMISSION_ACTIONS = [
     { key: 'view', label: '閲覧' },
-    { key: 'edit', label: '登録・編集' },
-    { key: 'delete', label: '削除' },
+    { key: 'edit', label: '編集' },
 ] as const
 
 export type PermissionAction = (typeof PERMISSION_ACTIONS)[number]['key']
@@ -35,7 +34,6 @@ export type AdminAccountStatus = 'active' | 'invited' | 'disabled'
 
 export type AdminAccount = {
     id: string
-    name: string
     email: string
     roleId: string
     lastLoginAt: string | null
@@ -49,8 +47,8 @@ export const ADMIN_ACCOUNT_STATUS_LABELS: Record<AdminAccountStatus, string> = {
 }
 
 /**
- * 権限を1つ切り替える。閲覧できない機能は編集・削除もできないため、
- * 閲覧を外すと編集・削除も外れ、編集・削除を付けると閲覧も付く。
+ * 権限を1つ切り替える。閲覧できない機能は編集もできないため、
+ * 閲覧を外すと編集も外れ、編集を付けると閲覧も付く。
  */
 export function togglePermission(
     matrix: PermissionMatrix,
@@ -59,12 +57,10 @@ export function togglePermission(
 ): PermissionMatrix {
     const current = matrix[feature]
     const enabled = !current[action]
-    let next: FeaturePermission
-    if (action === 'view') {
-        next = enabled ? { ...current, view: true } : { view: false, edit: false, delete: false }
-    } else {
-        next = { ...current, [action]: enabled, view: enabled ? true : current.view }
-    }
+    const next: FeaturePermission =
+        action === 'view'
+            ? { view: enabled, edit: enabled ? current.edit : false }
+            : { view: enabled ? true : current.view, edit: enabled }
     return { ...matrix, [feature]: next }
 }
 
@@ -82,12 +78,9 @@ export function countAccountsByRole(accounts: readonly AdminAccount[], roleId: s
 
 const normalize = (value: string) => value.replace(/\s+/g, '').toLowerCase()
 
-/** 名前・メールアドレスの部分一致で絞り込む。 */
+/** メールアドレスの部分一致で絞り込む。 */
 export function filterAccounts(accounts: readonly AdminAccount[], query: string): AdminAccount[] {
     const keyword = normalize(query)
     if (!keyword) return [...accounts]
-    return accounts.filter(
-        (account) =>
-            normalize(account.name).includes(keyword) || normalize(account.email).includes(keyword),
-    )
+    return accounts.filter((account) => normalize(account.email).includes(keyword))
 }

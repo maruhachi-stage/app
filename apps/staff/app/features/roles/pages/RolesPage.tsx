@@ -107,12 +107,12 @@ export function RolesPage() {
                     title="管理者アカウント"
                     actions={
                         <label className="w-full sm:w-72">
-                            <span className="sr-only">名前・メールで検索</span>
+                            <span className="sr-only">メールアドレスで検索</span>
                             <input
                                 type="search"
                                 value={settings.accountQuery}
                                 onChange={(event) => settings.setAccountQuery(event.target.value)}
-                                placeholder="名前・メールで検索"
+                                placeholder="メールアドレスで検索"
                                 className="input h-10"
                             />
                         </label>
@@ -124,7 +124,7 @@ export function RolesPage() {
                     onChangeRole={settings.changeAccountRole}
                     onToggleDisabled={settings.toggleAccountDisabled}
                     onResendInvite={(account) =>
-                        notify(`${account.name} さんへ招待メールを再送しました。${MOCK_NOTICE}`)
+                        notify(`${account.email} へ招待メールを再送しました。${MOCK_NOTICE}`)
                     }
                 />
             </section>

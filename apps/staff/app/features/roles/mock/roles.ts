@@ -2,10 +2,9 @@ import type { AdminAccount, FeaturePermission, Role } from '~/features/roles/dom
 
 /** 画面確認用のダミーデータ（#83 でロール・管理者アカウントの API ができたら削除する）。 */
 
-const ALL: FeaturePermission = { view: true, edit: true, delete: true }
-const EDIT: FeaturePermission = { view: true, edit: true, delete: false }
-const VIEW: FeaturePermission = { view: true, edit: false, delete: false }
-const NONE: FeaturePermission = { view: false, edit: false, delete: false }
+const EDIT: FeaturePermission = { view: true, edit: true }
+const VIEW: FeaturePermission = { view: true, edit: false }
+const NONE: FeaturePermission = { view: false, edit: false }
 
 export const mockRoles: readonly Role[] = [
     {
@@ -13,26 +12,25 @@ export const mockRoles: readonly Role[] = [
         name: 'システム管理者',
         description: 'すべての機能を操作可能',
         permissions: {
-            works: ALL,
-            users: ALL,
-            reservations: ALL,
-            screenSchedules: ALL,
-            merchandise: ALL,
-            sales: ALL,
-            pricing: ALL,
-            roles: ALL,
+            works: EDIT,
+            users: EDIT,
+            reservations: EDIT,
+            screenSchedules: EDIT,
+            merchandise: EDIT,
+            sales: EDIT,
+            pricing: EDIT,
+            roles: EDIT,
         },
     },
     {
         id: 'theater-manager',
         name: '劇場マネージャー',
         description: '劇場運営全般',
-        // Figma の表示と同じ組み合わせ
         permissions: {
-            works: ALL,
+            works: EDIT,
             users: EDIT,
-            reservations: ALL,
-            screenSchedules: ALL,
+            reservations: EDIT,
+            screenSchedules: EDIT,
             merchandise: EDIT,
             sales: VIEW,
             pricing: EDIT,
@@ -89,7 +87,6 @@ export const mockRoles: readonly Role[] = [
 export const mockAdminAccounts: readonly AdminAccount[] = [
     {
         id: 'yamada',
-        name: '山田 太郎',
         email: 'yamada@maruhachi.example',
         roleId: 'system-admin',
         lastLoginAt: '2026-11-23T22:41:00',
@@ -97,7 +94,6 @@ export const mockAdminAccounts: readonly AdminAccount[] = [
     },
     {
         id: 'sato',
-        name: '佐藤 花子',
         email: 'sato@maruhachi.example',
         roleId: 'theater-manager',
         lastLoginAt: '2026-11-23T19:05:00',
@@ -105,7 +101,6 @@ export const mockAdminAccounts: readonly AdminAccount[] = [
     },
     {
         id: 'suzuki',
-        name: '鈴木 一郎',
         email: 'suzuki@maruhachi.example',
         roleId: 'counter-staff',
         lastLoginAt: '2026-11-23T21:30:00',
@@ -113,7 +108,6 @@ export const mockAdminAccounts: readonly AdminAccount[] = [
     },
     {
         id: 'takahashi',
-        name: '髙橋 美咲',
         email: 'takahashi@maruhachi.example',
         roleId: 'merchandise-staff',
         lastLoginAt: '2026-11-22T20:12:00',
@@ -121,7 +115,6 @@ export const mockAdminAccounts: readonly AdminAccount[] = [
     },
     {
         id: 'tanaka',
-        name: '田中 健',
         email: 'tanaka@maruhachi.example',
         roleId: 'accounting',
         lastLoginAt: '2026-11-20T17:48:00',
@@ -129,7 +122,6 @@ export const mockAdminAccounts: readonly AdminAccount[] = [
     },
     {
         id: 'ito',
-        name: '伊藤 さくら',
         email: 'ito@maruhachi.example',
         roleId: 'counter-staff',
         lastLoginAt: null,

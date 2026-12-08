@@ -150,7 +150,7 @@ export function PricingPage() {
 
             <div className="mb-12 grid gap-8 lg:grid-cols-2">
                 <section>
-                    <SectionHeader title="追加料金（映画）" />
+                    <SectionHeader title="追加料金" />
                     <div className="admin-table-wrap">
                         <table className="admin-table">
                             <thead>
@@ -183,7 +183,7 @@ export function PricingPage() {
                 </section>
 
                 <section>
-                    <SectionHeader title="サービスデー・割引（映画）" />
+                    <SectionHeader title="サービス割引" />
                     <div className="admin-table-wrap">
                         <table className="admin-table">
                             <thead>

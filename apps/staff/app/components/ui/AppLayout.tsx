@@ -1,37 +1,21 @@
-import { useEffect } from 'react'
 import { Outlet, useNavigate } from 'react-router'
 import { AdminHeader } from '~/components/ui/AdminHeader'
 import { ThemeModeSelect } from '~/components/ui/ThemeModeSelect'
 import { FIXED_THEME_MODE } from '~/config/theme'
 import type { AuthenticatedStaff } from '~/features/auth'
-import { useStaffAuth } from '~/hooks/useStaffAuth'
+import { MOCK_STAFF } from '~/features/auth/mock/staff'
 import { useThemeMode } from '~/providers/ThemeProvider'
 
 export type AppLayoutContext = { staff: AuthenticatedStaff }
 
+/**
+ * ログイン後の共通レイアウト。
+ * モックのためログイン確認の API は呼ばず、ダミーのユーザーを表示する。
+ */
 export function AppLayout() {
     const navigate = useNavigate()
     const { mode, setMode } = useThemeMode()
-    const { staff, loading, refresh, logout } = useStaffAuth()
-
-    useEffect(() => {
-        void refresh().then((current) => {
-            if (!current) navigate('/login', { replace: true })
-        })
-    }, [navigate, refresh])
-
-    async function handleLogout() {
-        await logout()
-        navigate('/login', { replace: true })
-    }
-
-    if (loading || !staff) {
-        return (
-            <main className="grid min-h-dvh place-items-center bg-admin-canvas text-sm font-bold text-admin-muted-foreground">
-                認証情報を確認しています…
-            </main>
-        )
-    }
+    const staff = MOCK_STAFF
 
     return (
         <div className="admin-layout">
@@ -42,7 +26,7 @@ export function AppLayout() {
                 </span>
                 <button
                     type="button"
-                    onClick={() => void handleLogout()}
+                    onClick={() => navigate('/login', { replace: true })}
                     className="primary-button h-8 px-3.5 text-xs"
                 >
                     ログアウト

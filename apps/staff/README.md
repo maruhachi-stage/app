@@ -6,7 +6,7 @@ npm の依存関係はリポジトリルートで `npm.cmd install` を1回実�
 
 ## 主な画面
 
-- ログイン（ユーザーID・パスワード・メールOTP）
+- ログイン（メールアドレス・パスワード。認証方式が決まるまではモックで、API を呼ばずにトップへ移動する。ログイン後の画面も `features/auth/mock/staff.ts` のダミーユーザーで表示する）
 - トップ（管理メニューのタイル。メニューは `app/config/admin-menu.ts` で定義し、未実装の画面は `/coming-soon/:menuKey` へ遷移）
 - ユーザ管理・ロール管理・料金設定（`/users`、`/roles`、`/pricing`）。API（#83）ができるまでは各 feature の `mock/` のダミーデータを表示し、保存などの操作は画面上だけに反映する
 - ダッシュボード（`/dashboard`）

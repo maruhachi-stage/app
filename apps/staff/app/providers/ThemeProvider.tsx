@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
+import { FIXED_THEME_MODE } from '~/config/theme'
 
 export type ThemeMode = 'light' | 'dark' | 'system'
 
@@ -23,7 +24,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     useEffect(() => {
         const saved = window.localStorage.getItem(THEME_STORAGE_KEY)
         const nextMode: ThemeMode =
-            saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system'
+            FIXED_THEME_MODE ??
+            (saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system')
         setModeState(nextMode)
         apply(nextMode)
         const media = window.matchMedia('(prefers-color-scheme: dark)')

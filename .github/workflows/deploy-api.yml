@@ -65,6 +65,7 @@ jobs:
           R2_BUCKET_NAME: ${{ vars.R2_BUCKET_NAME }}
           RESEND_FROM_EMAIL: ${{ vars.RESEND_FROM_EMAIL }}
           API_SERVICE_NAME: ${{ vars.API_SERVICE_NAME }}
+          FIXED_OTP_CODE: ${{ vars.FIXED_OTP_CODE }}
         run: node scripts/prepare-wrangler.mjs
 
       - name: API Workerをデプロイ

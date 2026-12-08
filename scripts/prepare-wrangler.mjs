@@ -60,6 +60,10 @@ const apiBindings = {
     ENVIRONMENT: environment,
     CORS_ORIGIN: corsOrigin,
     RESEND_FROM_EMAIL: resendFromEmail,
+    // Mock builds may pin every OTP. Unset keeps the random code.
+    ...(optional("FIXED_OTP_CODE")
+      ? { FIXED_OTP_CODE: optional("FIXED_OTP_CODE") }
+      : {}),
   },
   d1_databases: [
     {

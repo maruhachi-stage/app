@@ -137,3 +137,22 @@ body {
         display: block;
     }
 }
+
+/* 背景ボタンをGridの配置対象から外す */
+.admin-layout__backdrop {
+  position: fixed;
+  inset: 0;
+  display: none;
+}
+
+/* PC表示時のGrid配置 */
+@media (min-width: 64rem) {
+  .admin-layout__sidebar {
+    grid-column: 1;
+  }
+
+  .admin-layout__content {
+    grid-column: 2;
+    width: 100%;
+  }
+}

@@ -1,5 +1,17 @@
-import { useEffect, useState } from 'react'
-import { FiChevronLeft, FiChevronRight, FiGrid, FiLogOut, FiMenu, FiMonitor } from 'react-icons/fi'
+﻿import { useEffect, useState } from 'react'
+import {
+    FiCalendar,
+    FiChevronLeft,
+    FiChevronRight,
+    FiDollarSign,
+    FiFilm,
+    FiGrid,
+    FiLogOut,
+    FiMenu,
+    FiMonitor,
+    FiPackage,
+    FiUsers,
+} from 'react-icons/fi'
 import { NavLink, Outlet, useNavigate } from 'react-router'
 import { ThemeModeSelect } from '~/components/ui/ThemeModeSelect'
 import type { AuthenticatedStaff } from '~/features/auth'
@@ -11,6 +23,11 @@ export type AppLayoutContext = { staff: AuthenticatedStaff }
 const navigation = [
     { to: '/', end: true, label: 'ダッシュボード', icon: FiMonitor },
     { to: '/seat-layouts', end: false, label: '座席レイアウト', icon: FiGrid },
+    { to: '/contents', end: false, label: '映画・演劇情報管理', icon: FiFilm },
+    { to: '/screen-schedules', end: false, label: 'スクリーン予定管理', icon: FiCalendar },
+    { to: '/reservations', end: false, label: '予約管理', icon: FiUsers },
+    { to: '/inventory', end: false, label: '物販在庫', icon: FiPackage },
+    { to: '/sales', end: false, label: '売上管理', icon: FiDollarSign },
 ]
 
 export function AppLayout() {

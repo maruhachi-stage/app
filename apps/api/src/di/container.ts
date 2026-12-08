@@ -67,6 +67,12 @@ export function createContainer(env: Env) {
     from: env.RESEND_FROM_EMAIL ?? 'no-reply@maruhachi-stage.example',
   })
 
+  /**
+   * The whole deployment is a mock, so a pinned OTP applies to every
+   * environment: the binding decides, not the environment name.
+   */
+  const createOtpGenerator = () => new CryptoOtpCodeGenerator(env.FIXED_OTP_CODE)
+
   /** Shared by the controller and the session middleware. */
   const staffAuthService = new StaffAuthService(
     new DrizzleStaffAccountRepository(db),
@@ -75,7 +81,7 @@ export function createContainer(env: Env) {
     new DrizzleStaffAuditLogRepository(db),
     new ScryptPasswordHasher(),
     new SecureTokenGenerator(),
-    new CryptoOtpCodeGenerator(),
+    createOtpGenerator(),
     emailSender,
     rateLimiter,
     STAFF_SESSION_CONFIG,
@@ -95,7 +101,7 @@ export function createContainer(env: Env) {
         new DrizzleMemberRepository(db),
         new DrizzleOtpTokenRepository(db),
         emailSender,
-        new CryptoOtpCodeGenerator(),
+        createOtpGenerator(),
         rateLimiter,
         {
           expiresMin: OTP_CONFIG.EXPIRES_MIN,

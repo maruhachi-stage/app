@@ -16,6 +16,8 @@ export type Env = {
   RESEND_API_KEY?: string
   RESEND_FROM_EMAIL?: string
   ENVIRONMENT?: 'development' | 'production'
+  /** 6桁を指定すると、すべての OTP がその値に固定される（モック用）。 */
+  FIXED_OTP_CODE?: string
 }
 
 export type AppEnv = {

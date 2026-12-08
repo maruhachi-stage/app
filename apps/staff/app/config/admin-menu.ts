@@ -10,17 +10,17 @@ export type AdminMenuItem = {
 }
 
 export const ADMIN_MENU = [
-    { key: 'works', label: '映画・演劇管理', path: '/works', available: false },
+    { key: 'works', label: '映画・演劇管理', path: '/works', available: true },
     { key: 'users', label: 'ユーザ管理', path: '/users', available: true },
-    { key: 'reservations', label: '予約管理', path: '/reservations', available: false },
+    { key: 'reservations', label: '予約管理', path: '/reservations', available: true },
     {
         key: 'screen-schedules',
         label: 'スクリーン予定管理',
         path: '/screen-schedules',
-        available: false,
+        available: true,
     },
-    { key: 'merchandise', label: '物販在庫', path: '/merchandise', available: false },
-    { key: 'sales', label: '売上管理', path: '/sales', available: false },
+    { key: 'merchandise', label: '物販在庫', path: '/merchandise', available: true },
+    { key: 'sales', label: '売上管理', path: '/sales', available: true },
     { key: 'pricing', label: '料金設定', path: '/pricing', available: true },
     { key: 'roles', label: 'ロール管理', path: '/roles', available: true },
 ] as const satisfies readonly AdminMenuItem[]

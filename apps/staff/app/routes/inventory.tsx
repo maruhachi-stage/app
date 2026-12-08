@@ -1,0 +1,8 @@
+﻿import type { Route } from './+types/inventory'
+import { InventoryPage } from '~/features/inventory/pages/InventoryPage'
+export function meta(_: Route.MetaArgs) {
+    return [{ title: '物販在庫 | マルハチステージ' }]
+}
+export default function InventoryPageRoute() {
+    return <InventoryPage />
+}

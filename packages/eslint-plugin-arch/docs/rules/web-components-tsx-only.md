@@ -1,6 +1,6 @@
 # web-components-tsx-only
 
-`components/` 配下は `.tsx` のみ（`index.ts` を除く）。`.ts` のロジックファイルを混入させない。
+`components/` 配下は `.tsx` のみ。`.ts` のロジックファイルを混入させない（`index.ts` 自体は `web-no-barrel-file` が禁止するので、このルールは報告しない）。
 
 ```text
 // NG: components/display-helper.ts

@@ -153,11 +153,16 @@ tester.run('api-no-direct-db-in-presentation', rules['api-no-direct-db-in-presen
   ],
 })
 
-tester.run('web-no-pages-direct-http-dto', rules['web-no-pages-direct-http-dto'], {
+tester.run('web-no-pages-direct-http', rules['web-no-pages-direct-http'], {
   valid: [
     {
       code: "import type { TodoQueryApi } from '../api/contracts/todo-query-api';",
       filename: '/repo/app/features/todos/pages/TodoListPage.tsx',
+    },
+    {
+      // DTO は web-no-dto-outside-mappers が見る。二重報告しない
+      code: "import type { TodoDto } from '../api/dto/todo-dto';",
+      filename: '/repo/app/features/todos/components/TodoList.tsx',
     },
   ],
   invalid: [
@@ -167,7 +172,7 @@ tester.run('web-no-pages-direct-http-dto', rules['web-no-pages-direct-http-dto']
       errors: [{ messageId: 'violation' }],
     },
     {
-      code: "import type { TodoDto } from '../api/dto/todo-dto';",
+      code: "import { createHttpTodoQueryApi } from '../api/http/http-todo-query-api';",
       filename: '/repo/app/features/todos/components/TodoList.tsx',
       errors: [{ messageId: 'violation' }],
     },
@@ -211,21 +216,142 @@ tester.run('web-no-model-react-import', rules['web-no-model-react-import'], {
   ],
 })
 
-tester.run('web-no-cross-feature-deep-import', rules['web-no-cross-feature-deep-import'], {
+tester.run('web-no-cross-feature-internal', rules['web-no-cross-feature-internal'], {
   valid: [
     {
-      code: "import type { Todo } from '~/features/todos';",
+      code: "import type { Todo } from '~/features/todos/model/todo';",
       filename: '/repo/app/features/other/pages/OtherPage.tsx',
+    },
+    {
+      code: "import { TodoListPage } from '~/features/todos/pages/TodoListPage';",
+      filename: '/repo/app/features/other/routes-like/index.tsx',
     },
     {
       code: "import type { Todo } from '~/features/todos/model/todo';",
       filename: '/repo/app/features/todos/hooks/useTodoList.ts',
     },
+    {
+      code: "import { formatJst } from '~/features/shared/lib/date';",
+      filename: '/repo/app/features/todos/pages/TodoListPage.tsx',
+    },
   ],
   invalid: [
     {
-      code: "import type { Todo } from '~/features/todos/model/todo';",
+      code: "import { useCart } from '~/features/cart/hooks/useCart';",
+      filename: '/repo/app/features/todos/pages/TodoListPage.tsx',
+      errors: [{ messageId: 'internal' }],
+    },
+    {
+      code: "import { createMockTodoQueryApi } from '~/features/todos/mock/mock-todo-query-api';",
       filename: '/repo/app/features/other/pages/OtherPage.tsx',
+      errors: [{ messageId: 'internal' }],
+    },
+    {
+      code: "import type { Todo } from '~/features/todos';",
+      filename: '/repo/app/features/other/pages/OtherPage.tsx',
+      errors: [{ messageId: 'barrel' }],
+    },
+  ],
+})
+
+tester.run('web-hooks-file-naming', rules['web-hooks-file-naming'], {
+  valid: [
+    {
+      code: 'export function useTodoList() { return []; }',
+      filename: '/repo/app/features/todos/hooks/useTodoList.ts',
+    },
+    {
+      code: 'export const useTodoList = () => [];',
+      filename: '/repo/app/features/todos/hooks/useTodoList.ts',
+    },
+    {
+      code: 'export function helper() {}',
+      filename: '/repo/app/features/todos/model/helper.ts',
+    },
+  ],
+  invalid: [
+    {
+      code: 'export function helper() {}',
+      filename: '/repo/app/features/todos/hooks/helper.ts',
+      errors: [{ messageId: 'filename' }, { messageId: 'empty' }],
+    },
+    {
+      code: 'export type A = 1;',
+      filename: '/repo/app/features/todos/hooks/useA.ts',
+      errors: [{ messageId: 'empty' }],
+    },
+    {
+      code: 'export function useA() {}\nexport function useB() {}',
+      filename: '/repo/app/features/todos/hooks/useA.ts',
+      errors: [{ messageId: 'multiple' }],
+    },
+  ],
+})
+
+tester.run('web-mappers-pure', rules['web-mappers-pure'], {
+  valid: [
+    {
+      code: "import type { TodoDto } from '../dto/todo-dto';\nexport const toTodo = (dto: TodoDto) => dto;",
+      filename: '/repo/app/features/todos/api/mappers/todo-mappers.ts',
+    },
+    {
+      code: "import { useState } from 'react';",
+      filename: '/repo/app/features/todos/hooks/useTodoList.ts',
+    },
+  ],
+  invalid: [
+    {
+      code: "import { useState } from 'react';",
+      filename: '/repo/app/features/todos/api/mappers/todo-mappers.ts',
+      errors: [{ messageId: 'impureImport' }],
+    },
+    {
+      code: "import { apiGet } from '~/lib/api-client';",
+      filename: '/repo/app/features/todos/api/mappers/todo-mappers.ts',
+      errors: [{ messageId: 'impureImport' }],
+    },
+    {
+      code: 'export const load = () => fetch("/todos");',
+      filename: '/repo/app/features/todos/api/mappers/todo-mappers.ts',
+      errors: [{ messageId: 'sideEffect' }],
+    },
+  ],
+})
+
+tester.run('web-no-dto-outside-mappers', rules['web-no-dto-outside-mappers'], {
+  valid: [
+    {
+      code: "import type { TodoDto } from '../dto/todo-dto';",
+      filename: '/repo/app/features/todos/api/mappers/todo-mappers.ts',
+    },
+    {
+      code: "import type { TodoDto } from '../dto/todo-dto';",
+      filename: '/repo/app/features/todos/api/http/http-todo-query-api.ts',
+    },
+    {
+      code: "import type { Todo } from '~/features/todos/model/todo';",
+      filename: '/repo/app/features/todos/pages/TodoListPage.tsx',
+    },
+  ],
+  invalid: [
+    {
+      code: "import type { TodoDto } from '~/features/todos/api/dto/todo-dto';",
+      filename: '/repo/app/features/todos/pages/TodoListPage.tsx',
+      errors: [{ messageId: 'violation' }],
+    },
+    {
+      code: "import type { TodoDto } from '../../dto/todo-dto';",
+      filename: '/repo/app/features/todos/hooks/useTodoList.ts',
+      errors: [{ messageId: 'violation' }],
+    },
+  ],
+})
+
+tester.run('common-no-as-any', rules['common-no-as-any'], {
+  valid: [{ code: "const x = ['a'] as const;" }, { code: 'const y = value as string;' }],
+  invalid: [
+    {
+      code: 'const z = value as any;',
       errors: [{ messageId: 'violation' }],
     },
   ],
@@ -371,11 +497,26 @@ tester.run('web-no-lib-bloat', rules['web-no-lib-bloat'], {
       code: 'export const apiGet = () => {};',
       filename: '/repo/app/lib/api-client.ts',
     },
+    {
+      // テストは許可名に同居してよい (api-client.test を api-client と誤認しない)
+      code: 'export const x = 1;',
+      filename: '/repo/app/lib/api-client.test.ts',
+    },
+    {
+      code: 'export const ulid = () => {};',
+      filename: '/repo/app/lib/ulid.ts',
+      options: [{ allow: ['api-client', 'ulid'] }],
+    },
   ],
   invalid: [
     {
       code: 'export const extra = 1;',
       filename: '/repo/app/lib/extra-helper.ts',
+      errors: [{ messageId: 'violation' }],
+    },
+    {
+      code: 'export const extra = 1;',
+      filename: '/repo/app/lib/ulid.ts',
       errors: [{ messageId: 'violation' }],
     },
     {
@@ -452,14 +593,117 @@ tester.run('common-require-import-type', rules['common-require-import-type'], {
   ],
 })
 
-test('all 21 rules are registered in configs.recommended', () => {
+tester.run('web-no-barrel-file', rules['web-no-barrel-file'], {
+  valid: [
+    {
+      code: 'export function Button() { return null; }',
+      filename: '/repo/app/components/ui/Button.tsx',
+    },
+    {
+      code: 'export default function Index() { return null; }',
+      filename: '/repo/app/routes/main/index.tsx',
+    },
+    {
+      code: 'export function useTodoList() {}',
+      filename: '/repo/app/features/todos/hooks/useTodoList.ts',
+    },
+  ],
+  invalid: [
+    {
+      code: "export { Button } from './Button';",
+      filename: '/repo/app/components/index.ts',
+      errors: [{ messageId: 'violation' }],
+    },
+    {
+      code: "export { Button } from './Button';",
+      filename: '/repo/app/components/ui/index.ts',
+      errors: [{ messageId: 'violation' }],
+    },
+    {
+      code: "export * from './todo';",
+      filename: '/repo/app/features/todos/model/index.ts',
+      errors: [{ messageId: 'violation' }],
+    },
+  ],
+})
+
+tester.run('web-no-feature-root-code', rules['web-no-feature-root-code'], {
+  valid: [
+    {
+      code: 'export function useTodoList() {}',
+      filename: '/repo/app/features/todos/hooks/useTodoList.ts',
+    },
+    {
+      code: 'export const todo = 1;',
+      filename: '/repo/app/features/todos/model/todo.ts',
+    },
+  ],
+  invalid: [
+    {
+      code: 'export function useTodoList() {}',
+      filename: '/repo/app/features/todos/useTodoList.ts',
+      errors: [{ messageId: 'violation' }],
+    },
+    {
+      code: 'export const format = () => {};',
+      filename: '/repo/app/features/shared/format.ts',
+      errors: [{ messageId: 'violation' }],
+    },
+    {
+      code: 'export { TodoListPage } from "./pages/TodoListPage";',
+      filename: '/repo/app/features/todos/index.ts',
+      errors: [{ messageId: 'violation' }],
+    },
+  ],
+})
+
+tester.run('web-components-ui-only', rules['web-components-ui-only'], {
+  valid: [
+    {
+      code: 'export function Button() { return null; }',
+      filename: '/repo/app/components/ui/Button.tsx',
+    },
+    {
+      code: 'export * from "./ui/Button";',
+      filename: '/repo/app/components/index.ts',
+    },
+    {
+      code: 'export function TodoList() { return null; }',
+      filename: '/repo/app/features/todos/components/TodoList.tsx',
+    },
+  ],
+  invalid: [
+    {
+      code: 'export function Button() { return null; }',
+      filename: '/repo/app/components/Button.tsx',
+      errors: [{ messageId: 'violation' }],
+    },
+    {
+      code: 'export function MainLayout() { return null; }',
+      filename: '/repo/app/components/layouts/MainLayout.tsx',
+      errors: [{ messageId: 'violation' }],
+    },
+  ],
+})
+
+test('all rules are registered in configs.recommended', () => {
+  const configured = Object.keys(plugin.configs.recommended.rules).filter((key) =>
+    key.startsWith('arch/'),
+  )
   const ruleNames = Object.keys(rules)
-  if (ruleNames.length !== 21) {
-    throw new Error(`Expected 21 rules, got ${ruleNames.length}`)
+  if (configured.length !== ruleNames.length) {
+    throw new Error(`Expected ${ruleNames.length} rules, got ${configured.length}`)
   }
   for (const name of ruleNames) {
     if (plugin.configs.recommended.rules[`arch/${name}`] !== 'error') {
       throw new Error(`Missing recommended rule config for arch/${name}`)
     }
+  }
+})
+
+test('recommended はサイズ上限も配る', () => {
+  const rules = plugin.configs.recommended.rules
+  if (!rules['max-lines'] || !rules['max-lines-per-function'] || !rules.complexity) {
+    throw new Error('max-lines / max-lines-per-function / complexity が recommended に無い')
   }
 })

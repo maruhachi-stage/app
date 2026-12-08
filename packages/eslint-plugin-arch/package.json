@@ -6,7 +6,9 @@
   "scripts": {
     "lint": "eslint . --max-warnings=0",
     "format:check": "prettier --check .",
-    "test": "node --test test/*.test.mjs"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "check": "npm run format:check && npm run lint && npm run typecheck"
   },
   "peerDependencies": {
     "eslint": "^9 || ^10"
@@ -14,6 +16,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@typescript-eslint/parser": "^8.74.0",
-    "eslint": "^10.16.0"
+    "eslint": "^10.16.0",
+    "typescript": "^5.9.2"
   }
 }

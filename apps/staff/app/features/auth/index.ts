@@ -1,5 +1,0 @@
-export { getCurrentStaff, logout } from './api/staff-auth'
-export { StaffAuthProvider } from './components/StaffAuthProvider'
-export { useStaffAuth } from './hooks/useStaffAuth'
-export type { AuthenticatedStaff, StaffRole } from './domain/staff'
-export { can, STAFF_PERMISSIONS } from './domain/staff'

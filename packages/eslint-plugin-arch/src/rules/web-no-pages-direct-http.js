@@ -1,14 +1,14 @@
 import { relPath, isIn, reportOnImport } from './_helper.js'
 
 const SOLUTION =
-  'api/contracts からimportし、http実装は route で注入せよ。詳細: docs/rules/web-no-pages-direct-http-dto.md'
+  'api/contracts からimportし、http実装は route で注入せよ。詳細: docs/rules/web-no-pages-direct-http.md'
 
-/** web-no-pages-direct-http-dto */
+/** web-no-pages-direct-http: pages/componentsからhttp実装直参照禁止 */
 export default {
   meta: {
     type: 'problem',
     docs: {
-      description: 'pages/componentsはapi/http,dto直参照禁止',
+      description: 'pages/componentsはapi/http直参照禁止',
       solution: SOLUTION,
     },
     messages: {
@@ -23,7 +23,7 @@ export default {
     if (!isIn(filename, 'app/features/')) return {}
     return {
       ImportDeclaration(node) {
-        reportOnImport(context, node, /api\/http|api\/dto/, 'violation')
+        reportOnImport(context, node, /api\/http/, 'violation')
       },
     }
   },

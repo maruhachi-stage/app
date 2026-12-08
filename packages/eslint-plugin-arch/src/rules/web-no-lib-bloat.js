@@ -1,30 +1,44 @@
 import { relPath } from './_helper.js'
 const SOLUTION =
-  'template の lib/ は api-client, api-client-error, client-error, cn のみ許可。案件固有は必要な案件側で足せ。詳細: docs/rules/web-no-lib-bloat.md'
+  'lib/ は api-client, api-client-error, client-error, cn のみ許可。案件固有は rule の allow で足すか、feature 内へ移せ。詳細: docs/rules/web-no-lib-bloat.md'
 
-/** web-no-lib-bloat: libは4件のみ許可 */
-const ALLOWED = new Set(['api-client', 'api-client-error', 'client-error', 'cn'])
+/** web-no-lib-bloat: libはtemplateの許可名のみ。テストは同居してよい */
+const DEFAULT_ALLOWED = ['api-client', 'api-client-error', 'client-error', 'cn']
 
 export default {
   meta: {
     type: 'problem',
     docs: {
-      description: 'libは4件のみ許可',
+      description: 'libは許可名のみ (allow で差し替え可)',
       solution: SOLUTION,
     },
     messages: {
       violation: `lib/{{source}}はtemplate外。${SOLUTION}`,
     },
-    schema: [],
+    schema: [
+      {
+        type: 'object',
+        properties: {
+          allow: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+        },
+        additionalProperties: false,
+      },
+    ],
   },
   create(context) {
+    const allowed = new Set(context.options?.[0]?.allow ?? DEFAULT_ALLOWED)
     const filename = relPath(context)
-    const fileMatch = filename.match(/^app\/lib\/([^/.]+)/)
-    if (fileMatch && !ALLOWED.has(fileMatch[1])) {
-      return {
-        Program(node) {
-          context.report({ node, messageId: 'violation', data: { source: fileMatch[1] } })
-        },
+    // 拡張子を落として許可名と比べる。api-client.test.ts を api-client と誤認しない
+    const fileMatch = filename.match(/^app\/lib\/([^/]+)$/)
+    if (fileMatch) {
+      const name = fileMatch[1].replace(/\.(ts|tsx)$/, '')
+      const isTest = /\.test$/.test(name)
+      if (!isTest && !allowed.has(name)) {
+        return {
+          Program(node) {
+            context.report({ node, messageId: 'violation', data: { source: name } })
+          },
+        }
       }
     }
     return {
@@ -33,7 +47,7 @@ export default {
         if (typeof source !== 'string') return
         const m = source.match(/(?:~\/|\/app\/|\.\.?\/)lib\/([^./]+)/)
         if (!m) return
-        if (!ALLOWED.has(m[1])) {
+        if (!allowed.has(m[1])) {
           context.report({ node: node.source, messageId: 'violation', data: { source: m[1] } })
         }
       },

@@ -1,6 +1,6 @@
 import { relPath } from './_helper.js'
 const SOLUTION =
-  '技術共有は lib/、環境値は config/ へ寄せ、utils/ は増やすな。詳細: docs/rules/web-no-app-utils.md'
+  'app/utils は作らない。技術共通は features/shared、環境値は config/env.ts、lib は web-no-lib-bloat の許可名だけ。詳細: docs/rules/web-no-app-utils.md'
 
 /** web-no-app-utils: app/utils禁止。lib/configに二分せよ */
 export default {

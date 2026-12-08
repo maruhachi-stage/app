@@ -1,6 +1,6 @@
 import { relPath } from './_helper.js'
 const SOLUTION =
-  'feature固有は features/<f>/hooks へ、汎用primitivesは ui/lib へ置け。詳細: docs/rules/web-no-app-hooks.md'
+  'feature固有は features/<f>/hooks へ、汎用primitivesは components/ui へ置け。詳細: docs/rules/web-no-app-hooks.md'
 
 /** web-no-app-hooks: app/hooks禁止。feature hooksに寄せよ */
 export default {

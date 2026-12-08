@@ -1,6 +1,6 @@
 import { relPath } from './_helper.js'
 const SOLUTION =
-  '型は feature の model/ に同居させ、複数 feature で共有する場合は公開 index.ts 経由にせよ。詳細: docs/rules/web-no-app-types.md'
+  '型は feature の model/ に置き、複数 feature で使うものは features/shared へ移せ。詳細: docs/rules/web-no-app-types.md'
 
 /** web-no-app-types: app/typesダンプ禁止。model同居が原則 */
 export default {

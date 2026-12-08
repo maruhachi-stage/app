@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from 'react-router'
 import { formatProductPrice, type Product } from '~/features/product/domain/product'
-import { useCart } from '~/components/CartProvider'
+import { useCart } from '~/features/product/hooks/useCart'
 import { useProducts } from '~/features/product/useProducts'
 import { Button } from '~/components/Button'
 import { ProductCard } from '~/components/ProductCard'

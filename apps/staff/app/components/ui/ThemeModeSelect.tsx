@@ -1,4 +1,4 @@
-import type { ThemeMode } from '~/providers/ThemeProvider'
+import type { ThemeMode } from '~/providers/theme'
 
 export function ThemeModeSelect({
     mode,

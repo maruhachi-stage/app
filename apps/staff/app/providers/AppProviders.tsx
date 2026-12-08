@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { StaffAuthProvider } from '~/providers/StaffAuthProvider'
+import { StaffAuthProvider } from '~/features/auth'
 import { ThemeProvider } from '~/providers/ThemeProvider'
 
 export function AppProviders({ children }: { children: ReactNode }) {

@@ -1,18 +1,12 @@
-import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Button } from '~/components/Button'
 import { useEntry } from '~/features/reservation/useEntry'
-import { useReservationFlow } from '~/components/ReservationFlowProvider'
+import { useFlowGuard } from '~/features/reservation/hooks/useFlowGuard'
 
 export default function EntryPage() {
     const navigate = useNavigate()
-    const { canProceedTo } = useReservationFlow()
+    useFlowGuard('entry')
     const { selectGuest } = useEntry()
-
-    useEffect(() => {
-        const result = canProceedTo('entry')
-        if (!result.ok) navigate(result.redirectTo, { replace: true })
-    }, [])
 
     function handleGuest() {
         selectGuest()

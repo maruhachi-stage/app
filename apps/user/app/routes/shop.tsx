@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import type { Route } from './+types/shop'
 import { PRODUCT_CATEGORY_LABELS, type ProductCategory } from '~/features/product/domain/product'
 import { useProducts } from '~/features/product/useProducts'
 import { ProductCard } from '~/components/ProductCard'
@@ -8,7 +7,7 @@ type MenuFilter = ProductCategory | 'all'
 
 const FILTERS: MenuFilter[] = ['all', 'food', 'drink', 'set']
 
-export function meta(_: Route.MetaArgs) {
+export function meta() {
     return [
         { title: 'フード＆ドリンク | 丸八ステージ' },
         { name: 'description', content: 'シアター内で楽しめるフード＆ドリンクメニュー' },

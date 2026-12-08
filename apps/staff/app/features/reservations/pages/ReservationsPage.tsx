@@ -1,7 +1,10 @@
 ﻿import { useMemo, useState } from 'react'
 import { Badge, Kpi, PageHeader, TableShell, td, th } from '~/components/ui/ManagementUi'
-import { reservations } from '~/features/reservations/mock/data'
-export function ReservationsPage() {
+import type { Reservation } from '~/features/reservations/domain/reservation'
+
+type ReservationsPageProps = { reservations: readonly Reservation[] }
+
+export function ReservationsPage({ reservations }: ReservationsPageProps) {
     const [query, setQuery] = useState('')
     const [status, setStatus] = useState('すべて')
     const rows = useMemo(
@@ -11,7 +14,7 @@ export function ReservationsPage() {
                     (status === 'すべて' || x.status === status) &&
                     (!query || Object.values(x).join(' ').includes(query)),
             ),
-        [query, status],
+        [reservations, query, status],
     )
     return (
         <div className="space-y-5">

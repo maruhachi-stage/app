@@ -1,4 +1,4 @@
-import { useReservationFlow } from '~/components/ReservationFlowProvider'
+import { useReservationFlow } from '~/features/reservation/hooks/useReservationFlow'
 
 export function useEntry() {
     const { setBookingType } = useReservationFlow()

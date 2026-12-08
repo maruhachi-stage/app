@@ -1,13 +1,13 @@
 // Presentation: 予約フローのContext Provider
-import { createContext, useContext, useState, useCallback, type ReactNode } from 'react'
-import type {
-    ReservationFlowState,
-    FlowStep,
-    GuardResult,
-} from '~/features/reservation/domain/flow'
+import { useState, useCallback, type ReactNode } from 'react'
+import type { ReservationFlowState, FlowStep } from '~/features/reservation/domain/flow'
 import type { SelectedSeat } from '~/features/reservation/domain/draft'
 import type { TicketCounts } from '~/features/reservation/domain/ticket'
 import { canProceed } from '~/features/reservation/domain/flow-guards'
+import {
+    ReservationFlowContext,
+    type ReservationFlowContextValue,
+} from '~/features/reservation/hooks/useReservationFlow'
 
 const STORAGE_KEY = 'hal_cinema_reservation_draft'
 const COMPLETE_KEY = 'hal_cinema_last_reservation'
@@ -27,31 +27,6 @@ function saveState(state: ReservationFlowState): void {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state))
 }
 
-type ContextValue = {
-    state: ReservationFlowState
-    setSeatsAndHold: (data: {
-        scheduleId: number
-        reservationCode: string
-        expiresAt: string
-        selectedSeats: SelectedSeat[]
-        layoutVersion: number
-    }) => void
-    setBookingType: (type: 'member' | 'guest') => void
-    setCustomer: (customer: { email: string }) => void
-    setTickets: (seats: SelectedSeat[], counts: TicketCounts, totalPrice: number) => void
-    setPaymentCard: (card: { cardNo: string; expiry: string; cvv: string }) => void
-    completeFlow: (result: {
-        reservationId: number
-        reservationCode: string
-        totalPrice: number
-        qrCodeUrl: string
-    }) => void
-    clearFlow: () => void
-    canProceedTo: (step: FlowStep) => GuardResult
-}
-
-const ReservationFlowContext = createContext<ContextValue | null>(null)
-
 export function ReservationFlowProvider({ children }: { children: ReactNode }) {
     const [state, setState] = useState<ReservationFlowState>(loadState)
 
@@ -64,7 +39,7 @@ export function ReservationFlowProvider({ children }: { children: ReactNode }) {
     }, [])
 
     const setSeatsAndHold = useCallback(
-        (data: Parameters<ContextValue['setSeatsAndHold']>[0]) => {
+        (data: Parameters<ReservationFlowContextValue['setSeatsAndHold']>[0]) => {
             update({
                 scheduleId: data.scheduleId,
                 reservationCode: data.reservationCode,
@@ -94,11 +69,14 @@ export function ReservationFlowProvider({ children }: { children: ReactNode }) {
         [update],
     )
 
-    const completeFlow = useCallback((result: Parameters<ContextValue['completeFlow']>[0]) => {
-        sessionStorage.setItem(COMPLETE_KEY, JSON.stringify(result))
-        sessionStorage.removeItem(STORAGE_KEY)
-        setState({})
-    }, [])
+    const completeFlow = useCallback(
+        (result: Parameters<ReservationFlowContextValue['completeFlow']>[0]) => {
+            sessionStorage.setItem(COMPLETE_KEY, JSON.stringify(result))
+            sessionStorage.removeItem(STORAGE_KEY)
+            setState({})
+        },
+        [],
+    )
 
     const clearFlow = useCallback(() => {
         sessionStorage.removeItem(STORAGE_KEY)
@@ -124,10 +102,4 @@ export function ReservationFlowProvider({ children }: { children: ReactNode }) {
             {children}
         </ReservationFlowContext.Provider>
     )
-}
-
-export function useReservationFlow(): ContextValue {
-    const ctx = useContext(ReservationFlowContext)
-    if (!ctx) throw new Error('useReservationFlow must be used within ReservationFlowProvider')
-    return ctx
 }

@@ -65,18 +65,28 @@ export function SeatMapZoomPanel({ mapData, selectedSeatIds, toggleSeat, focusPo
         return () => observer.disconnect()
     }, [])
 
-    useEffect(() => {
-        if (!viewport.width || !viewport.height) return
+    const autoTranslate = useMemo(() => {
+        if (!viewport.width || !viewport.height) return null
         const scaledWidth = viewport.width * scale
         const scaledHeight = viewport.height * scale
         const rawX = viewport.width / 2 - (focusPoint.xPct / 100) * scaledWidth
         const rawY = viewport.height / 2 - (focusPoint.yPct / 100) * scaledHeight
 
-        setTranslate({
+        return {
             x: clamp(rawX, viewport.width - scaledWidth, 0),
             y: clamp(rawY, viewport.height - scaledHeight, 0),
-        })
+        }
     }, [focusPoint.xPct, focusPoint.yPct, scale, viewport.height, viewport.width])
+
+    // 拡大位置は描画時に決まる値なので、effect ではなく前回適用した値との比較で同期する
+    const [appliedAutoTranslate, setAppliedAutoTranslate] = useState<{
+        x: number
+        y: number
+    } | null>(null)
+    if (appliedAutoTranslate !== autoTranslate) {
+        setAppliedAutoTranslate(autoTranslate)
+        if (autoTranslate) setTranslate(autoTranslate)
+    }
 
     function startPan(event: PointerEvent<HTMLDivElement>) {
         if ((event.target as Element).closest('button')) return

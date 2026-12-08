@@ -1,4 +1,6 @@
-﻿export const products = [
+﻿import type { Product } from '~/features/inventory/domain/product'
+
+export const products: Product[] = [
     {
         code: 'G-001',
         name: '星降る夜の約束 パンフレット',

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useReservationFlow } from '~/components/ReservationFlowProvider'
+import { useReservationFlow } from '~/features/reservation/hooks/useReservationFlow'
 
 export function useCustomerForm() {
     const { state, setCustomer } = useReservationFlow()

@@ -4,7 +4,7 @@ import {
     type AdminAccountStatus,
     type Role,
 } from '~/features/roles/domain/role'
-import { formatDateTime } from '~/lib/format'
+import { formatDateTime } from '~/features/shared'
 
 type AdminAccountTableProps = {
     accounts: readonly AdminAccount[]

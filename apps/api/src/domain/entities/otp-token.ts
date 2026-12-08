@@ -1,4 +1,5 @@
-import type { OtpPurpose } from '#application/dto/auth.js'
+/** OTP is issued either to log in or to register a member. */
+export type OtpPurpose = 'login' | 'register'
 
 export type OtpToken = {
   id: number

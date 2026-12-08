@@ -1,7 +1,14 @@
 ﻿import { useState } from 'react'
 import { Card, Kpi, PageHeader, TableShell, td, th } from '~/components/ui/ManagementUi'
-import { categorySales, dailySales, workSales } from '~/features/sales/mock/data'
-export function SalesPage() {
+import type { DailySales, SalesTableRow } from '~/features/sales/domain/sales'
+
+type SalesPageProps = {
+    dailySales: readonly DailySales[]
+    workSales: readonly SalesTableRow[]
+    categorySales: readonly SalesTableRow[]
+}
+
+export function SalesPage({ dailySales, workSales, categorySales }: SalesPageProps) {
     const [period, setPeriod] = useState('日別')
     const max = Math.max(...dailySales.map((x) => x.ticket + x.goods))
     return (

@@ -5,7 +5,7 @@ import { PageHeader } from '~/components/ui/PageHeader'
 import { MemberDetailDialog } from '~/features/users/components/MemberDetailDialog'
 import type { Member } from '~/features/users/domain/member'
 import { useMembers } from '~/features/users/hooks/useMembers'
-import { formatDate } from '~/lib/format'
+import { formatDate } from '~/features/shared'
 
 export function UsersPage() {
     const { members, total, loading, error, reload, query, search } = useMembers()

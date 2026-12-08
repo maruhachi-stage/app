@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { formatProductPrice } from '~/features/product/domain/product'
-import { useCart } from '~/components/CartProvider'
+import { useCart } from '~/features/product/hooks/useCart'
 import { Button } from '~/components/Button'
 
 type FormErrors = {

@@ -5,9 +5,9 @@ import { SeatMap } from '~/components/SeatMap'
 import { DateSelector } from '~/components/DateSelector'
 import { ScheduleGrid } from '~/components/ScheduleGrid'
 import { ScreeningHeroBanner } from '~/components/ScreeningHeroBanner'
-import { getAuthState } from '~/lib/api/auth'
+import { getAuthState } from '~/features/auth'
 import { apiFetch } from '~/lib/api-client'
-import { useReservationFlow } from '~/components/ReservationFlowProvider'
+import { useReservationFlow } from '~/features/reservation/hooks/useReservationFlow'
 import { ReservationActionBar } from '~/components/ReservationActionBar'
 
 export default function BookingPage() {
@@ -41,7 +41,9 @@ export default function BookingPage() {
             try {
                 const profile = await apiFetch<{ email: string }>('/members/profile')
                 setCustomer({ email: profile.email })
-            } catch {}
+            } catch {
+                // プロフィール取得に失敗してもゲスト同等の情報で予約へ進む
+            }
             navigate('/reservations/tickets')
         } else {
             navigate('/reservations/entry')

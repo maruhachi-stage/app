@@ -77,6 +77,14 @@ DI → Application / Infrastructure
 - MiddlewareはHTTPに共通する処理だけを持つ。
 - 業務ルール、DB操作、外部サービスの処理は書かない。
 
+#### 入力検証
+
+- 入力の検証はルート定義側で行う。`openapi/routes.ts` の `validators` に `openapi/validators.ts` の `jsonBody` / `queryParams` / `pathParams` を並べ、そこにZod schemaを渡す。
+- bodyは `openapi/schemas.ts` の `requestSchemas` をそのまま使う。OpenAPIに載るschemaと実行時検証が同一になるため、別定義を作らない。
+- Controllerは `c.req.valid('json' | 'query' | 'param')` だけを使う。`c.req.json()`、`c.req.query()`、`c.req.param()` を直接読まない。
+- 検証失敗は `VALIDATION_ERROR`（400、`details: [{ field, reason }]`）に集約し、Controllerごとにレスポンス形を作らない。
+- RepositoryはDTOを受け取らない。DTOとDomain型の変換はApplication Serviceが行う。
+
 ### Application
 
 - Application Serviceはユースケースを実行する。

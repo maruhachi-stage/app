@@ -6,8 +6,8 @@ import { AdminAccountTable } from '~/features/roles/components/AdminAccountTable
 import { PermissionTable } from '~/features/roles/components/PermissionTable'
 import { RoleList } from '~/features/roles/components/RoleList'
 import { countAccountsByRole } from '~/features/roles/domain/role'
-import { MOCK_NOTICE } from '~/config/mock'
 import { useRoleSettings } from '~/features/roles/hooks/useRoleSettings'
+import { MOCK_NOTICE } from '~/features/shared'
 
 export function RolesPage() {
     const settings = useRoleSettings()

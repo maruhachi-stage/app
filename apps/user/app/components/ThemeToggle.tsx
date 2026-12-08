@@ -1,4 +1,4 @@
-import type { Theme } from '~/lib/theme'
+import type { Theme } from '~/features/shared'
 
 type Props = {
     theme: Theme

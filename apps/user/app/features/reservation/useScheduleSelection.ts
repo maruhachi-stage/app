@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useParams, useSearchParams } from 'react-router'
 import { apiFetch } from '~/lib/api-client'
-import { getNext7Days } from '~/lib/date'
-import type { Screening, Schedule, ScreeningType } from '~/features/screening/domain/screening'
+import { getNext7Days } from '~/features/shared'
+import type { Screening, Schedule, ScreeningType } from '~/features/screening'
 
 type ScheduleInfo = {
     scheduleId: number
@@ -14,35 +14,55 @@ export function useScheduleSelection() {
     const { movieId } = useParams<{ movieId: string }>()
     const [searchParams, setSearchParams] = useSearchParams()
 
-    const [screening, setScreening] = useState<Screening | null>(null)
-    const [schedules, setSchedules] = useState<Schedule[]>([])
-
     const selectedDate = searchParams.get('date') ?? ''
     const selectedScheduleId = searchParams.get('scheduleId')
         ? Number(searchParams.get('scheduleId'))
         : null
     const selectedType = (searchParams.get('type') ?? 'movie') as ScreeningType
 
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState('')
     const [reloadKey, setReloadKey] = useState(0)
+
+    // 取得条件をリクエストの key にして、loading / error / 取得結果を key との一致から導出する
+    const screeningKey = [movieId ?? '', selectedType, reloadKey].join('|')
+    const schedulesKey = [movieId ?? '', selectedDate, selectedType, reloadKey].join('|')
+
+    const [screeningLoad, setScreeningLoad] = useState<{
+        key: string
+        screening: Screening | null
+        error: string
+    } | null>(null)
+    const [schedulesLoad, setSchedulesLoad] = useState<{
+        key: string
+        schedules: Schedule[]
+        error: string
+    } | null>(null)
 
     const days = getNext7Days()
 
     useEffect(() => {
         if (!movieId) return
 
-        setLoading(true)
         const endpoint =
             selectedType === 'stage' || selectedType === 'event'
                 ? `/stages/${movieId}`
                 : `/movies/${movieId}`
 
         apiFetch<Screening>(endpoint)
-            .then((m) => setScreening({ ...m, type: selectedType }))
-            .catch(() => setError('作品情報が見つかりません'))
-            .finally(() => setLoading(false))
-    }, [movieId, selectedType, reloadKey])
+            .then((m) =>
+                setScreeningLoad({
+                    key: screeningKey,
+                    screening: { ...m, type: selectedType },
+                    error: '',
+                }),
+            )
+            .catch(() =>
+                setScreeningLoad({
+                    key: screeningKey,
+                    screening: null,
+                    error: '作品情報が見つかりません',
+                }),
+            )
+    }, [movieId, screeningKey, selectedType])
 
     useEffect(() => {
         if (!selectedDate && selectedScheduleId) {
@@ -65,14 +85,8 @@ export function useScheduleSelection() {
 
     // スケジュールを取得（日付未選択時は全件）
     useEffect(() => {
-        if (!movieId) {
-            setSchedules([])
-            setError('')
-            return
-        }
+        if (!movieId) return
 
-        setSchedules([])
-        setError('')
         const endpoint =
             selectedType === 'stage' || selectedType === 'event'
                 ? `/stages/${movieId}/schedules?date=${selectedDate}`
@@ -80,13 +94,16 @@ export function useScheduleSelection() {
 
         apiFetch<{ schedules: Schedule[] }>(endpoint)
             .then((d) => {
-                setSchedules(d.schedules)
+                setSchedulesLoad({ key: schedulesKey, schedules: d.schedules, error: '' })
             })
             .catch(() => {
-                setSchedules([])
-                setError('上映スケジュールの取得に失敗しました')
+                setSchedulesLoad({
+                    key: schedulesKey,
+                    schedules: [],
+                    error: '上映スケジュールの取得に失敗しました',
+                })
             })
-    }, [movieId, selectedDate, selectedType, reloadKey])
+    }, [movieId, schedulesKey, selectedDate, selectedType])
 
     function retryLoadSchedules() {
         setReloadKey((prev) => prev + 1)
@@ -111,16 +128,24 @@ export function useScheduleSelection() {
         })
     }
 
+    const screeningError = screeningLoad?.key === screeningKey ? screeningLoad.error : ''
+    const schedulesError = schedulesLoad?.key === schedulesKey ? schedulesLoad.error : ''
+
+    const screening =
+        screeningLoad?.key === screeningKey
+            ? screeningLoad.screening
+            : (screeningLoad?.screening ?? null)
+
     return {
         movie: screening, // booking.tsx との後方互換のため movie として公開
         days,
         selectedDate,
         setSelectedDate,
-        schedules,
+        schedules: schedulesLoad?.key === schedulesKey ? schedulesLoad.schedules : [],
         selectedScheduleId,
         setSelectedScheduleId,
-        loading,
-        error,
+        loading: screeningLoad?.key !== screeningKey,
+        error: schedulesError || screeningError,
         retryLoadSchedules,
     }
 }

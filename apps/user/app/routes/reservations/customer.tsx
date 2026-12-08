@@ -3,22 +3,20 @@ import { useNavigate } from 'react-router'
 import { Button } from '~/components/Button'
 import { Input } from '~/components/Input'
 import { useCustomerForm } from '~/features/reservation/useCustomerForm'
-import { useReservationFlow } from '~/components/ReservationFlowProvider'
-import { getAuthState } from '~/lib/api/auth'
+import { useReservationFlow } from '~/features/reservation/hooks/useReservationFlow'
+import { useFlowGuard } from '~/features/reservation/hooks/useFlowGuard'
+import { getAuthState } from '~/features/auth'
 import { apiFetch } from '~/lib/api-client'
 
 export default function CustomerPage() {
     const navigate = useNavigate()
-    const { canProceedTo, setBookingType, setCustomer } = useReservationFlow()
+    const { setBookingType, setCustomer } = useReservationFlow()
     const { email, setEmail, errors, submit } = useCustomerForm()
     const [isReady, setIsReady] = useState(false)
+    const guard = useFlowGuard('customer')
 
     useEffect(() => {
-        const result = canProceedTo('customer')
-        if (!result.ok) {
-            navigate(result.redirectTo, { replace: true })
-            return
-        }
+        if (!guard.ok) return
 
         getAuthState().then(async (auth) => {
             if (auth.authenticated) {
@@ -28,11 +26,13 @@ export default function CustomerPage() {
                     setCustomer({ email: profile.email })
                     navigate('/reservations/tickets', { replace: true })
                     return
-                } catch {}
+                } catch {
+                    // プロフィール取得に失敗した場合は入力フォームを表示する
+                }
             }
             setIsReady(true)
         })
-    }, [])
+    }, [guard, navigate, setBookingType, setCustomer])
 
     function handleNext() {
         if (submit()) navigate('/reservations/tickets')

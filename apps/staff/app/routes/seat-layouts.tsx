@@ -1,7 +1,7 @@
 import type { Route } from './+types/seat-layouts'
 import { SeatLayoutsPage } from '~/features/seat-layouts/pages/SeatLayoutsPage'
 
-export function meta(_: Route.MetaArgs) {
+export function meta(): Route.MetaDescriptors {
     return [{ title: '座席レイアウト | 丸八ステージ スタッフ画面' }]
 }
 

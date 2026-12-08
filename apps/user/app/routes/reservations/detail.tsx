@@ -1,9 +1,8 @@
 import { Link } from 'react-router'
 import { Button } from '~/components/Button'
 import { Input } from '~/components/Input'
-import { formatJst } from '~/lib/date'
+import { formatJst, useAppConfig } from '~/features/shared'
 import { useReservationDetail } from '~/features/reservation/useReservationDetail'
-import { useAppConfig } from '~/config'
 
 export default function ReservationDetailPage() {
     const { config } = useAppConfig()

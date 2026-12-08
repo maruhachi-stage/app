@@ -1,4 +1,4 @@
-import { apiPath } from '~/config/api'
+import { apiPath } from '~/config/env'
 
 type ApiResponse<T> = { data: T; meta?: { requestId: string } }
 type ApiErrorBody = { error: { code: string; message: string; details?: unknown } }

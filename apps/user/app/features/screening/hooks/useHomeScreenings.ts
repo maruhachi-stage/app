@@ -1,7 +1,7 @@
 // Application: ホーム画面のデータ取得
 import { useState, useEffect } from 'react'
 import { apiFetch, ApiError } from '~/lib/api-client'
-import { todayJst } from '~/lib/date'
+import { todayJst } from '~/features/shared'
 import type { Screening as Movie } from '~/features/screening/domain/screening'
 
 export function useHomeScreenings() {

@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react'
-import type { Route } from './+types/goods'
 import { useProducts } from '~/features/product/useProducts'
 import { ProductCard } from '~/components/ProductCard'
 
-export function meta(_: Route.MetaArgs) {
+export function meta() {
     return [
         { title: 'グッズショップ | 丸八ステージ' },
         { name: 'description', content: '映画関連グッズ・オリジナルアイテム' },

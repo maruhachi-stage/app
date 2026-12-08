@@ -2,7 +2,8 @@
   "name": "maruhachi-stage-app",
   "private": true,
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "packages/*"
   ],
   "scripts": {
     "format:check": "npm run format:check --workspaces --if-present",

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router'
 import { apiFetch, ApiError } from '~/lib/api-client'
-import { getNext7Days } from '~/lib/date'
+import { getNext7Days } from '~/features/shared'
 import type { Screening, ScreeningType } from '~/features/screening/domain/screening'
 
 export interface UseScreeningsOptions {
@@ -20,14 +20,16 @@ export function useScreenings(options?: UseScreeningsOptions) {
         options?.category ??
         ((searchParams.get('type') ?? 'all') as ScreeningType | 'all')
 
-    const [screenings, setScreenings] = useState<Screening[]>([])
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState('')
+    // 検索条件をリクエストの key にして、loading / error / screenings を key との一致から導出する
+    const key = [selectedDate, selectedStatus, sortBy, selectedType].join('|')
+    const [loaded, setLoaded] = useState<{
+        key: string
+        screenings: Screening[]
+        error: string
+    } | null>(null)
     const days = getNext7Days()
 
     useEffect(() => {
-        setLoading(true)
-        setError('')
         const params = new URLSearchParams()
         if (selectedDate) params.set('date', selectedDate)
         if (selectedStatus) params.set('status', selectedStatus)
@@ -60,7 +62,7 @@ export function useScreenings(options?: UseScreeningsOptions) {
 
         fetchPromise
             .then((d) => {
-                let sorted = [...d.items]
+                const sorted = [...d.items]
 
                 if (sortBy === 'title') {
                     sorted.sort((a, b) => a.title.localeCompare(b.title, 'ja'))
@@ -68,13 +70,18 @@ export function useScreenings(options?: UseScreeningsOptions) {
                     sorted.sort((a, b) => b.durationMin - a.durationMin)
                 }
 
-                setScreenings(sorted)
+                setLoaded({ key, screenings: sorted, error: '' })
             })
             .catch((err) =>
-                setError(err instanceof ApiError ? err.message : '読み込みに失敗しました'),
+                setLoaded({
+                    key,
+                    screenings: [],
+                    error: err instanceof ApiError ? err.message : '読み込みに失敗しました',
+                }),
             )
-            .finally(() => setLoading(false))
-    }, [selectedDate, selectedStatus, sortBy, selectedType])
+    }, [key, selectedDate, selectedStatus, sortBy, selectedType])
+
+    const current = loaded?.key === key ? loaded : null
 
     function setDate(date: string) {
         setSearchParams(
@@ -142,9 +149,9 @@ export function useScreenings(options?: UseScreeningsOptions) {
     }
 
     return {
-        screenings,
-        loading,
-        error,
+        screenings: current?.screenings ?? loaded?.screenings ?? [],
+        loading: current === null,
+        error: current?.error ?? '',
         days,
         selectedDate,
         selectedStatus,

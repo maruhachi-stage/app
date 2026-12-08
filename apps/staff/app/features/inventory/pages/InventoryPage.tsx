@@ -1,7 +1,10 @@
 ﻿import { useMemo, useState } from 'react'
 import { Badge, Kpi, PageHeader, TableShell, td, th } from '~/components/ui/ManagementUi'
-import { products } from '~/features/inventory/mock/data'
-export function InventoryPage() {
+import type { Product } from '~/features/inventory/domain/product'
+
+type InventoryPageProps = { products: readonly Product[] }
+
+export function InventoryPage({ products }: InventoryPageProps) {
     const [category, setCategory] = useState('すべて')
     const [onlyLow, setOnlyLow] = useState(false)
     const rows = useMemo(
@@ -11,7 +14,7 @@ export function InventoryPage() {
                     (category === 'すべて' || x.category === category) &&
                     (!onlyLow || x.status !== '在庫あり'),
             ),
-        [category, onlyLow],
+        [products, category, onlyLow],
     )
     return (
         <div className="space-y-5">

@@ -43,16 +43,23 @@ app/features/<feature>/
 
 Feature外にはRouteの境界、複数Featureで使うコード、技術的な共通処理だけを置く。
 
-| Path              | 配置するもの                                        |
-| ----------------- | --------------------------------------------------- |
-| `app/routes.ts`   | URLとRoute moduleの登録                             |
-| `app/routes/`     | `clientLoader`、`clientAction`、meta、ErrorBoundary |
-| `app/components/` | 複数Featureで使うcomponent                          |
-| `app/hooks/`      | 複数Featureで使うhook                               |
-| `app/config/`     | Routeや公開環境設定                                 |
-| `app/lib/`        | 技術的な共通処理                                    |
-| `app/types/`      | 複数Featureで使う型                                 |
-| `public/`         | 静的asset                                           |
+| Path                   | 配置するもの                                                                     |
+| ---------------------- | -------------------------------------------------------------------------------- |
+| `app/routes.ts`        | URLとRoute moduleの登録                                                          |
+| `app/routes/`          | `clientLoader`、`clientAction`、meta、ErrorBoundary                              |
+| `app/components/`      | 複数Featureで使うcomponent                                                       |
+| `app/components/ui/`   | Domain非依存のprimitiveのみ（Featureを参照しない）                               |
+| `app/features/shared/` | 複数Featureで使う型・関数・hook（`index.ts`から公開し`~/features/shared`で参照） |
+| `app/providers/`       | アプリ全体のProvider合成と、テーマのような横断状態                               |
+| `app/config/`          | `env.ts`のみ（公開環境設定）                                                     |
+| `app/lib/`             | `api-client.ts`、`api-client-error.ts`、`client-error.ts`、`cn.ts`のみ           |
+| `public/`              | 静的asset                                                                        |
+
+`app/hooks/`、`app/types/`、`app/utils/`は作らない。Feature固有はFeature内へ、複数Featureで使うものは`app/features/shared/`へ置く。
+
+## Lint
+
+配置と依存方向は`packages/eslint-plugin-arch`の21ルールで機械的に検査する。`npm run lint`は`--max-warnings=0`で失敗するため、ルールの一覧と意図はプラグインの`docs/rules/`を正本とする。`app/routes/**`と`app/root.tsx`だけは、React Routerがloader/metaのexportを要求するため`react-refresh/only-export-components`を無効化している。
 
 ## 共通ルール
 

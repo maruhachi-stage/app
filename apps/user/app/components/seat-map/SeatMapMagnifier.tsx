@@ -134,25 +134,24 @@ export function SeatMapMagnifier({
         return () => observer.disconnect()
     }, [])
 
-    useEffect(() => {
+    const autoTranslate = useMemo(() => {
         if (
             !containerSize.width ||
             !containerSize.height ||
             !viewportSize.width ||
             !viewportSize.height
         )
-            return
+            return null
 
         const scaledWidth = containerSize.width * scale
         const scaledHeight = containerSize.height * scale
         const rawX = viewportSize.width / 2 - (focusPoint.xPct / 100) * scaledWidth
         const rawY = viewportSize.height / 2 - (focusPoint.yPct / 100) * scaledHeight
 
-        setTranslate(
-            clampTranslate({ x: rawX, y: rawY }, viewportSize, {
-                width: scaledWidth,
-                height: scaledHeight,
-            }),
+        return clampTranslate(
+            { x: rawX, y: rawY },
+            { width: viewportSize.width, height: viewportSize.height },
+            { width: scaledWidth, height: scaledHeight },
         )
     }, [
         containerSize.height,
@@ -163,6 +162,13 @@ export function SeatMapMagnifier({
         viewportSize.height,
         viewportSize.width,
     ])
+
+    // 拡大位置は描画時に決まる値なので、effect ではなく前回適用した値との比較で同期する
+    const [appliedAutoTranslate, setAppliedAutoTranslate] = useState<Translate | null>(null)
+    if (appliedAutoTranslate !== autoTranslate) {
+        setAppliedAutoTranslate(autoTranslate)
+        if (autoTranslate) setTranslate(autoTranslate)
+    }
 
     function startPan(event: PointerEvent<HTMLDivElement>) {
         if ((event.target as Element).closest('button')) return

@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { FiMoon, FiSun } from 'react-icons/fi'
-import { useAuth } from '~/components/AuthProvider'
+import { useAuth } from '~/features/auth'
 import { apiFetch } from '~/lib/api-client'
 import { Button } from '~/components/Button'
 import { SiteLogo } from '~/components/SiteLogo'
-import { useCart } from '~/components/CartProvider'
-import { useThemeContext } from '~/lib/theme'
+import { useCart } from '~/features/product/hooks/useCart'
+import { useThemeContext } from '~/features/shared'
 import { HoldTimer } from './HoldTimer'
 
 const NAV_LINKS = [

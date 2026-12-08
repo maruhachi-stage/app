@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { FiX } from 'react-icons/fi'
 import { MEMBER_STATUS_LABELS, type Member } from '~/features/users/domain/member'
-import { formatDate } from '~/lib/format'
+import { formatDate } from '~/features/shared'
 
 /** Figma に詳細画面が無いため補完したダイアログ。表示のみで編集はできない。 */
 export function MemberDetailDialog({ member, onClose }: { member: Member; onClose: () => void }) {

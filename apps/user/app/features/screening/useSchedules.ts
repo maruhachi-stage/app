@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, useSearchParams, useNavigate } from 'react-router'
 import { apiFetch, ApiError } from '~/lib/api-client'
-import { getNext7Days } from '~/lib/date'
+import { getNext7Days } from '~/features/shared'
 import type { Screening, Schedule, ScreeningType } from '~/features/screening/domain/screening'
 
 export interface UseSchedulesOptions {
@@ -28,16 +28,17 @@ export function useSchedules(options?: UseSchedulesOptions) {
         ((searchParams.get('type') ?? searchParams.get('category') ?? 'movie') as ScreeningType)
     const navigate = useNavigate()
 
-    const [data, setData] = useState<{ item: Screening; schedules: Schedule[] } | null>(null)
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState('')
+    // 取得条件をリクエストの key にして、loading / error / data を key との一致から導出する
+    const key = [itemId ?? '', selectedDate, selectedType].join('|')
+    const [loaded, setLoaded] = useState<{
+        key: string
+        data: { item: Screening; schedules: Schedule[] } | null
+        error: string
+    } | null>(null)
     const days = getNext7Days()
 
     useEffect(() => {
         if (!itemId) return
-
-        setLoading(true)
-        setError('')
 
         const baseEndpoint =
             selectedType === 'stage' || selectedType === 'event'
@@ -49,27 +50,30 @@ export function useSchedules(options?: UseSchedulesOptions) {
             .then((d) => {
                 const baseItem = (d.movie ?? d.stage) as Screening | undefined
                 if (!baseItem) {
-                    setError('データ形式が不正です。')
+                    setLoaded({ key, data: null, error: 'データ形式が不正です。' })
                     return
                 }
 
-                setData({
-                    item: {
-                        ...baseItem,
-                        type: selectedType,
+                setLoaded({
+                    key,
+                    data: {
+                        item: {
+                            ...baseItem,
+                            type: selectedType,
+                        },
+                        schedules: d.schedules,
                     },
-                    schedules: d.schedules,
+                    error: '',
                 })
             })
             .catch((err) => {
                 if (err instanceof ApiError && err.status === 404) {
                     navigate(`/screenings?type=${selectedType}`, { replace: true })
                 } else {
-                    setError('読み込みに失敗しました')
+                    setLoaded({ key, data: null, error: '読み込みに失敗しました' })
                 }
             })
-            .finally(() => setLoading(false))
-    }, [itemId, selectedDate, selectedType, navigate])
+    }, [itemId, key, navigate, selectedDate, selectedType])
 
     function setDate(date: string) {
         setSearchParams(
@@ -89,5 +93,16 @@ export function useSchedules(options?: UseSchedulesOptions) {
         )
     }
 
-    return { data, loading, error, days, selectedDate, setDate, selectSchedule, selectedType }
+    const current = loaded?.key === key ? loaded : null
+
+    return {
+        data: current?.data ?? loaded?.data ?? null,
+        loading: current === null,
+        error: current?.error ?? '',
+        days,
+        selectedDate,
+        setDate,
+        selectSchedule,
+        selectedType,
+    }
 }

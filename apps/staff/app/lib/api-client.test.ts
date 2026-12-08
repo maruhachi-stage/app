@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
+import { API_PREFIXES, apiPath } from '~/config/env'
+import { staffApiPaths } from '~/features/shared'
 import { ApiError } from './api-client'
-import { API_PREFIXES, apiPath, staffApiPaths } from '../config/api'
 
 describe('ApiError', () => {
     it('keeps the API error code and status', () => {

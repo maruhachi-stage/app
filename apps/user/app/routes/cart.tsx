@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router'
-import { useCart } from '~/components/CartProvider'
+import { useCart } from '~/features/product/hooks/useCart'
 import {
     PRODUCT_CATEGORY_LABELS,
     formatProductPrice,

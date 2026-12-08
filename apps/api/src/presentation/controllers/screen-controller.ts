@@ -2,6 +2,8 @@ import type { Context } from 'hono'
 import type { ScreenQueryService } from '#application/services/screen-query-service.js'
 import type { AppEnv } from '#types.js'
 import { AppError } from '#lib/errors.js'
+import type { ScreenIdParams } from '#presentation/openapi/route-schemas.js'
+import type { RouteContext } from '#presentation/openapi/validators.js'
 import { successResponse } from '#presentation/response.js'
 
 export class ScreenController {
@@ -12,11 +14,8 @@ export class ScreenController {
     return c.json(successResponse({ items: rows.map(toScreenResponse) }, c.get('requestId')))
   }
 
-  get = async (c: Context<AppEnv>) => {
-    const screenId = Number(c.req.param('screenId'))
-    if (!Number.isInteger(screenId) || screenId <= 0)
-      throw new AppError('VALIDATION_ERROR', 'Invalid screenId')
-    const screen = await this.screenQueryService.getById(screenId)
+  get = async (c: RouteContext<{ param: ScreenIdParams }>) => {
+    const screen = await this.screenQueryService.getById(c.req.valid('param').screenId)
     if (!screen) throw new AppError('NOT_FOUND', 'Screen not found')
     return c.json(successResponse(toScreenResponse(screen), c.get('requestId')))
   }

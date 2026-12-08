@@ -1,7 +1,7 @@
 import type { Route } from './+types/roles'
 import { RolesPage } from '~/features/roles/pages/RolesPage'
 
-export function meta(_: Route.MetaArgs) {
+export function meta(): Route.MetaDescriptors {
     return [{ title: 'ロール管理 | maruhachi 管理画面' }]
 }
 

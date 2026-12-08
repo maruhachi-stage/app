@@ -1,21 +1,14 @@
-import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import { Button } from '~/components/Button'
-import { formatJst } from '~/lib/date'
+import { formatJst, useAppConfig } from '~/features/shared'
 import { useConfirm } from '~/features/reservation/useConfirm'
-import { useReservationFlow } from '~/components/ReservationFlowProvider'
-import { useAppConfig } from '~/config'
+import { useFlowGuard } from '~/features/reservation/hooks/useFlowGuard'
 
 export default function ConfirmPage() {
     const navigate = useNavigate()
-    const { canProceedTo } = useReservationFlow()
+    useFlowGuard('confirm')
     const { schedInfo, customer, seats, card, totalPrice, submitting, error, submit } = useConfirm()
     const { config } = useAppConfig()
-
-    useEffect(() => {
-        const result = canProceedTo('confirm')
-        if (!result.ok) navigate(result.redirectTo, { replace: true })
-    }, [])
 
     async function handleSubmit() {
         const success = await submit()

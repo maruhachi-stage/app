@@ -7,27 +7,30 @@ export type { SeatData, SeatMapData }
 const SEAT_STATUS_POLL_MS = 15_000
 
 export function useSeatMap(selectedScheduleId: number | null) {
-    const [mapData, setMapData] = useState<SeatMapData | null>(null)
-    const [selectedSeatIds, setSelectedSeatIds] = useState<number[]>([])
-    const [mapLoading, setMapLoading] = useState(false)
-    const [error, setError] = useState('')
-    const [toastMsg, setToastMsg] = useState('')
     const [reloadKey, setReloadKey] = useState(0)
+    const [selectedSeatIds, setSelectedSeatIds] = useState<number[]>([])
+    const [toastMsg, setToastMsg] = useState('')
+    const [prevScheduleId, setPrevScheduleId] = useState(selectedScheduleId)
+
+    // 上映回と再取得の単位を key にして、loading / error / mapData を key との一致から導出する
+    const key = selectedScheduleId ? `${selectedScheduleId}:${reloadKey}` : null
+    const [result, setResult] = useState<{
+        key: string
+        mapData: SeatMapData | null
+        error: string
+    } | null>(null)
+
+    // 上映回の選択が外れたら選択済み座席を捨てる
+    if (prevScheduleId !== selectedScheduleId) {
+        setPrevScheduleId(selectedScheduleId)
+        if (!selectedScheduleId) setSelectedSeatIds([])
+    }
 
     const loadSeatMap = useCallback(
-        (showLoading = true) => {
-            if (!selectedScheduleId) {
-                setMapData(null)
-                setSelectedSeatIds([])
-                setError('')
-                return
-            }
-
-            if (showLoading) setMapLoading(true)
-            setError('')
-            apiFetch<SeatMapData>(`/reservations/schedules/${selectedScheduleId}/seats`)
+        (requestKey: string, scheduleId: number, showLoading: boolean) => {
+            apiFetch<SeatMapData>(`/reservations/schedules/${scheduleId}/seats`)
                 .then((data) => {
-                    setMapData(data)
+                    setResult({ key: requestKey, mapData: data, error: '' })
                     setSelectedSeatIds((prev) => {
                         const selectableIds = new Set(
                             data.seats
@@ -36,31 +39,32 @@ export function useSeatMap(selectedScheduleId: number | null) {
                         )
                         return prev.filter((id) => selectableIds.has(id))
                     })
-                    setError('')
                 })
                 .catch(() => {
-                    if (showLoading) {
-                        setMapData(null)
-                        setSelectedSeatIds([])
-                    }
-                    setError('座席情報の取得に失敗しました')
-                })
-                .finally(() => {
-                    if (showLoading) setMapLoading(false)
+                    setResult((prev) => ({
+                        key: requestKey,
+                        mapData: showLoading ? null : (prev?.mapData ?? null),
+                        error: '座席情報の取得に失敗しました',
+                    }))
+                    if (showLoading) setSelectedSeatIds([])
                 })
         },
-        [selectedScheduleId],
+        [],
     )
 
     useEffect(() => {
-        loadSeatMap(true)
-    }, [loadSeatMap, reloadKey])
+        if (!key || !selectedScheduleId) return
+        loadSeatMap(key, selectedScheduleId, true)
+    }, [key, loadSeatMap, selectedScheduleId])
 
     useEffect(() => {
-        if (!selectedScheduleId) return
-        const timer = window.setInterval(() => loadSeatMap(false), SEAT_STATUS_POLL_MS)
+        if (!key || !selectedScheduleId) return
+        const timer = window.setInterval(
+            () => loadSeatMap(key, selectedScheduleId, false),
+            SEAT_STATUS_POLL_MS,
+        )
         return () => window.clearInterval(timer)
-    }, [loadSeatMap, selectedScheduleId])
+    }, [key, loadSeatMap, selectedScheduleId])
 
     function retryLoadSeatMap() {
         setReloadKey((prev) => prev + 1)
@@ -84,12 +88,15 @@ export function useSeatMap(selectedScheduleId: number | null) {
         }
     }
 
+    const current = result?.key === key ? result : null
+    const mapData = key === null ? null : (current?.mapData ?? result?.mapData ?? null)
+
     return {
         mapData,
-        mapLoading,
+        mapLoading: key !== null && current === null,
         selectedSeatIds,
         toggleSeat,
-        error,
+        error: current?.error ?? '',
         toastMsg,
         showToast,
         retryLoadSeatMap,

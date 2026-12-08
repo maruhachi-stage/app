@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { apiFetch, ApiError } from '~/lib/api-client'
-import { useReservationFlow } from '~/components/ReservationFlowProvider'
+import { useReservationFlow } from '~/features/reservation/hooks/useReservationFlow'
 
 type ScheduleInfo = {
     scheduleId: number

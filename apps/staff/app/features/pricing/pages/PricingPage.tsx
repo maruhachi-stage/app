@@ -3,11 +3,10 @@ import { Link } from 'react-router'
 import { ErrorMessage, LoadingMessage } from '~/components/ui/AsyncState'
 import { Notice } from '~/components/ui/Notice'
 import { PageHeader, SectionHeader } from '~/components/ui/PageHeader'
-import { adminMenuHref, findAdminMenu } from '~/config/admin-menu'
-import { MOCK_NOTICE } from '~/config/mock'
 import { PriceInput } from '~/features/pricing/components/PriceInput'
 import { TICKET_PRICE_COLUMNS } from '~/features/pricing/domain/pricing'
 import { usePricingSettings } from '~/features/pricing/hooks/usePricingSettings'
+import { adminMenuHref, findAdminMenu, MOCK_NOTICE } from '~/features/shared'
 
 const merchandiseMenu = findAdminMenu('merchandise')
 

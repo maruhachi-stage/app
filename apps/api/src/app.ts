@@ -1,4 +1,5 @@
 import { Hono } from 'hono'
+import type { Handler, MiddlewareHandler } from 'hono'
 import { cors } from 'hono/cors'
 import { csrf } from 'hono/csrf'
 import type { AppEnv, Env } from '#types.js'
@@ -71,11 +72,22 @@ export function createApp() {
 
   app.use('/api/v1/staff/*', staffSessionMiddleware)
   for (const route of apiRoutes) {
-    if (route.middleware) {
-      app.on(route.method, route.path, route.middleware, route.handler)
-    } else {
+    const [first, ...rest] = [
+      ...(route.middleware ? [route.middleware] : []),
+      ...(route.validators ?? []),
+    ]
+    if (!first) {
       app.on(route.method, route.path, route.handler)
+      continue
     }
+    // `on()` takes a fixed number of handlers, so the route's middleware chain
+    // is typed as a tuple before it is spread into the registration.
+    const handlers: [MiddlewareHandler<AppEnv>, ...MiddlewareHandler<AppEnv>[], Handler<AppEnv>] = [
+      first,
+      ...rest,
+      route.handler,
+    ]
+    app.on(route.method, route.path, ...handlers)
   }
 
   app.use('/images/*', async (c, next) => {

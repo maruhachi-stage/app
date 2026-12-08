@@ -1,5 +1,5 @@
 import { Link, useNavigate, useParams } from 'react-router'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
     PRODUCT_CATEGORY_LABELS,
     buildConfiguredProductId,
@@ -10,7 +10,7 @@ import {
     type ProductOptionGroup,
     type SelectedProductOption,
 } from '~/features/product/domain/product'
-import { useCart } from '~/components/CartProvider'
+import { useCart } from '~/features/product/hooks/useCart'
 import { useProduct } from '~/features/product/useProducts'
 import { Button } from '~/components/Button'
 
@@ -28,10 +28,13 @@ export function ProductDetailPage({ scope }: Props) {
     )
     const [quantity, setQuantity] = useState(1)
 
-    useEffect(() => {
+    // 表示する商品が変わったら選択肢と数量を初期化する
+    const [selectionOwner, setSelectionOwner] = useState<Product | null>(product)
+    if (selectionOwner !== product) {
+        setSelectionOwner(product)
         setSelected(getInitialSelections(product ?? undefined))
         setQuantity(1)
-    }, [productId, product])
+    }
 
     const selections = useMemo(() => {
         if (!product?.optionGroups) return []

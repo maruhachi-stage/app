@@ -1,5 +1,15 @@
-﻿export const dates = ['11/30 月', '12/1 火', '12/2 水', '12/3 木', '12/4 金', '12/5 土', '12/6 日']
-export const slots = [
+﻿import type { ScheduleSlot } from '~/features/schedules/domain/schedule'
+
+export const dates: string[] = [
+    '11/30 月',
+    '12/1 火',
+    '12/2 水',
+    '12/3 木',
+    '12/4 金',
+    '12/5 土',
+    '12/6 日',
+]
+export const slots: ScheduleSlot[] = [
     {
         id: 1,
         screen: 'SCREEN 1',

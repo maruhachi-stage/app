@@ -1,4 +1,4 @@
-import { staffApiPaths } from '~/config/api'
+import { staffApiPaths } from '~/features/shared'
 import { apiRequest } from '~/lib/api-client'
 import type { AuthenticatedStaff, LoginResult } from '~/features/auth/domain/staff'
 

@@ -2,7 +2,7 @@ import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration }
 
 import type { Route } from './+types/root'
 import './app.css'
-import { FIXED_THEME_MODE } from '~/config/theme'
+import { FIXED_THEME_MODE } from '~/providers/theme'
 import { AppProviders } from '~/providers/AppProviders'
 
 const themeBootstrap = `(() => { try { const mode = ${JSON.stringify(FIXED_THEME_MODE)} || localStorage.getItem('staff-theme-mode') || 'system'; const dark = mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.dataset.theme = dark ? 'dark' : 'light'; } catch {} })()`

@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { PageHeader } from '~/components/ui/PageHeader'
-import { findAdminMenu } from '~/config/admin-menu'
+import { findAdminMenu } from '~/features/shared'
 
 /** 未実装メニューの遷移先。 */
 export function ComingSoonPage({ menuKey }: { menuKey: string }) {

@@ -1,5 +1,5 @@
 import { ThemeToggle } from '~/components/ThemeToggle'
-import type { Theme } from '~/lib/theme'
+import type { Theme } from '~/features/shared'
 
 // デバッグツールの表示フラグ (true: 表示, false: 非表示)
 const SHOW_DEBUG_TOOLS = true

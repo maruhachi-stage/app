@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router'
-import { draftStorage } from '~/lib/storage'
+import { draftStorage } from '~/features/reservation'
 
 export function HoldTimer() {
     const location = useLocation()
@@ -13,6 +13,14 @@ export function HoldTimer() {
         location.pathname.startsWith('/login') ||
         location.pathname.startsWith('/register') ||
         location.pathname.startsWith('/auth/otp')
+
+    const handleExpire = useCallback(() => {
+        const d = draftStorage.get()
+        if (!d.reservationCode) return
+        draftStorage.clear()
+        alert('予約の有効期限が切れました。座席を選び直してください。')
+        navigate('/screenings?type=movie')
+    }, [navigate])
 
     useEffect(() => {
         const updateTimer = () => {
@@ -43,7 +51,7 @@ export function HoldTimer() {
         updateTimer()
 
         return () => clearInterval(interval)
-    }, [location.pathname, isExpired])
+    }, [location.pathname, handleExpire, isExpired])
 
     function getResumeUrl(): string {
         const d = draftStorage.get()
@@ -55,14 +63,6 @@ export function HoldTimer() {
     function handleCancel() {
         if (!window.confirm('仮予約をキャンセルしますか？\n座席の仮押さえが解除されます。')) return
         draftStorage.clear()
-        navigate('/screenings?type=movie')
-    }
-
-    function handleExpire() {
-        const d = draftStorage.get()
-        if (!d.reservationCode) return
-        draftStorage.clear()
-        alert('予約の有効期限が切れました。座席を選び直してください。')
         navigate('/screenings?type=movie')
     }
 

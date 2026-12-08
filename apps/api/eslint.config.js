@@ -1,5 +1,6 @@
 import eslint from '@eslint/js'
 import globals from 'globals'
+import arch from 'eslint-plugin-arch'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
@@ -9,7 +10,9 @@ export default tseslint.config(
   {
     files: ['**/*.{ts,tsx}'],
     languageOptions: { globals: globals.node },
+    plugins: { arch },
     rules: {
+      ...arch.configs.recommended.rules,
       '@typescript-eslint/no-unused-vars': 'warn',
       '@typescript-eslint/no-explicit-any': 'warn',
     },

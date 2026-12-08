@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router'
-import { formatJst } from '~/lib/date'
+import { formatJst, useAppConfig } from '~/features/shared'
 import { useTicketSelection } from '~/features/reservation/useTicketSelection'
-import { useReservationFlow } from '~/components/ReservationFlowProvider'
+import type { TicketType } from '~/features/reservation/domain/ticket'
+import { useReservationFlow } from '~/features/reservation/hooks/useReservationFlow'
+import { useFlowGuard } from '~/features/reservation/hooks/useFlowGuard'
 import { apiFetch } from '~/lib/api-client'
-import { useAppConfig } from '~/config'
 import { ScreeningHeroBanner } from '~/components/ScreeningHeroBanner'
 import { ReservationActionBar } from '~/components/ReservationActionBar'
 
@@ -20,27 +21,27 @@ type ScheduleInfo = {
 
 export default function TicketsPage() {
     const navigate = useNavigate()
-    const { canProceedTo, state } = useReservationFlow()
+    const { state } = useReservationFlow()
     const { seats, totalPrice, quoting, updateSeatTicketType, submit } = useTicketSelection()
-    const [info, setInfo] = useState<ScheduleInfo | null>(null)
-    const [loading, setLoading] = useState(true)
     const { config } = useAppConfig()
+    const guard = useFlowGuard('tickets')
+
+    // 上映回を key にして、loading / info を key との一致から導出する
+    const infoKey = state.scheduleId ? String(state.scheduleId) : null
+    const [infoLoad, setInfoLoad] = useState<{ key: string; info: ScheduleInfo | null } | null>(
+        null,
+    )
 
     useEffect(() => {
-        const result = canProceedTo('tickets')
-        if (!result.ok) {
-            navigate(result.redirectTo, { replace: true })
-            return
-        }
+        if (!guard.ok || !infoKey) return
 
-        if (state.scheduleId) {
-            apiFetch<ScheduleInfo>(`/schedules/${state.scheduleId}`)
-                .then(setInfo)
-                .finally(() => setLoading(false))
-        } else {
-            setLoading(false)
-        }
-    }, [])
+        apiFetch<ScheduleInfo>(`/schedules/${infoKey}`)
+            .then((info) => setInfoLoad({ key: infoKey, info }))
+            .catch(() => setInfoLoad({ key: infoKey, info: null }))
+    }, [guard, infoKey])
+
+    const info = infoKey !== null && infoLoad?.key === infoKey ? infoLoad.info : null
+    const loading = infoKey !== null && infoLoad?.key !== infoKey
 
     function handleNext() {
         submit()
@@ -104,7 +105,9 @@ export default function TicketsPage() {
                             {config?.tickets.map((t) => (
                                 <button
                                     key={t.type}
-                                    onClick={() => updateSeatTicketType(seat.seatId, t.type as any)}
+                                    onClick={() =>
+                                        updateSeatTicketType(seat.seatId, t.type as TicketType)
+                                    }
                                     className={`flex-1 rounded-app border-2 py-2 text-[10px] font-black transition-all ${
                                         seat.ticketType === t.type
                                             ? 'border-primary bg-primary/10 text-primary'

@@ -1,7 +1,8 @@
 import type { Context } from 'hono'
-import { posSaleRequestSchema } from '#application/dto/pos-dto.js'
-import { AppError } from '#domain/errors/appError.js'
+import type { CreatePosSaleRequestDTO } from '#application/dto/pos-dto.js'
 import type { PosService } from '#application/services/pos-service.js'
+import type { PosSaleListQuery } from '#presentation/openapi/route-schemas.js'
+import type { RouteContext } from '#presentation/openapi/validators.js'
 import type { AppEnv } from '#types.js'
 import { successResponse } from '#presentation/response.js'
 
@@ -9,17 +10,14 @@ export class PosController {
   constructor(private readonly posService: PosService) {}
   listProducts = async (context: Context<AppEnv>) =>
     context.json(successResponse(await this.posService.listProducts(), context.get('requestId')))
-  listSales = async (context: Context<AppEnv>) => {
-    const limit = Math.min(Math.max(Number(context.req.query('limit') ?? 10), 1), 50)
+  listSales = async (context: RouteContext<{ query: PosSaleListQuery }>) => {
+    const limit = context.req.valid('query').limit
     return context.json(
       successResponse(await this.posService.listSales(limit), context.get('requestId')),
     )
   }
-  createSale = async (context: Context<AppEnv>) => {
-    const body = await context.req.json().catch(() => {
-      throw new AppError('VALIDATION_ERROR', 'Invalid JSON')
-    })
-    const data = posSaleRequestSchema.parse(body)
+  createSale = async (context: RouteContext<{ json: CreatePosSaleRequestDTO }>) => {
+    const data = context.req.valid('json')
     const items = Array.from(
       data.items.reduce((map, item) => {
         map.set(item.productId, (map.get(item.productId) ?? 0) + item.quantity)

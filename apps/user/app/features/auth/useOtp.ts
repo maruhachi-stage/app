@@ -1,14 +1,21 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { apiFetch, ApiError } from '~/lib/api-client'
-import { safeRedirect } from '~/lib/api/auth'
-import { useAuth } from '~/components/AuthProvider'
+import { safeRedirect } from '~/features/auth/api/auth'
+import { useAuth } from '~/features/auth'
 
 const OTP_RESEND_SEC = 60
+const PENDING_EMAIL_KEY = 'hal_cinema_pending_email'
+
+function readPendingEmail(): string {
+    if (typeof window === 'undefined') return ''
+    return sessionStorage.getItem(PENDING_EMAIL_KEY) ?? ''
+}
 
 export function useOtp() {
     const [code, setCode] = useState('')
-    const [email, setEmail] = useState('')
+    // 初回描画時の sessionStorage の値だけを使うため、初期値として読み込む
+    const [email] = useState(readPendingEmail)
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
     const [resendCooldown, setResendCooldown] = useState(OTP_RESEND_SEC)
@@ -21,15 +28,10 @@ export function useOtp() {
     const type = searchParams.get('type') === 'register' ? 'register' : 'login'
     const redirect = safeRedirect(searchParams.get('redirect'))
 
-    // クライアントでのみ sessionStorage から読み込む（SSR 対応）
+    // 認証コード送信前のメールアドレスが無い場合は最初からやり直させる
     useEffect(() => {
-        const stored = sessionStorage.getItem('hal_cinema_pending_email') ?? ''
-        if (!stored) {
-            navigate('/screenings?type=movie', { replace: true })
-            return
-        }
-        setEmail(stored)
-    }, [navigate])
+        if (!email) navigate('/screenings?type=movie', { replace: true })
+    }, [email, navigate])
 
     useEffect(() => {
         timerRef.current = setInterval(() => {
@@ -53,7 +55,7 @@ export function useOtp() {
                 method: 'POST',
                 body: JSON.stringify({ email, code, type }),
             })
-            sessionStorage.removeItem('hal_cinema_pending_email')
+            sessionStorage.removeItem(PENDING_EMAIL_KEY)
             setAuth({ authenticated: true, memberId: result.memberId })
             navigate(redirect, { replace: true })
         } catch (err) {

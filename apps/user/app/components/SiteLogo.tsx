@@ -1,6 +1,5 @@
 import { Link } from 'react-router'
-import { AppConfig } from '~/config/app'
-import { useThemeContext } from '~/lib/theme'
+import { AppConfig, useThemeContext } from '~/features/shared'
 
 type Props = {
     imgClassName?: string

@@ -14,11 +14,12 @@ import Loading from '~/components/Loading'
 
 import type { Route } from './+types/root'
 import '~/app.css'
-import { getAuthState, type AuthState } from '~/lib/api/auth'
-import { AuthContext } from '~/components/AuthProvider'
-import { ThemeContext, useTheme } from '~/lib/theme'
-import { ConfigProvider } from '~/config'
+import { AuthContext, getAuthState, type AuthState } from '~/features/auth'
+import { ConfigProvider, ThemeContext, useMinimumVisible, useTheme } from '~/features/shared'
 import { CartProvider } from '~/components/CartProvider'
+
+// ローディングの最低表示時間(ms)。短時間の遷移でちらつかせない。
+const MIN_LOADING_MS = 500
 
 export const links: Route.LinksFunction = () => [
     { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
@@ -33,32 +34,12 @@ export const links: Route.LinksFunction = () => [
     },
 ]
 
-export function Layout({ children }: { children: React.ReactNode }) {
+export function Layout() {
     const [auth, setAuth] = useState<AuthState>({ authenticated: false })
     const { theme, setTheme } = useTheme()
 
     const navigation = useNavigation()
-    const [showLoading, setShowLoading] = useState(false)
-    const [startTime, setStartTime] = useState<number | null>(null)
-
-    useEffect(() => {
-        if (navigation.state === 'loading') {
-            setStartTime(Date.now())
-            setShowLoading(true)
-        } else if (startTime !== null) {
-            const elapsed = Date.now() - startTime
-
-            const minDuration = 500 // ←ここ変える
-            const remaining = Math.max(minDuration - elapsed, 0)
-
-            const timer = setTimeout(() => {
-                setShowLoading(false)
-                setStartTime(null)
-            }, remaining)
-
-            return () => clearTimeout(timer)
-        }
-    }, [navigation.state, startTime])
+    const showLoading = useMinimumVisible(navigation.state === 'loading', MIN_LOADING_MS)
 
     useEffect(() => {
         getAuthState().then(setAuth)

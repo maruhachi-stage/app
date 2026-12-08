@@ -1,6 +1,8 @@
 import { Link } from 'react-router'
 import { SiteLogo } from '~/components/SiteLogo'
 
+const THEATER_ADDRESS = '東京都新宿区新宿X-X-X　／　03-XXXX-XXXX'
+
 export function Footer() {
     return (
         <footer className="mt-16 border-t border-border bg-card">
@@ -16,9 +18,7 @@ export function Footer() {
                             丸八ステージ
                             新宿。8スクリーン・1,050席。映画と演劇のための、新しい劇場体験。
                         </p>
-                        <p className="mt-4 text-xs text-muted-foreground">
-                            東京都新宿区新宿X-X-X　／　03-XXXX-XXXX
-                        </p>
+                        <p className="mt-4 text-xs text-muted-foreground">{THEATER_ADDRESS}</p>
                     </div>
 
                     {/* 右: リンク3カラム */}

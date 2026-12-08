@@ -1,20 +1,17 @@
 import { useState } from 'react'
-import { useReservationFlow } from '~/components/ReservationFlowProvider'
+import { useReservationFlow } from '~/features/reservation/hooks/useReservationFlow'
+
+type PaymentErrors = { cardNo?: string; expiry?: string; cvv?: string }
 
 export function usePayment() {
     const { setPaymentCard } = useReservationFlow()
     const [cardNo, setCardNo] = useState('')
     const [expiry, setExpiry] = useState('')
     const [cvv, setCvv] = useState('')
-    const [errors, setErrors] = useState<{ cardNo?: string; expiry?: string; cvv?: string }>({})
+    // 入力検証は未実装のため、errors は常に空で返す
+    const errors: PaymentErrors = {}
 
     function submit(): boolean {
-        // const next: typeof errors = {}
-        // if (cardNo.replace(/\s/g, "").length !== 16) next.cardNo = "カード番号は16桁で入力してください"
-        // if (!/^\d{2}\/\d{2}$/.test(expiry)) next.expiry = "有効期限は MM/YY の形式で入力してください"
-        // if (cvv.length !== 3) next.cvv = "セキュリティコードは3桁で入力してください"
-        // setErrors(next)
-        // if (Object.keys(next).length > 0) return false
         setPaymentCard({ cardNo, expiry, cvv })
         return true
     }

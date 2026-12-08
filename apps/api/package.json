@@ -45,7 +45,7 @@
     "@cloudflare/workers-types": "^5.20261203.1",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.11",
-    "drizzle-kit": "^1.0.0-rc.4",
+    "drizzle-kit": "^1.0.0-rc.6",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
     "prettier": "^3.10.2",

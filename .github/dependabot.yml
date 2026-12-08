@@ -1,22 +1,35 @@
 version: 2
 
+# npm workspaces はルートで1つの lockfile を共有するため、更新の監視はルートだけにする。
+# 各アプリのディレクトリを個別に指定すると、lockfile を伴わない PR が作られて CI が通らなくなる。
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(deps)
     groups:
-      all-dependencies:
+      # major は破壊的変更を含むためグループにまとめず、1件ずつ取り込む。
+      minor-and-patch:
         patterns:
           - "*"
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(actions)
     groups:
-      all-actions:
+      minor-and-patch:
         patterns:
           - "*"
+        update-types:
+          - minor
+          - patch

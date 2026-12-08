@@ -1,7 +1,7 @@
 import { Outlet, useSearchParams } from 'react-router'
-import { Header } from '~/components/Header'
-import { Footer } from '~/components/Footer'
-import { ReservationHeader } from '~/components/ReservationHeader'
+import { Header } from '~/routes/main/header'
+import { Footer } from '~/routes/main/footer'
+import { ReservationHeader } from '~/features/reservation/components/ReservationHeader'
 
 export default function AuthLayout() {
     const [searchParams] = useSearchParams()

@@ -1,6 +1,6 @@
 ﻿import { useMemo, useState } from 'react'
 import { Badge, Kpi, PageHeader, TableShell, td, th } from '~/components/ui/ManagementUi'
-import type { Reservation } from '~/features/reservations/domain/reservation'
+import type { Reservation } from '~/features/reservations/model/reservation'
 
 type ReservationsPageProps = { reservations: readonly Reservation[] }
 

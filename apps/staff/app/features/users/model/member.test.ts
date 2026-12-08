@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterMembersByName, type Member } from '~/features/users/domain/member'
+import { filterMembersByName, type Member } from '~/features/users/model/member'
 
 const member = (id: string, name: string, kana: string): Member => ({
     id,

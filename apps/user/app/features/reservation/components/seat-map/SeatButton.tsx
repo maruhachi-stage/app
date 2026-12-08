@@ -5,7 +5,7 @@ import {
     getSeatNo,
     getSeatRect,
     type SeatData,
-} from '~/features/reservation/domain/seat-layout'
+} from '~/features/reservation/model/seat-layout'
 
 type LayoutSize = {
     width: number

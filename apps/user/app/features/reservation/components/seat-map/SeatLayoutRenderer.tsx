@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import type { SeatData, SeatMapData } from '~/features/reservation/domain/seat-layout'
-import { LayoutObjectLayer } from '~/components/seat-map/LayoutObjectLayer'
-import { SeatButton } from '~/components/seat-map/SeatButton'
+import type { SeatData, SeatMapData } from '~/features/reservation/model/seat-layout'
+import { LayoutObjectLayer } from '~/features/reservation/components/seat-map/LayoutObjectLayer'
+import { SeatButton } from '~/features/reservation/components/seat-map/SeatButton'
 
 export type LayoutPoint = {
     xPct: number

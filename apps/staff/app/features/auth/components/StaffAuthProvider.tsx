@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import type { ReactNode } from 'react'
 import { getCurrentStaff, logout as logoutRequest } from '~/features/auth/api/staff-auth'
-import type { AuthenticatedStaff } from '~/features/auth/domain/staff'
+import type { AuthenticatedStaff } from '~/features/auth/model/staff'
 import { StaffAuthContext } from '~/features/auth/hooks/useStaffAuth'
 
 export function StaffAuthProvider({ children }: { children: ReactNode }) {

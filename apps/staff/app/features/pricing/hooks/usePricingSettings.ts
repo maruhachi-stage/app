@@ -8,8 +8,8 @@ import {
     type ServiceDay,
     type Surcharge,
     type TicketPrice,
-} from '~/features/pricing/domain/pricing'
-import { MOCK_NOTICE } from '~/features/shared'
+} from '~/features/pricing/model/pricing'
+import { MOCK_NOTICE } from '~/features/shared/model/mock-notice'
 
 function toErrorMessage(cause: unknown): string {
     return cause instanceof Error ? cause.message : '料金設定の読み込みに失敗しました'

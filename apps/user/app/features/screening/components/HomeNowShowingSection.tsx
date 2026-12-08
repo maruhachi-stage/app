@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
-import type { Screening } from '~/features/screening/domain/screening'
-import { AppConfig } from '~/features/shared'
+import type { Screening } from '~/features/screening/model/screening'
+import { AppConfig } from '~/features/shared/lib/app-config'
 
 type Props = {
     movies: Screening[]

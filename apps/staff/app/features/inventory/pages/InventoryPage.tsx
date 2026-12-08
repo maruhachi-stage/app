@@ -1,6 +1,6 @@
 ﻿import { useMemo, useState } from 'react'
 import { Badge, Kpi, PageHeader, TableShell, td, th } from '~/components/ui/ManagementUi'
-import type { Product } from '~/features/inventory/domain/product'
+import type { Product } from '~/features/inventory/model/product'
 
 type InventoryPageProps = { products: readonly Product[] }
 

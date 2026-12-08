@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router'
-import { formatJst, useAppConfig } from '~/features/shared'
-import { useTicketSelection } from '~/features/reservation/useTicketSelection'
-import type { TicketType } from '~/features/reservation/domain/ticket'
+import { useAppConfig } from '~/features/shared/hooks/useAppConfig'
+import { formatJst } from '~/features/shared/lib/date'
+import { useTicketSelection } from '~/features/reservation/hooks/useTicketSelection'
+import type { TicketType } from '~/features/reservation/model/ticket'
 import { useReservationFlow } from '~/features/reservation/hooks/useReservationFlow'
 import { useFlowGuard } from '~/features/reservation/hooks/useFlowGuard'
 import { apiFetch } from '~/lib/api-client'
-import { ScreeningHeroBanner } from '~/components/ScreeningHeroBanner'
-import { ReservationActionBar } from '~/components/ReservationActionBar'
+import { ScreeningHeroBanner } from '~/features/screening/components/ScreeningHeroBanner'
+import { ReservationActionBar } from '~/features/reservation/components/ReservationActionBar'
 
 type ScheduleInfo = {
     scheduleId: number

@@ -1,5 +1,5 @@
-import { useScreenings } from '~/features/screening/useScreenings'
-import { DateSelector } from '~/components/DateSelector'
+import { useScreenings } from '~/features/screening/hooks/useScreenings'
+import { DateSelector } from '~/features/screening/components/DateSelector'
 import { ScreeningFilters } from '~/features/screening/components/ScreeningFilters'
 import { ScreeningGrid } from '~/features/screening/components/ScreeningGrid'
 

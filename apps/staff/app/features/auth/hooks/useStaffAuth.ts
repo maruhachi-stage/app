@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { AuthenticatedStaff } from '~/features/auth/domain/staff'
+import type { AuthenticatedStaff } from '~/features/auth/model/staff'
 
 export type StaffAuthContextValue = {
     staff: AuthenticatedStaff | null

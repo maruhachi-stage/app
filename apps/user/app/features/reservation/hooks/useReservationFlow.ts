@@ -1,12 +1,8 @@
 // Application: 予約フローのContextと参照hook
 import { createContext, useContext } from 'react'
-import type {
-    ReservationFlowState,
-    FlowStep,
-    GuardResult,
-} from '~/features/reservation/domain/flow'
-import type { SelectedSeat } from '~/features/reservation/domain/draft'
-import type { TicketCounts } from '~/features/reservation/domain/ticket'
+import type { ReservationFlowState, FlowStep, GuardResult } from '~/features/reservation/model/flow'
+import type { SelectedSeat } from '~/features/reservation/model/draft'
+import type { TicketCounts } from '~/features/reservation/model/ticket'
 
 export type ReservationFlowContextValue = {
     state: ReservationFlowState

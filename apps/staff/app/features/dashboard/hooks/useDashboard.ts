@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getOverview } from '~/features/dashboard/api/get-overview'
-import type { StaffOverview } from '~/features/shared'
+import type { StaffOverview } from '~/features/shared/model/staff-screen'
 
 function toErrorMessage(cause: unknown): string {
     return cause instanceof Error ? cause.message : '管理情報の読み込みに失敗しました'

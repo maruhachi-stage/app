@@ -1,6 +1,6 @@
-import { Button } from '~/components/Button'
-import { Input } from '~/components/Input'
-import { useOtp } from '~/features/auth/useOtp'
+import { Button } from '~/components/ui/Button'
+import { Input } from '~/components/ui/Input'
+import { useOtp } from '~/features/auth/hooks/useOtp'
 
 export function OtpForm() {
     const {

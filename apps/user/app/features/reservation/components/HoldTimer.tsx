@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router'
-import { draftStorage } from '~/features/reservation'
+import { draftStorage } from '~/features/shared/lib/draft-storage'
 
 export function HoldTimer() {
     const location = useLocation()

@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
-import { Button } from '~/components/Button'
-import { useComplete } from '~/features/reservation/useComplete'
+import { Button } from '~/components/ui/Button'
+import { useComplete } from '~/features/reservation/hooks/useComplete'
 
 export default function CompletePage() {
     const { result } = useComplete()

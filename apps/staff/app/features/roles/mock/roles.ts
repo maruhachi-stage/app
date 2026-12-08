@@ -1,4 +1,4 @@
-import type { AdminAccount, FeaturePermission, Role } from '~/features/roles/domain/role'
+import type { AdminAccount, FeaturePermission, Role } from '~/features/roles/model/role'
 
 /** 画面確認用のダミーデータ（#83 でロール・管理者アカウントの API ができたら削除する）。 */
 

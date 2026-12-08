@@ -3,9 +3,9 @@ import type { FormEvent } from 'react'
 import { ErrorMessage, LoadingMessage } from '~/components/ui/AsyncState'
 import { PageHeader } from '~/components/ui/PageHeader'
 import { MemberDetailDialog } from '~/features/users/components/MemberDetailDialog'
-import type { Member } from '~/features/users/domain/member'
+import type { Member } from '~/features/users/model/member'
 import { useMembers } from '~/features/users/hooks/useMembers'
-import { formatDate } from '~/features/shared'
+import { formatDate } from '~/features/shared/lib/format'
 
 export function UsersPage() {
     const { members, total, loading, error, reload, query, search } = useMembers()

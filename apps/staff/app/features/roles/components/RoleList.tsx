@@ -1,4 +1,4 @@
-import type { Role } from '~/features/roles/domain/role'
+import type { Role } from '~/features/roles/model/role'
 
 type RoleListProps = {
     roles: readonly Role[]

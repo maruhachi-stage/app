@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import { FiMinimize2 } from 'react-icons/fi'
-import type { SeatData, SeatMapData } from '~/features/reservation/domain/seat-layout'
-import { SeatLayoutRenderer, type LayoutPoint } from '~/components/seat-map/SeatLayoutRenderer'
-import { SeatMapMagnifier } from '~/components/seat-map/SeatMapMagnifier'
-import { SeatLegend } from '~/components/seat-map/SeatLegend'
+import type { SeatData, SeatMapData } from '~/features/reservation/model/seat-layout'
+import {
+    SeatLayoutRenderer,
+    type LayoutPoint,
+} from '~/features/reservation/components/seat-map/SeatLayoutRenderer'
+import { SeatMapMagnifier } from '~/features/reservation/components/seat-map/SeatMapMagnifier'
+import { SeatLegend } from '~/features/reservation/components/seat-map/SeatLegend'
 
 type Props = {
     mapData: SeatMapData

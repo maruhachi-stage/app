@@ -4,8 +4,8 @@ import {
     PRODUCT_CATEGORY_LABELS,
     formatProductPrice,
     type ProductCategory,
-} from '~/features/product/domain/product'
-import { Button } from '~/components/Button'
+} from '~/features/product/model/product'
+import { Button } from '~/components/ui/Button'
 
 const CART_CATEGORIES: ProductCategory[] = ['goods', 'food', 'drink', 'set']
 

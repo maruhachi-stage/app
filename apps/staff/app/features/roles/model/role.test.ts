@@ -7,7 +7,7 @@ import {
     togglePermission,
     type AdminAccount,
     type PermissionMatrix,
-} from '~/features/roles/domain/role'
+} from '~/features/roles/model/role'
 
 const emptyMatrix = Object.fromEntries(
     PERMISSION_FEATURES.map(({ key }) => [key, { view: false, edit: false }]),

@@ -1,14 +1,14 @@
 import { useNavigate } from 'react-router'
-import { Button } from '~/components/Button'
-import { useBooking } from '~/features/reservation/useBooking'
-import { SeatMap } from '~/components/SeatMap'
-import { DateSelector } from '~/components/DateSelector'
-import { ScheduleGrid } from '~/components/ScheduleGrid'
-import { ScreeningHeroBanner } from '~/components/ScreeningHeroBanner'
-import { getAuthState } from '~/features/auth'
+import { Button } from '~/components/ui/Button'
+import { useBooking } from '~/features/reservation/hooks/useBooking'
+import { SeatMap } from '~/features/reservation/components/SeatMap'
+import { DateSelector } from '~/features/screening/components/DateSelector'
+import { ScheduleGrid } from '~/features/screening/components/ScheduleGrid'
+import { ScreeningHeroBanner } from '~/features/screening/components/ScreeningHeroBanner'
+import { getAuthState } from '~/features/auth/api/auth'
 import { apiFetch } from '~/lib/api-client'
 import { useReservationFlow } from '~/features/reservation/hooks/useReservationFlow'
-import { ReservationActionBar } from '~/components/ReservationActionBar'
+import { ReservationActionBar } from '~/features/reservation/components/ReservationActionBar'
 
 export default function BookingPage() {
     const navigate = useNavigate()

@@ -1,4 +1,4 @@
-﻿import type { Product } from '~/features/inventory/domain/product'
+﻿import type { Product } from '~/features/inventory/model/product'
 
 export const products: Product[] = [
     {

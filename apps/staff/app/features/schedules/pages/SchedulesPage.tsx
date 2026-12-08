@@ -1,6 +1,6 @@
 ﻿import { useState } from 'react'
 import { Badge, Card, PageHeader } from '~/components/ui/ManagementUi'
-import type { ScheduleSlot } from '~/features/schedules/domain/schedule'
+import type { ScheduleSlot } from '~/features/schedules/model/schedule'
 const seats = Array.from({ length: 72 }, (_, i) => ({
     label: `${String.fromCharCode(65 + Math.floor(i / 12))}-${String((i % 12) + 1).padStart(2, '0')}`,
     state: i % 11 === 0 ? 'blocked' : i % 4 === 0 ? 'reserved' : 'free',

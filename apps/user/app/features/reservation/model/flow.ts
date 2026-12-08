@@ -1,5 +1,5 @@
-import type { SelectedSeat } from '~/features/reservation/domain/draft'
-import type { TicketCounts } from '~/features/reservation/domain/ticket'
+import type { SelectedSeat } from '~/features/reservation/model/draft'
+import type { TicketCounts } from '~/features/reservation/model/ticket'
 
 export type FlowStep = 'entry' | 'customer' | 'tickets' | 'confirm' | 'payment'
 

@@ -1,4 +1,4 @@
-import { isValidPrice } from '~/features/pricing/domain/pricing'
+import { isValidPrice } from '~/features/pricing/model/pricing'
 
 type PriceInputProps = {
     label: string

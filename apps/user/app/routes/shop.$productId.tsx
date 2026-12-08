@@ -1,4 +1,4 @@
-import { ProductDetailPage } from '~/components/ProductDetailPage'
+import { ProductDetailPage } from '~/features/product/components/ProductDetailPage'
 
 export function meta() {
     return [

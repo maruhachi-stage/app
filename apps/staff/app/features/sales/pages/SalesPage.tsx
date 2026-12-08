@@ -1,6 +1,6 @@
 ﻿import { useState } from 'react'
 import { Card, Kpi, PageHeader, TableShell, td, th } from '~/components/ui/ManagementUi'
-import type { DailySales, SalesTableRow } from '~/features/sales/domain/sales'
+import type { DailySales, SalesTableRow } from '~/features/sales/model/sales'
 
 type SalesPageProps = {
     dailySales: readonly DailySales[]

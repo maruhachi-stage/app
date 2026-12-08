@@ -1,7 +1,7 @@
 import { Outlet } from 'react-router'
-import { ReservationHeader } from '~/components/ReservationHeader'
-import { ReservationStepBanner } from '~/components/ReservationStepBanner'
-import { ReservationFlowProvider } from '~/components/ReservationFlowProvider'
+import { ReservationHeader } from '~/features/reservation/components/ReservationHeader'
+import { ReservationStepBanner } from '~/features/reservation/components/ReservationStepBanner'
+import { ReservationFlowProvider } from '~/features/reservation/components/ReservationFlowProvider'
 
 export default function ReservationLayout() {
     return (

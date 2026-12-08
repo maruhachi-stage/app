@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router'
-import { Button } from '~/components/Button'
-import { formatJst, useAppConfig } from '~/features/shared'
-import { useConfirm } from '~/features/reservation/useConfirm'
+import { Button } from '~/components/ui/Button'
+import { useAppConfig } from '~/features/shared/hooks/useAppConfig'
+import { formatJst } from '~/features/shared/lib/date'
+import { useConfirm } from '~/features/reservation/hooks/useConfirm'
 import { useFlowGuard } from '~/features/reservation/hooks/useFlowGuard'
 
 export default function ConfirmPage() {

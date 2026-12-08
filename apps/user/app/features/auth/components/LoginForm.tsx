@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
-import { Button } from '~/components/Button'
-import { Input } from '~/components/Input'
-import { useLogin } from '~/features/auth/useLogin'
+import { Button } from '~/components/ui/Button'
+import { Input } from '~/components/ui/Input'
+import { useLogin } from '~/features/auth/hooks/useLogin'
 
 export function LoginForm() {
     const { email, setEmail, error, loading, redirect, handleSubmit, handleGuestContinue } =

@@ -1,4 +1,4 @@
-﻿import type { Reservation } from '~/features/reservations/domain/reservation'
+﻿import type { Reservation } from '~/features/reservations/model/reservation'
 
 export const reservations: Reservation[] = [
     {

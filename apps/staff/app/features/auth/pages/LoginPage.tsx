@@ -3,7 +3,7 @@ import type { FormEvent, ReactNode } from 'react'
 import { FiEye, FiEyeOff } from 'react-icons/fi'
 import { useNavigate } from 'react-router'
 import { AdminHeader } from '~/components/ui/AdminHeader'
-import { useStaffAuth } from '~/features/auth'
+import { useStaffAuth } from '~/features/auth/hooks/useStaffAuth'
 import { useStaffLogin } from '~/features/auth/hooks/useStaffLogin'
 
 export function LoginPage() {

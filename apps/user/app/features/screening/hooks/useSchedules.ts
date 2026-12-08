@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useParams, useSearchParams, useNavigate } from 'react-router'
 import { apiFetch, ApiError } from '~/lib/api-client'
-import { getNext7Days } from '~/features/shared'
-import type { Screening, Schedule, ScreeningType } from '~/features/screening/domain/screening'
+import { getNext7Days } from '~/features/shared/lib/date'
+import type { Screening, Schedule, ScreeningType } from '~/features/screening/model/screening'
 
 export interface UseSchedulesOptions {
     type?: ScreeningType

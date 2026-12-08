@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { SiteLogo } from '~/components/SiteLogo'
+import { SiteLogo } from '~/features/shared/components/SiteLogo'
 
 const THEATER_ADDRESS = '東京都新宿区新宿X-X-X　／　03-XXXX-XXXX'
 

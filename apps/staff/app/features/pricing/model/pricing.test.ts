@@ -4,7 +4,7 @@ import {
     isValidPrice,
     validatePricing,
     type PricingSettings,
-} from '~/features/pricing/domain/pricing'
+} from '~/features/pricing/model/pricing'
 
 const settings = (): PricingSettings => ({
     effectiveFrom: '2026-12-15',

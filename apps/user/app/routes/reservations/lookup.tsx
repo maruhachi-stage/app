@@ -1,6 +1,6 @@
-import { Button } from '~/components/Button'
-import { Input } from '~/components/Input'
-import { useLookup } from '~/features/reservation/useLookup'
+import { Button } from '~/components/ui/Button'
+import { Input } from '~/components/ui/Input'
+import { useLookup } from '~/features/reservation/hooks/useLookup'
 
 export default function LookupPage() {
     const { code, setCode, loading, error, handleSubmit } = useLookup()

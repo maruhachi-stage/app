@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
 import { apiFetch } from '~/lib/api-client'
 import { useReservationFlow } from '~/features/reservation/hooks/useReservationFlow'
-import type { TicketCounts, TicketType } from '~/features/reservation/domain/ticket'
-import type { SelectedSeat } from '~/features/reservation/domain/draft'
+import type { TicketCounts, TicketType } from '~/features/reservation/model/ticket'
+import type { SelectedSeat } from '~/features/reservation/model/draft'
 
 export function useTicketSelection() {
     const { state, setTickets } = useReservationFlow()

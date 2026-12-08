@@ -1,6 +1,6 @@
 ﻿import { useMemo, useState } from 'react'
 import { Badge, PageHeader, TableShell, td, th } from '~/components/ui/ManagementUi'
-import type { ContentItem } from '~/features/contents/domain/content'
+import type { ContentItem } from '~/features/contents/model/content'
 const kana = ['すべて', 'あ', 'か', 'さ', 'た', 'な', 'は', 'ま', 'や', 'ら', 'わ']
 type ContentsPageProps = { items: readonly ContentItem[] }
 

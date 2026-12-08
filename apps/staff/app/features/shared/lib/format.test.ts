@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatDateTime, formatYen } from '~/features/shared'
+import { formatDate, formatDateTime, formatYen } from '~/features/shared/lib/format'
 
 describe('format', () => {
     it('日付を YYYY/MM/DD で表示する', () => {

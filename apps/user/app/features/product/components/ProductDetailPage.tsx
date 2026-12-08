@@ -9,10 +9,10 @@ import {
     type ProductOption,
     type ProductOptionGroup,
     type SelectedProductOption,
-} from '~/features/product/domain/product'
+} from '~/features/product/model/product'
 import { useCart } from '~/features/product/hooks/useCart'
-import { useProduct } from '~/features/product/useProducts'
-import { Button } from '~/components/Button'
+import { useProduct } from '~/features/product/hooks/useProduct'
+import { Button } from '~/components/ui/Button'
 
 type Props = {
     scope: 'shop' | 'goods'

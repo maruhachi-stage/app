@@ -1,9 +1,9 @@
 // Presentation: 予約フローのContext Provider
 import { useState, useCallback, type ReactNode } from 'react'
-import type { ReservationFlowState, FlowStep } from '~/features/reservation/domain/flow'
-import type { SelectedSeat } from '~/features/reservation/domain/draft'
-import type { TicketCounts } from '~/features/reservation/domain/ticket'
-import { canProceed } from '~/features/reservation/domain/flow-guards'
+import type { ReservationFlowState, FlowStep } from '~/features/reservation/model/flow'
+import type { SelectedSeat } from '~/features/reservation/model/draft'
+import type { TicketCounts } from '~/features/reservation/model/ticket'
+import { canProceed } from '~/features/reservation/model/flow-guards'
 import {
     ReservationFlowContext,
     type ReservationFlowContextValue,

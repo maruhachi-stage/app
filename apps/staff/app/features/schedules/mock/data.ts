@@ -1,4 +1,4 @@
-﻿import type { ScheduleSlot } from '~/features/schedules/domain/schedule'
+﻿import type { ScheduleSlot } from '~/features/schedules/model/schedule'
 
 export const dates: string[] = [
     '11/30 月',

@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import type { LayoutObjectData } from '~/features/reservation/domain/seat-layout'
+import type { LayoutObjectData } from '~/features/reservation/model/seat-layout'
 
 export function LayoutObjectLayer({ objects }: { objects: LayoutObjectData[] }) {
     return (

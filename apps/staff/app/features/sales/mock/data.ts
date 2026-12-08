@@ -1,4 +1,4 @@
-﻿import type { DailySales, SalesTableRow } from '~/features/sales/domain/sales'
+﻿import type { DailySales, SalesTableRow } from '~/features/sales/model/sales'
 
 export const dailySales: DailySales[] = [
     { date: '11/25', ticket: 1480000, goods: 420000 },

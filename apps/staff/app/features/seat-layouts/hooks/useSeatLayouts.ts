@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getSeatLayouts } from '~/features/seat-layouts/api/get-seat-layouts'
-import type { StaffScreen } from '~/features/shared'
+import type { StaffScreen } from '~/features/shared/model/staff-screen'
 
 function toErrorMessage(cause: unknown): string {
     return cause instanceof Error ? cause.message : '座席レイアウトの読み込みに失敗しました'

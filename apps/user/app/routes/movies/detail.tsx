@@ -1,13 +1,13 @@
 import { Link, useParams } from 'react-router'
 import { useEffect, useRef, useState } from 'react'
-import { useSchedules } from '~/features/screening/useSchedules'
-import { useProducts } from '~/features/product/useProducts'
+import { useSchedules } from '~/features/screening/hooks/useSchedules'
+import { useProducts } from '~/features/product/hooks/useProducts'
 import { apiFetch } from '~/lib/api-client'
-import type { Screening } from '~/features/screening/domain/screening'
-import { ScreeningGridCard } from '~/components/ScreeningCard'
-import { DateSelector } from '~/components/DateSelector'
-import { ScheduleGrid } from '~/components/ScheduleGrid'
-import { ProductCard } from '~/components/ProductCard'
+import type { Screening } from '~/features/screening/model/screening'
+import { ScreeningGridCard } from '~/features/screening/components/ScreeningCard'
+import { DateSelector } from '~/features/screening/components/DateSelector'
+import { ScheduleGrid } from '~/features/screening/components/ScheduleGrid'
+import { ProductCard } from '~/features/product/components/ProductCard'
 
 const MOCK_META = {
     director: '山田 太郎',

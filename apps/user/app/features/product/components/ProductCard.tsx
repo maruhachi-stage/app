@@ -4,7 +4,7 @@ import {
     formatProductPrice,
     type Product,
     type ProductCategory,
-} from '~/features/product/domain/product'
+} from '~/features/product/model/product'
 
 type Props = {
     product: Product

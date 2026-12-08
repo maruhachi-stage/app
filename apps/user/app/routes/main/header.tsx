@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { FiMoon, FiSun } from 'react-icons/fi'
-import { useAuth } from '~/features/auth'
+import { useAuth } from '~/features/auth/hooks/useAuth'
 import { apiFetch } from '~/lib/api-client'
-import { Button } from '~/components/Button'
-import { SiteLogo } from '~/components/SiteLogo'
+import { Button } from '~/components/ui/Button'
+import { SiteLogo } from '~/features/shared/components/SiteLogo'
 import { useCart } from '~/features/product/hooks/useCart'
-import { useThemeContext } from '~/features/shared'
-import { HoldTimer } from './HoldTimer'
+import { useThemeContext } from '~/features/shared/lib/theme'
+import { HoldTimer } from '~/features/reservation/components/HoldTimer'
 
 const NAV_LINKS = [
     { to: '/screenings', label: '上映スケジュール' },

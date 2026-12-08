@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { apiFetch, ApiError } from '~/lib/api-client'
 import { safeRedirect } from '~/features/auth/api/auth'
-import { draftStorage } from '~/features/reservation'
+import { draftStorage } from '~/features/shared/lib/draft-storage'
 
 export function useLogin() {
     const [email, setEmail] = useState('')

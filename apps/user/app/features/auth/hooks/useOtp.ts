@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { apiFetch, ApiError } from '~/lib/api-client'
 import { safeRedirect } from '~/features/auth/api/auth'
-import { useAuth } from '~/features/auth'
+import { useAuth } from '~/features/auth/hooks/useAuth'
 
 const OTP_RESEND_SEC = 60
 const PENDING_EMAIL_KEY = 'hal_cinema_pending_email'

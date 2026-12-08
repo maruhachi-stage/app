@@ -1,4 +1,4 @@
-import type { Member } from '~/features/users/domain/member'
+import type { Member } from '~/features/users/model/member'
 import { mockMembers } from '~/features/users/mock/members'
 
 /**

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ApiError } from '~/lib/api-client'
 import { login, resendOtp, verifyOtp } from '~/features/auth/api/staff-auth'
-import type { AuthenticatedStaff } from '~/features/auth/domain/staff'
+import type { AuthenticatedStaff } from '~/features/auth/model/staff'
 
 export type StaffLoginStep = 'password' | 'otp'
 

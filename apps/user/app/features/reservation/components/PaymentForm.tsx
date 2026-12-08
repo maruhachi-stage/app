@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Button } from '~/components/Button'
+import { Button } from '~/components/ui/Button'
 
 const CARD_BRANDS = [
     { id: 'visa', label: 'VISA', detect: /^4/ },

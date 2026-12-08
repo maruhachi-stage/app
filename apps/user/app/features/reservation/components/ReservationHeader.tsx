@@ -1,4 +1,4 @@
-import { SiteLogo } from '~/components/SiteLogo'
+import { SiteLogo } from '~/features/shared/components/SiteLogo'
 import { HoldTimer } from './HoldTimer'
 
 export function ReservationHeader() {

@@ -1,5 +1,5 @@
 // Infrastructure: ブラウザストレージ操作
-import type { ReservationDraft } from '~/features/reservation/domain/draft'
+import type { ReservationDraft } from '~/features/reservation/model/draft'
 
 const KEY = 'hal_cinema_reservation_draft'
 

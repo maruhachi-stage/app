@@ -1,4 +1,4 @@
-﻿import type { ContentItem } from '~/features/contents/domain/content'
+﻿import type { ContentItem } from '~/features/contents/model/content'
 
 export const contentItems: ContentItem[] = [
     {

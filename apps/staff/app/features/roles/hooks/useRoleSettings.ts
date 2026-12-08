@@ -9,8 +9,8 @@ import {
     type PermissionFeature,
     type PermissionMatrix,
     type Role,
-} from '~/features/roles/domain/role'
-import { MOCK_NOTICE } from '~/features/shared'
+} from '~/features/roles/model/role'
+import { MOCK_NOTICE } from '~/features/shared/model/mock-notice'
 
 function toErrorMessage(cause: unknown): string {
     return cause instanceof Error ? cause.message : 'ロール情報の読み込みに失敗しました'

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { API_PREFIXES, apiPath } from '~/config/env'
-import { staffApiPaths } from '~/features/shared'
+import { staffApiPaths } from '~/features/shared/model/staff-api-paths'
 import { ApiError } from './api-client'
 
 describe('ApiError', () => {

@@ -1,9 +1,9 @@
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { usePayment } from '~/features/reservation/usePayment'
+import { usePayment } from '~/features/reservation/hooks/usePayment'
 import { useReservationFlow } from '~/features/reservation/hooks/useReservationFlow'
 import { useFlowGuard } from '~/features/reservation/hooks/useFlowGuard'
-import { PaymentForm } from '~/components/PaymentForm'
+import { PaymentForm } from '~/features/reservation/components/PaymentForm'
 
 export default function PaymentPage() {
     const navigate = useNavigate()

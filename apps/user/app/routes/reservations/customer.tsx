@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router'
-import { Button } from '~/components/Button'
-import { Input } from '~/components/Input'
-import { useCustomerForm } from '~/features/reservation/useCustomerForm'
+import { Button } from '~/components/ui/Button'
+import { Input } from '~/components/ui/Input'
+import { useCustomerForm } from '~/features/reservation/hooks/useCustomerForm'
 import { useReservationFlow } from '~/features/reservation/hooks/useReservationFlow'
 import { useFlowGuard } from '~/features/reservation/hooks/useFlowGuard'
-import { getAuthState } from '~/features/auth'
+import { getAuthState } from '~/features/auth/api/auth'
 import { apiFetch } from '~/lib/api-client'
 
 export default function CustomerPage() {

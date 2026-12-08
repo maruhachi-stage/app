@@ -1,7 +1,7 @@
 import { apiFetch, ApiError } from '~/lib/api-client'
-import type { SelectedSeat } from '~/features/reservation/domain/draft'
+import type { SelectedSeat } from '~/features/reservation/model/draft'
 import { useReservationFlow } from '~/features/reservation/hooks/useReservationFlow'
-import type { SeatMapData } from '~/features/reservation/useSeatMap'
+import type { SeatMapData } from '~/features/reservation/hooks/useSeatMap'
 
 type Props = {
     selectedScheduleId: number | null

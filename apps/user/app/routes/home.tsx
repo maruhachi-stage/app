@@ -1,9 +1,9 @@
 import { Link } from 'react-router'
-import { jstDateLabel } from '~/features/shared'
+import { jstDateLabel } from '~/features/shared/lib/date'
 import TimetableView from '~/features/screening/components/TimetableView'
-import { HomeNowShowingSection } from '~/components/HomeNowShowingSection'
+import { HomeNowShowingSection } from '~/features/screening/components/HomeNowShowingSection'
 import { useHomeScreenings } from '~/features/screening/hooks/useHomeScreenings'
-import Loading from '~/components/Loading'
+import Loading from '~/components/ui/Loading'
 
 export function meta() {
     return [

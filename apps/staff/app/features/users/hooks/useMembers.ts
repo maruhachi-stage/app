@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { getMembers } from '~/features/users/api/get-members'
-import { filterMembersByName, type Member } from '~/features/users/domain/member'
+import { filterMembersByName, type Member } from '~/features/users/model/member'
 
 function toErrorMessage(cause: unknown): string {
     return cause instanceof Error ? cause.message : 'ユーザー一覧の読み込みに失敗しました'

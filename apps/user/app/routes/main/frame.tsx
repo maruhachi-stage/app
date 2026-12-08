@@ -1,6 +1,6 @@
 import { Outlet, useLocation } from 'react-router'
-import { Header } from '~/components/Header'
-import { Footer } from '~/components/Footer'
+import { Header } from './header'
+import { Footer } from './footer'
 
 const PAGE_TITLES: Record<string, { title: string; subtitle?: string }> = {
     '/screenings': { title: '上映一覧', subtitle: '映画・舞台・イベント' },

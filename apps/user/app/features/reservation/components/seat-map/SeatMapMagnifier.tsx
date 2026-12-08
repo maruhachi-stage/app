@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { FiMinimize2 } from 'react-icons/fi'
-import { clamp, type SeatData, type SeatMapData } from '~/features/reservation/domain/seat-layout'
-import { SeatLayoutRenderer, type LayoutPoint } from '~/components/seat-map/SeatLayoutRenderer'
+import { clamp, type SeatData, type SeatMapData } from '~/features/reservation/model/seat-layout'
+import {
+    SeatLayoutRenderer,
+    type LayoutPoint,
+} from '~/features/reservation/components/seat-map/SeatLayoutRenderer'
 
 type Size = {
     width: number

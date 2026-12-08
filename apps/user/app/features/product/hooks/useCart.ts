@@ -4,7 +4,7 @@ import type {
     Product,
     ProductCategory,
     SelectedProductOption,
-} from '~/features/product/domain/product'
+} from '~/features/product/model/product'
 
 export type CartItem = {
     id: string

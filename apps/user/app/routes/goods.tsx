@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { useProducts } from '~/features/product/useProducts'
-import { ProductCard } from '~/components/ProductCard'
+import { useProducts } from '~/features/product/hooks/useProducts'
+import { ProductCard } from '~/features/product/components/ProductCard'
 
 export function meta() {
     return [

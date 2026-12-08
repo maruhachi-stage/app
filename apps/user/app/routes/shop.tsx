@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { PRODUCT_CATEGORY_LABELS, type ProductCategory } from '~/features/product/domain/product'
-import { useProducts } from '~/features/product/useProducts'
-import { ProductCard } from '~/components/ProductCard'
+import { PRODUCT_CATEGORY_LABELS, type ProductCategory } from '~/features/product/model/product'
+import { useProducts } from '~/features/product/hooks/useProducts'
+import { ProductCard } from '~/features/product/components/ProductCard'
 
 type MenuFilter = ProductCategory | 'all'
 

@@ -18,6 +18,8 @@ const sharedPrefixes = [
   "package.json",
   "package-lock.json",
   "scripts/",
+  // 共通のlintプラグイン。ここが変わると全アプリの検査結果が変わる
+  "packages/",
 ];
 
 const baseSha = process.env.BASE_SHA?.trim();

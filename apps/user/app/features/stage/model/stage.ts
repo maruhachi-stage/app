@@ -1,4 +1,4 @@
-import type { Schedule } from '~/features/screening'
+import type { Schedule } from '~/features/screening/model/screening'
 
 export type Stage = {
     id: number

@@ -1,5 +1,5 @@
 // Domain: 予約ドラフトの型定義
-import type { TicketType, TicketCounts } from '~/features/reservation/domain/ticket'
+import type { TicketType, TicketCounts } from '~/features/reservation/model/ticket'
 
 export type SelectedSeat = {
     seatId: number

@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
-import type { Schedule, ScreeningType } from '~/features/screening/domain/screening'
-import { formatTimeJst } from '~/features/shared'
+import type { Schedule, ScreeningType } from '~/features/screening/model/screening'
+import { formatTimeJst } from '~/features/shared/lib/date'
 
 type Props = {
     schedules: Schedule[]

@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router'
-import { Button } from '~/components/Button'
-import { useEntry } from '~/features/reservation/useEntry'
+import { Button } from '~/components/ui/Button'
+import { useEntry } from '~/features/reservation/hooks/useEntry'
 import { useFlowGuard } from '~/features/reservation/hooks/useFlowGuard'
 
 export default function EntryPage() {

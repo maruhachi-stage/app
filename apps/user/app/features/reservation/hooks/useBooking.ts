@@ -1,6 +1,10 @@
-import { useScheduleSelection } from '~/features/reservation/useScheduleSelection'
-import { useSeatMap, type SeatData, type SeatMapData } from '~/features/reservation/useSeatMap'
-import { useHoldSeat } from '~/features/reservation/useHoldSeat'
+import { useScheduleSelection } from '~/features/reservation/hooks/useScheduleSelection'
+import {
+    useSeatMap,
+    type SeatData,
+    type SeatMapData,
+} from '~/features/reservation/hooks/useSeatMap'
+import { useHoldSeat } from '~/features/reservation/hooks/useHoldSeat'
 
 export type { SeatData, SeatMapData }
 

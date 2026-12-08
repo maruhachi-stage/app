@@ -5,7 +5,7 @@ import {
     getConfiguredPrice,
     type Product,
     type SelectedProductOption,
-} from '~/features/product/domain/product'
+} from '~/features/product/model/product'
 import { CartContext, type CartItem } from '~/features/product/hooks/useCart'
 
 const STORAGE_KEY = 'hal_cinema_product_cart'

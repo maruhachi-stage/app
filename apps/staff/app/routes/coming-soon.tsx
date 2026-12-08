@@ -1,5 +1,5 @@
 import type { Route } from './+types/coming-soon'
-import { findAdminMenu } from '~/features/shared'
+import { findAdminMenu } from '~/features/shared/model/admin-menu'
 import { ComingSoonPage } from '~/features/home/pages/ComingSoonPage'
 
 export function meta({ params }: Route.MetaArgs) {

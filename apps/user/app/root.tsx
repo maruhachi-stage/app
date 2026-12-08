@@ -10,13 +10,17 @@ import {
 
 import { useState, useEffect } from 'react'
 
-import Loading from '~/components/Loading'
+import Loading from '~/components/ui/Loading'
 
 import type { Route } from './+types/root'
 import '~/app.css'
-import { AuthContext, getAuthState, type AuthState } from '~/features/auth'
-import { ConfigProvider, ThemeContext, useMinimumVisible, useTheme } from '~/features/shared'
-import { CartProvider } from '~/components/CartProvider'
+import { getAuthState } from '~/features/auth/api/auth'
+import type { AuthState } from '~/features/auth/api/auth'
+import { AuthContext } from '~/features/auth/hooks/useAuth'
+import { ConfigProvider } from '~/features/shared/components/ConfigProvider'
+import { useMinimumVisible } from '~/features/shared/hooks/useMinimumVisible'
+import { ThemeContext, useTheme } from '~/features/shared/lib/theme'
+import { CartProvider } from '~/features/product/components/CartProvider'
 
 // ローディングの最低表示時間(ms)。短時間の遷移でちらつかせない。
 const MIN_LOADING_MS = 500

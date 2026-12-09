@@ -1,10 +1,11 @@
-﻿import editIcon from '@material-symbols/svg-400/outlined/edit.svg?raw'
+﻿import moreVertIcon from '@material-symbols/svg-400/outlined/more_vert.svg?raw'
 import { IconButton } from 'material/react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { DataTable, type DataColumn } from '~/components/ui/DataTable'
+import { DataTable, type DataColumn } from '~/features/shared/components/DataTable'
+import { iconMarkup } from '~/features/shared/model/icon-markup'
 import { Badge, PageHeader } from '~/components/ui/ManagementUi'
-import { TablePagination } from '~/components/ui/TablePagination'
+import { TablePagination } from '~/features/shared/components/TablePagination'
 import { StageFilters } from '~/features/stages/components/StageFilters'
 import {
     STAGE_STATUS_LABEL,
@@ -23,6 +24,8 @@ const badgeTone = {
     ended: 'default',
 } as const
 
+const PAGE_SIZE = 20
+
 type StagesPageProps = {
     items: readonly Stage[]
 }
@@ -33,7 +36,6 @@ export function StagesPage({ items }: StagesPageProps) {
     const [status, setStatus] = useState<'all' | StageStatus>('all')
     const [sortKey, setSortKey] = useState<StageSort>('status')
     const [page, setPage] = useState(1)
-    const [pageSize, setPageSize] = useState(20)
 
     const filtered = useMemo(
         () =>
@@ -54,9 +56,9 @@ export function StagesPage({ items }: StagesPageProps) {
         return [...sortStages(nowShowing, sortKey), ...sortStages(notShowing, sortKey)]
     }, [filtered, sortKey])
 
-    const totalPages = Math.max(1, Math.ceil(grouped.length / pageSize))
+    const totalPages = Math.max(1, Math.ceil(grouped.length / PAGE_SIZE))
     const currentPage = Math.min(page, totalPages)
-    const pageRows = grouped.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+    const pageRows = grouped.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
 
     const columns: DataColumn<Stage>[] = [
         {
@@ -103,7 +105,7 @@ export function StagesPage({ items }: StagesPageProps) {
             header: '',
             align: 'end',
             width: '56px',
-            render: () => <IconButton icon={editIcon} aria-label="編集" />,
+            render: () => <IconButton icon={iconMarkup(moreVertIcon)} aria-label="操作メニュー" />,
         },
     ]
 
@@ -162,13 +164,9 @@ export function StagesPage({ items }: StagesPageProps) {
                 footer={
                     <TablePagination
                         page={currentPage}
-                        pageSize={pageSize}
+                        pageSize={PAGE_SIZE}
                         total={grouped.length}
                         onPageChange={(next) => setPage(next)}
-                        onPageSizeChange={(size) => {
-                            setPageSize(size)
-                            resetPage()
-                        }}
                     />
                 }
             />

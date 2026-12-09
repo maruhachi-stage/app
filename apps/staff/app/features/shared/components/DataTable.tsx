@@ -1,6 +1,8 @@
 import arrowDownward from '@material-symbols/svg-400/outlined/arrow_downward.svg?raw'
 import arrowUpward from '@material-symbols/svg-400/outlined/arrow_upward.svg?raw'
 import type { ReactNode } from 'react'
+import { useSyncedScrollers } from '~/features/shared/hooks/useSyncedScrollers'
+import { groupRows } from '~/features/shared/model/data-table'
 
 export type DataSortDirection = 'asc' | 'desc'
 
@@ -15,29 +17,12 @@ export type DataColumn<T> = {
     render: (row: T) => ReactNode
 }
 
-const SORT_ICON_CLASS =
-    'inline-block size-4 text-admin-foreground [&_svg]:size-4 [&_svg]:fill-current'
-
-/** サイドバー背景と同じ色を、テーブルの要素（ヘッダー・行・footer）に使う。 */
-const SEGMENT_BG = 'bg-admin-canvas'
-/** 単独で置く要素（ヘッダー・footer）の角丸。行はグループ境界だけ丸くする。 */
-const STANDALONE_SEGMENT = `rounded-2xl ${SEGMENT_BG}`
-
-/** 連続する同じ groupKey の行をまとめる。 */
-function groupRows<T>(
-    rows: readonly T[],
-    groupKey?: (row: T) => string,
-): { key: string; rows: T[] }[] {
-    if (!groupKey) return [{ key: 'all', rows: [...rows] }]
-    const groups: { key: string; rows: T[] }[] = []
-    for (const row of rows) {
-        const key = groupKey(row)
-        const last = groups[groups.length - 1]
-        if (last && last.key === key) last.rows.push(row)
-        else groups.push({ key, rows: [row] })
-    }
-    return groups
-}
+/** サイドバー背景と同じ色。中身側に持たせ、枠は透明にして角を固定する。 */
+const CONTENT_BG = 'bg-admin-canvas'
+const HIDDEN_SCROLLBAR = '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+const MIN_WIDTH = 'min-w-[900px]'
+/** 角丸はこの枠（固定）に持たせる。中身が横スクロールしても角丸は残る。 */
+const FRAME = 'overflow-hidden rounded-2xl'
 
 function DataTableHead<T>({
     columns,
@@ -55,7 +40,7 @@ function DataTableHead<T>({
     return (
         <div
             role="row"
-            className={`grid items-center gap-4 px-4 py-3 text-xs font-bold text-admin-muted-foreground ${STANDALONE_SEGMENT}`}
+            className={`grid items-center gap-4 px-4 py-3 text-xs font-bold text-admin-muted-foreground ${CONTENT_BG}`}
             style={{ gridTemplateColumns: gridTemplate }}
         >
             {columns.map((column) => {
@@ -76,7 +61,7 @@ function DataTableHead<T>({
                                 {sortKey === column.sortKey && (
                                     <span
                                         aria-hidden
-                                        className={SORT_ICON_CLASS}
+                                        className="inline-block size-4 text-admin-foreground [&_svg]:size-4 [&_svg]:fill-current"
                                         dangerouslySetInnerHTML={{
                                             __html:
                                                 sortDirection === 'asc'
@@ -100,21 +85,15 @@ function DataTableRow<T>({
     columns,
     row,
     gridTemplate,
-    firstInGroup,
-    lastInGroup,
 }: {
     columns: readonly DataColumn<T>[]
     row: T
     gridTemplate: string
-    firstInGroup: boolean
-    lastInGroup: boolean
 }) {
     return (
         <div
             role="row"
-            className={`grid items-center gap-4 rounded px-4 py-3.5 text-sm transition-colors hover:bg-[color:var(--mtrl-sys-color-surface-container-high)] ${SEGMENT_BG} ${
-                firstInGroup ? 'rounded-t-2xl' : ''
-            } ${lastInGroup ? 'rounded-b-2xl' : ''}`}
+            className={`grid items-center gap-4 px-4 py-3.5 text-sm transition-colors hover:bg-[color:var(--mtrl-sys-color-surface-container-high)] ${CONTENT_BG}`}
             style={{ gridTemplateColumns: gridTemplate }}
         >
             {columns.map((column) => (
@@ -134,7 +113,7 @@ type DataTableProps<T> = {
     columns: readonly DataColumn<T>[]
     rows: readonly T[]
     rowKey: (row: T) => string | number
-    /** 連続する同じ値を1グループとして繋げる。切れ目で角が丸くなる。 */
+    /** 連続する同じ値を1グループとして区切る。 */
     groupKey?: (row: T) => string
     label?: string
     sortKey?: string
@@ -145,10 +124,8 @@ type DataTableProps<T> = {
 }
 
 /**
- * M3 の List（segmented）の仕組みをデータテーブルに移植したもの。
- * ヘッダー・行・footer はすべて同じ要素（セグメント）として並べ、
- * 連続する同じグループの行は繋げる。切れ目だけ角を丸くする。
- * 狭い幅では横スクロールし、列が潰れないようにする。
+ * ヘッダー・行グループ・footer を「固定の角丸枠」＋「中身の横スクロール」に
+ * 分けたデータテーブル。枠の角丸は残り、中身だけが横スクロールする。
  */
 export function DataTable<T>({
     columns,
@@ -162,49 +139,64 @@ export function DataTable<T>({
     emptyText = 'データがありません',
     footer,
 }: DataTableProps<T>) {
+    const { register, sync } = useSyncedScrollers()
     const gridTemplate = columns.map((column) => column.width ?? 'minmax(0, 1fr)').join(' ')
     const groups = groupRows(rows, groupKey)
 
     return (
-        <div className="overflow-x-auto">
-            <div className="min-w-[900px] space-y-2" role="table" aria-label={label}>
-                <DataTableHead
-                    columns={columns}
-                    gridTemplate={gridTemplate}
-                    sortKey={sortKey}
-                    sortDirection={sortDirection}
-                    onSortChange={onSortChange}
-                />
-                {rows.length === 0 ? (
+        <div className="space-y-2" role="table" aria-label={label}>
+            <div className={FRAME}>
+                <div
+                    ref={register}
+                    onScroll={(event) => sync(event.currentTarget)}
+                    className={`overflow-x-auto ${HIDDEN_SCROLLBAR}`}
+                >
+                    <div className={MIN_WIDTH}>
+                        <DataTableHead
+                            columns={columns}
+                            gridTemplate={gridTemplate}
+                            sortKey={sortKey}
+                            sortDirection={sortDirection}
+                            onSortChange={onSortChange}
+                        />
+                    </div>
+                </div>
+            </div>
+            {rows.length === 0 ? (
+                <div className={FRAME}>
                     <p
-                        className={`px-4 py-16 text-center text-sm text-admin-muted-foreground ${STANDALONE_SEGMENT}`}
+                        className={`px-4 py-16 text-center text-sm text-admin-muted-foreground ${CONTENT_BG}`}
                     >
                         {emptyText}
                     </p>
-                ) : (
-                    <div className="space-y-2">
-                        {groups.map((group, groupIndex) => (
-                            <div
-                                key={`${group.key}-${groupIndex}`}
-                                role="rowgroup"
-                                className="space-y-[2px]"
-                            >
-                                {group.rows.map((row, index) => (
+                </div>
+            ) : (
+                groups.map((group, groupIndex) => (
+                    <div key={`${group.key}-${groupIndex}`} className={FRAME}>
+                        <div
+                            ref={register}
+                            onScroll={(event) => sync(event.currentTarget)}
+                            className={`overflow-x-auto ${groupIndex === 0 ? '' : HIDDEN_SCROLLBAR}`}
+                        >
+                            <div className={`space-y-[2px] ${MIN_WIDTH}`}>
+                                {group.rows.map((row) => (
                                     <DataTableRow
                                         key={rowKey(row)}
                                         columns={columns}
                                         row={row}
                                         gridTemplate={gridTemplate}
-                                        firstInGroup={index === 0}
-                                        lastInGroup={index === group.rows.length - 1}
                                     />
                                 ))}
                             </div>
-                        ))}
+                        </div>
                     </div>
-                )}
-                {footer && <div className={`p-2 ${STANDALONE_SEGMENT}`}>{footer}</div>}
-            </div>
+                ))
+            )}
+            {footer && (
+                <div className={FRAME}>
+                    <div className={`p-2 ${CONTENT_BG}`}>{footer}</div>
+                </div>
+            )}
         </div>
     )
 }

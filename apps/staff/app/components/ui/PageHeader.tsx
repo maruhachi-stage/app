@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { usePageTitle } from './PageTitle'
 
 type PageHeaderProps = {
     title: string
@@ -8,10 +7,8 @@ type PageHeaderProps = {
     actions?: ReactNode
 }
 
-/** パンくず、説明、右上の操作をまとめた画面の先頭部分。見出しは AppShell の AppBar が持つ。 */
+/** パンくず、説明、右上の操作をまとめた画面の先頭部分。 */
 export function PageHeader({ title, description, actions }: PageHeaderProps) {
-    usePageTitle(title)
-
     return (
         <div className="mb-8">
             <nav aria-label="パンくずリスト" className="text-xs text-admin-muted-foreground">

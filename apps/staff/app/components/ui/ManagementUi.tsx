@@ -1,5 +1,4 @@
 ﻿import type { ReactNode } from 'react'
-import { usePageTitle } from './PageTitle'
 
 export function PageHeader({
     title,
@@ -10,8 +9,6 @@ export function PageHeader({
     description: string
     action?: ReactNode
 }) {
-    usePageTitle(title)
-
     return (
         <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>

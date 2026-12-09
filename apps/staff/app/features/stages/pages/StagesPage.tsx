@@ -36,6 +36,7 @@ export function StagesPage({ items }: StagesPageProps) {
     const [status, setStatus] = useState<'all' | StageStatus>('all')
     const [sortKey, setSortKey] = useState<StageSort>('status')
     const [page, setPage] = useState(1)
+    const [pageSize, setPageSize] = useState(PAGE_SIZE)
 
     const filtered = useMemo(
         () =>
@@ -48,17 +49,11 @@ export function StagesPage({ items }: StagesPageProps) {
         [items, query, type, status],
     )
 
-    const grouped = useMemo(() => {
-        // グループ（公開中 / 公開予定＋終了）を先に固定し、各グループ内をソートする。
-        // これで開始順・タイトル順にしてもグループの区切りが消えない。
-        const nowShowing = filtered.filter((x) => x.status === 'now_showing')
-        const notShowing = filtered.filter((x) => x.status !== 'now_showing')
-        return [...sortStages(nowShowing, sortKey), ...sortStages(notShowing, sortKey)]
-    }, [filtered, sortKey])
+    const sorted = useMemo(() => sortStages(filtered, sortKey), [filtered, sortKey])
 
-    const totalPages = Math.max(1, Math.ceil(grouped.length / PAGE_SIZE))
+    const totalPages = Math.max(1, Math.ceil(sorted.length / pageSize))
     const currentPage = Math.min(page, totalPages)
-    const pageRows = grouped.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+    const pageRows = sorted.slice((currentPage - 1) * pageSize, currentPage * pageSize)
 
     const columns: DataColumn<Stage>[] = [
         {
@@ -152,7 +147,6 @@ export function StagesPage({ items }: StagesPageProps) {
                 columns={columns}
                 rows={pageRows}
                 rowKey={(x) => x.id}
-                groupKey={(x) => (x.status === 'now_showing' ? 'now_showing' : 'not_showing')}
                 label="作品一覧"
                 emptyText="該当する作品がありません"
                 sortKey={sortKey}
@@ -164,9 +158,13 @@ export function StagesPage({ items }: StagesPageProps) {
                 footer={
                     <TablePagination
                         page={currentPage}
-                        pageSize={PAGE_SIZE}
-                        total={grouped.length}
+                        pageSize={pageSize}
+                        total={sorted.length}
                         onPageChange={(next) => setPage(next)}
+                        onPageSizeChange={(size) => {
+                            setPageSize(size)
+                            resetPage()
+                        }}
                     />
                 }
             />

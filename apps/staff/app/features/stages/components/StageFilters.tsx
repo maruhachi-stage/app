@@ -1,25 +1,10 @@
-import { Chip, Chips, Search, Select, SelectOption } from 'material/react'
+import filterList from '@material-symbols/svg-400/outlined/filter_list.svg?raw'
+import filterListOff from '@material-symbols/svg-400/outlined/filter_list_off.svg?raw'
+import { ButtonGroup, ButtonGroupItem, Search } from 'material/react'
+import { iconMarkup } from '~/features/shared/model/icon-markup'
+import { StageFilterPanel } from '~/features/stages/components/StageFilterPanel'
+import { useFilterPanel } from '~/features/stages/hooks/useFilterPanel'
 import type { StageSort, StageStatus, StageType } from '~/features/stages/model/stage'
-
-const typeFilters: readonly { value: 'all' | StageType; label: string }[] = [
-    { value: 'all', label: 'すべて' },
-    { value: 'movie', label: '映画' },
-    { value: 'stage', label: '演劇' },
-    { value: 'event', label: 'イベント' },
-]
-
-const statusFilters: readonly { value: 'all' | StageStatus; label: string }[] = [
-    { value: 'all', label: 'すべて' },
-    { value: 'now_showing', label: '公開中' },
-    { value: 'coming_soon', label: '公開予定' },
-    { value: 'ended', label: '終了' },
-]
-
-const sortOptions: readonly { value: StageSort; label: string }[] = [
-    { value: 'status', label: '状態順' },
-    { value: 'start', label: '開始日順' },
-    { value: 'title', label: 'タイトル順' },
-]
 
 type StageFiltersProps = {
     query: string
@@ -32,7 +17,11 @@ type StageFiltersProps = {
     onSortChange: (value: StageSort) => void
 }
 
-/** 検索・種別/状態チップ・並び替え。すべて Material コンポーネント。 */
+/**
+ * 検索とフィルター。種別・状態・並び替えは1つのフローティングメニューに
+ * まとめ、検索の右に connected な Button group を置く。カードには載せず、
+ * 検索バーとボタンだけを背景の上に浮かせる。
+ */
 export function StageFilters({
     query,
     onQueryChange,
@@ -43,58 +32,57 @@ export function StageFilters({
     sortKey,
     onSortChange,
 }: StageFiltersProps) {
+    const { open, setOpen, rootRef } = useFilterPanel()
+    const activeCount = (type === 'all' ? 0 : 1) + (status === 'all' ? 0 : 1)
+
     return (
-        <section className="space-y-3 rounded-xl border border-admin-border bg-admin-surface p-4">
-            <Search
-                value={query}
-                placeholder="タイトル・よみがなで検索"
-                fullWidth
-                onInput={(event) => onQueryChange(event.detail.value)}
-            />
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-                <Chips
-                    selection="single"
-                    value={type}
-                    aria-label="種別で絞り込む"
-                    onChange={(event) => {
-                        const raw = event.detail.value
-                        const next = Array.isArray(raw) ? raw[0] : raw
-                        if (next) onTypeChange(next as 'all' | StageType)
+        <section className="flex items-center gap-2">
+            <div className="min-w-0 flex-1">
+                <Search
+                    value={query}
+                    placeholder="タイトル・よみがなで検索"
+                    fullWidth
+                    onInput={(event) => onQueryChange(event.detail.value)}
+                />
+            </div>
+            <div ref={rootRef} className="relative flex-none">
+                <ButtonGroup
+                    kind="connected"
+                    selection="none"
+                    variant="tonal"
+                    size="m"
+                    shape="round"
+                    aria-label="フィルター"
+                    onAction={(event) => {
+                        if (event.detail.index === 0) setOpen((value) => !value)
+                        else {
+                            onTypeChange('all')
+                            onStatusChange('all')
+                        }
                     }}
                 >
-                    {typeFilters.map((x) => (
-                        <Chip key={x.value} value={x.value} label={x.label} />
-                    ))}
-                </Chips>
-                <Chips
-                    selection="single"
-                    value={status}
-                    aria-label="状態で絞り込む"
-                    onChange={(event) => {
-                        const raw = event.detail.value
-                        const next = Array.isArray(raw) ? raw[0] : raw
-                        if (next) onStatusChange(next as 'all' | StageStatus)
-                    }}
-                >
-                    {statusFilters.map((x) => (
-                        <Chip key={x.value} value={x.value} label={x.label} />
-                    ))}
-                </Chips>
-                <div className="ml-auto">
-                    <Select
-                        className="w-36"
-                        label="並び替え"
-                        value={sortKey}
-                        onChange={(event) => {
-                            const next = event.detail.value
-                            if (next) onSortChange(next as StageSort)
-                        }}
-                    >
-                        {sortOptions.map((x) => (
-                            <SelectOption key={x.value} value={x.value} label={x.label} />
-                        ))}
-                    </Select>
-                </div>
+                    <ButtonGroupItem
+                        value="filter"
+                        icon={iconMarkup(filterList)}
+                        label={activeCount ? `フィルター ${activeCount}` : 'フィルター'}
+                        aria-label="フィルターを開く"
+                    />
+                    <ButtonGroupItem
+                        value="clear"
+                        icon={iconMarkup(filterListOff)}
+                        aria-label="フィルターを解除"
+                        disabled={activeCount === 0}
+                    />
+                </ButtonGroup>
+                <StageFilterPanel
+                    open={open}
+                    type={type}
+                    onTypeChange={onTypeChange}
+                    status={status}
+                    onStatusChange={onStatusChange}
+                    sortKey={sortKey}
+                    onSortChange={onSortChange}
+                />
             </div>
         </section>
     )

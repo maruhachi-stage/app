@@ -85,6 +85,8 @@
     --mtrl-sys-color-outline-variant: #1f222b;
     --mtrl-sys-color-inverse-surface: #e4e5e8;
     --mtrl-sys-color-inverse-on-surface: #0b0d12;
+    --mtrl-ref-typeface-brand: 'Inter', 'Noto Sans JP', ui-sans-serif, system-ui, sans-serif;
+    --mtrl-ref-typeface-plain: 'Inter', 'Noto Sans JP', ui-sans-serif, system-ui, sans-serif;
 }
 
 html,

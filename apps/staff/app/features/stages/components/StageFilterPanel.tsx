@@ -1,4 +1,4 @@
-import { Chip, Chips, MenuItem, SplitButton } from 'material/react'
+import { Button, Chip, Chips, MenuItem, SplitButton } from 'material/react'
 import type { StageSort, StageStatus, StageType } from '~/features/stages/model/stage'
 
 const typeFilters: readonly { value: 'all' | StageType; label: string }[] = [
@@ -29,6 +29,8 @@ type StageFilterPanelProps = {
     onStatusChange: (value: 'all' | StageStatus) => void
     sortKey: StageSort
     onSortChange: (value: StageSort) => void
+    onClear: () => void
+    clearDisabled: boolean
 }
 
 /** 種別・状態・並び替えをまとめたフィルターのフローティングメニュー。 */
@@ -40,6 +42,8 @@ export function StageFilterPanel({
     onStatusChange,
     sortKey,
     onSortChange,
+    onClear,
+    clearDisabled,
 }: StageFilterPanelProps) {
     if (!open) return null
 
@@ -100,6 +104,11 @@ export function StageFilterPanel({
                         <MenuItem key={x.value} value={x.value} label={x.label} />
                     ))}
                 </SplitButton>
+            </div>
+            <div className="flex justify-end border-t border-admin-border pt-3">
+                <Button variant="text" size="s" onClick={onClear} disabled={clearDisabled}>
+                    クリア
+                </Button>
             </div>
         </div>
     )

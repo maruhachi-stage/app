@@ -7,6 +7,7 @@ import { iconMarkup } from '~/features/shared/model/icon-markup'
 import { Badge, PageHeader } from '~/components/ui/ManagementUi'
 import { TablePagination } from '~/features/shared/components/TablePagination'
 import { StageFilters } from '~/features/stages/components/StageFilters'
+import type { StageView } from '~/features/stages/model/stage-view'
 import {
     STAGE_STATUS_LABEL,
     STAGE_TYPE_LABEL,
@@ -37,6 +38,7 @@ export function StagesPage({ items }: StagesPageProps) {
     const [sortKey, setSortKey] = useState<StageSort>('status')
     const [page, setPage] = useState(1)
     const [pageSize, setPageSize] = useState(PAGE_SIZE)
+    const [view, setView] = useState<StageView>('list')
 
     const filtered = useMemo(
         () =>
@@ -141,6 +143,8 @@ export function StagesPage({ items }: StagesPageProps) {
                     setSortKey(value)
                     resetPage()
                 }}
+                view={view}
+                onViewChange={setView}
             />
 
             <DataTable

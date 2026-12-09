@@ -1,10 +1,9 @@
-import filterList from '@material-symbols/svg-400/outlined/filter_list.svg?raw'
-import filterListOff from '@material-symbols/svg-400/outlined/filter_list_off.svg?raw'
-import { ButtonGroup, ButtonGroupItem, Search } from 'material/react'
-import { iconMarkup } from '~/features/shared/model/icon-markup'
+import { Search } from 'material/react'
 import { StageFilterPanel } from '~/features/stages/components/StageFilterPanel'
+import { StageToolbar } from '~/features/stages/components/StageToolbar'
 import { useFilterPanel } from '~/features/stages/hooks/useFilterPanel'
 import type { StageSort, StageStatus, StageType } from '~/features/stages/model/stage'
+import type { StageView } from '~/features/stages/model/stage-view'
 
 type StageFiltersProps = {
     query: string
@@ -15,12 +14,13 @@ type StageFiltersProps = {
     onStatusChange: (value: 'all' | StageStatus) => void
     sortKey: StageSort
     onSortChange: (value: StageSort) => void
+    view: StageView
+    onViewChange: (value: StageView) => void
 }
 
 /**
- * 検索とフィルター。種別・状態・並び替えは1つのフローティングメニューに
- * まとめ、検索の右に connected な Button group を置く。カードには載せず、
- * 検索バーとボタンだけを背景の上に浮かせる。
+ * 検索とツールバー。フィルターと表示切替は1つの Button group にまとめ、
+ * フィルターの中身はフローティングメニューに置く。
  */
 export function StageFilters({
     query,
@@ -31,6 +31,8 @@ export function StageFilters({
     onStatusChange,
     sortKey,
     onSortChange,
+    view,
+    onViewChange,
 }: StageFiltersProps) {
     const { open, setOpen, rootRef } = useFilterPanel()
     const activeCount = (type === 'all' ? 0 : 1) + (status === 'all' ? 0 : 1)
@@ -46,34 +48,15 @@ export function StageFilters({
                 />
             </div>
             <div ref={rootRef} className="relative flex-none">
-                <ButtonGroup
-                    kind="connected"
-                    selection="none"
-                    variant="tonal"
-                    size="m"
-                    shape="round"
-                    aria-label="フィルター"
-                    onAction={(event) => {
-                        if (event.detail.index === 0) setOpen((value) => !value)
-                        else {
-                            onTypeChange('all')
-                            onStatusChange('all')
-                        }
+                <StageToolbar
+                    activeCount={activeCount}
+                    view={view}
+                    onViewChange={(next) => {
+                        onViewChange(next)
+                        setOpen(false)
                     }}
-                >
-                    <ButtonGroupItem
-                        value="filter"
-                        icon={iconMarkup(filterList)}
-                        label={activeCount ? `フィルター ${activeCount}` : 'フィルター'}
-                        aria-label="フィルターを開く"
-                    />
-                    <ButtonGroupItem
-                        value="clear"
-                        icon={iconMarkup(filterListOff)}
-                        aria-label="フィルターを解除"
-                        disabled={activeCount === 0}
-                    />
-                </ButtonGroup>
+                    onFilterToggle={() => setOpen((value) => !value)}
+                />
                 <StageFilterPanel
                     open={open}
                     type={type}
@@ -82,6 +65,11 @@ export function StageFilters({
                     onStatusChange={onStatusChange}
                     sortKey={sortKey}
                     onSortChange={onSortChange}
+                    onClear={() => {
+                        onTypeChange('all')
+                        onStatusChange('all')
+                    }}
+                    clearDisabled={activeCount === 0}
                 />
             </div>
         </section>

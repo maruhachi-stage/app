@@ -1,3 +1,4 @@
+import { STAFF_PERMISSIONS, can, type AuthenticatedStaff } from '~/features/auth/model/staff'
 import { MENU_ITEMS, type MenuItem, type MenuItemKey } from './menu'
 
 /**
@@ -24,6 +25,8 @@ export type NavItem = {
     railLabel: string
     path: string
     icon: NavIconKey
+    /** この権限を持つロールだけに表示する。未指定は全員に表示。 */
+    permission?: string
 }
 
 function findMenu(key: MenuItemKey): MenuItem {
@@ -40,14 +43,7 @@ function fromMenu(key: MenuItemKey, icon: NavIconKey, railLabel: string): NavIte
 
 /** サイドバーの並び。画面を追加したらここへ1行足す。 */
 export const NAV_ITEMS: readonly NavItem[] = [
-    { key: 'top', label: 'トップ', railLabel: 'トップ', path: '/', icon: 'home' },
-    {
-        key: 'dashboard',
-        label: 'ダッシュボード',
-        railLabel: '概要',
-        path: '/dashboard',
-        icon: 'dashboard',
-    },
+    { key: 'top', label: 'トップ', railLabel: 'トップ', path: '/dashboard', icon: 'home' },
     {
         key: 'seat-layouts',
         label: '座席レイアウト',
@@ -61,13 +57,21 @@ export const NAV_ITEMS: readonly NavItem[] = [
     fromMenu('merchandise', 'package', '物販'),
     fromMenu('sales', 'sales', '売上'),
     fromMenu('pricing', 'pricing', '料金'),
-    fromMenu('roles', 'role', 'ロール'),
+    {
+        ...fromMenu('roles', 'role', 'ロール'),
+        permission: STAFF_PERMISSIONS.accountsManage,
+    },
     fromMenu('users', 'user', 'ユーザ'),
 ]
 
 /** キーからナビ項目を引く（レールの選択イベントをパスへ戻すとき）。 */
 export function findNavItemByKey(key: string): NavItem | undefined {
     return NAV_ITEMS.find((item) => item.key === key)
+}
+
+/** そのスタッフのロールで表示してよい項目だけを返す。 */
+export function visibleNavItems(staff: AuthenticatedStaff | null): readonly NavItem[] {
+    return NAV_ITEMS.filter((item) => !item.permission || can(staff, item.permission))
 }
 
 /**

@@ -1,13 +1,6 @@
-import type { Route } from './+types/home'
-import { HomePage } from '~/features/home/pages/HomePage'
+import { Navigate } from 'react-router'
 
-export function meta(): Route.MetaDescriptors {
-    return [
-        { title: 'トップ | maruhachi 管理画面' },
-        { name: 'description', content: 'maruhachi 管理画面' },
-    ]
-}
-
+/** トップはダッシュボードへリダイレクトする（概要はトップに統合）。 */
 export default function HomeRoute() {
-    return <HomePage />
+    return <Navigate to="/dashboard" replace />
 }

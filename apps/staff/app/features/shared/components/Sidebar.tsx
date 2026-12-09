@@ -1,7 +1,7 @@
 import { NavigationRail, NavigationRailItem } from 'material/react'
 import type { AuthenticatedStaff } from '~/features/auth/model/staff'
 import { NAV_ICON_MARKUP } from '~/features/shared/model/nav-icon-markup'
-import { NAV_ITEMS } from '~/features/shared/model/nav'
+import { visibleNavItems } from '~/features/shared/model/nav'
 import { SidebarAccount } from '~/features/shared/components/SidebarAccount'
 import { SidebarHeader } from '~/features/shared/components/SidebarHeader'
 import { useNavigationRail } from '~/features/shared/hooks/useNavigationRail'
@@ -29,6 +29,7 @@ export function Sidebar({
     onLogout,
 }: SidebarProps) {
     const { wrapRef, mask } = useNavigationRail()
+    const items = visibleNavItems(staff)
 
     return (
         <div className="group sticky top-0 relative flex h-dvh shrink-0 flex-col bg-admin-canvas">
@@ -44,7 +45,7 @@ export function Sidebar({
                     noToggle
                     onChange={(event) => onSelect(event.detail.value)}
                 >
-                    {NAV_ITEMS.map((item) => (
+                    {items.map((item) => (
                         <NavigationRailItem
                             key={item.key}
                             value={item.key}

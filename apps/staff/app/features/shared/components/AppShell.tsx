@@ -30,7 +30,7 @@ export function AppShell({ staff, onLogout }: { staff: AuthenticatedStaff; onLog
 
     return (
         <div
-            className="flex h-dvh overflow-hidden bg-[linear-gradient(160deg,#0b0e15_0%,#050608_60%)]"
+            className="flex h-dvh overflow-hidden bg-[linear-gradient(160deg,var(--admin-canvas)_0%,transparent_60%)]"
             data-theme-mode="dark"
         >
             <Sidebar
@@ -41,7 +41,7 @@ export function AppShell({ staff, onLogout }: { staff: AuthenticatedStaff; onLog
                 onToggle={toggle}
                 onLogout={onLogout}
             />
-            <div className="mt-2 flex h-[calc(100dvh-0.5rem)] min-w-0 flex-1 flex-col overflow-hidden rounded-tl-3xl bg-[linear-gradient(180deg,#1a1f29_0%,#11141b_100%)]">
+            <div className="mt-2 flex h-[calc(100dvh-0.5rem)] min-w-0 flex-1 flex-col overflow-hidden rounded-tl-3xl bg-[linear-gradient(180deg,#1a1f29_0%,transparent_100%)]">
                 <header className="relative flex min-h-16 flex-none items-center gap-3 px-5 after:absolute after:inset-x-5 after:bottom-0 after:h-px after:bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.12),transparent)] after:content-['']">
                     <p className="flex-1 truncate text-lg font-black">
                         {current?.label ?? 'マルハチステージ'}

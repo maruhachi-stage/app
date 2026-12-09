@@ -20,7 +20,7 @@ export function SidebarAccount({
     return (
         <>
             <div
-                className="absolute right-5 bottom-3 left-5 flex h-14 cursor-pointer items-center gap-2.5 overflow-hidden rounded-full bg-white/[0.06] px-2.5 backdrop-blur-sm transition-colors duration-300 ease-out hover:bg-white/[0.1]"
+                className="mx-5 mb-3 flex h-14 min-h-14 flex-none cursor-pointer items-center gap-2.5 overflow-hidden rounded-full bg-white/[0.06] px-2.5 backdrop-blur-sm transition-colors duration-300 ease-out hover:bg-white/[0.1]"
                 tabIndex={0}
                 role="button"
                 aria-haspopup="menu"

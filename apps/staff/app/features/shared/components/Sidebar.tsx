@@ -28,14 +28,15 @@ export function Sidebar({
     onToggle,
     onLogout,
 }: SidebarProps) {
-    const { wrapRef, mask } = useNavigationRail()
     const items = visibleNavItems(staff)
+    const separatorKey = items.find((item) => item.separatorBefore)?.key
+    const { wrapRef, mask } = useNavigationRail(separatorKey)
 
     return (
         <div className="group sticky top-0 relative flex h-dvh shrink-0 flex-col bg-admin-canvas">
             <SidebarHeader expanded={expanded} onToggle={onToggle} />
 
-            <div ref={wrapRef} className="min-h-0 flex-1 pb-[76px]">
+            <div ref={wrapRef} className="min-h-0 flex-1">
                 <NavigationRail
                     className="block h-full"
                     style={{ maskImage: mask }}
@@ -49,7 +50,7 @@ export function Sidebar({
                         <NavigationRailItem
                             key={item.key}
                             value={item.key}
-                            label={item.railLabel}
+                            label={item.label}
                             icon={NAV_ICON_MARKUP[item.icon]}
                         />
                     ))}

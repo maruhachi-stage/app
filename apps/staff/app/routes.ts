@@ -6,15 +6,16 @@ export default [
         // トップはダッシュボードへリダイレクトする
         index('routes/home.tsx'),
         route('dashboard', 'routes/dashboard.tsx'),
-        route('seat-layouts', 'routes/seat-layouts.tsx'),
+        route('screens', 'routes/screens.tsx'),
         // パスは menu の定義に合わせる
-        route('works', 'routes/contents.tsx'),
-        route('screen-schedules', 'routes/screen-schedules.tsx'),
+        route('stages', 'routes/stages.tsx'),
+        route('schedules', 'routes/schedules.tsx'),
         route('reservations', 'routes/reservations.tsx'),
-        route('merchandise', 'routes/inventory.tsx'),
+        route('merchandise', 'routes/merchandise.tsx'),
+        route('food', 'routes/food.tsx'),
         route('sales', 'routes/sales.tsx'),
         route('pricing', 'routes/pricing.tsx'),
-        route('roles', 'routes/roles.tsx'),
-        route('users', 'routes/users.tsx'),
+        route('settings', 'routes/settings.tsx'),
+        route('members', 'routes/members.tsx'),
     ]),
 ] satisfies RouteConfig

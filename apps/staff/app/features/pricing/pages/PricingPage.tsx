@@ -17,7 +17,7 @@ export function PricingPage() {
 
     const header = (
         <PageHeader
-            title="料金設定"
+            title="料金"
             description="金額はすべて税込です。変更は「適用開始日」から反映されます。"
             actions={
                 <button

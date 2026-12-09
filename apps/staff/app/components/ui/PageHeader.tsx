@@ -23,8 +23,9 @@ export function PageHeader({ title, description, actions }: PageHeaderProps) {
             </nav>
             <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
                 <div>
+                    <h1 className="text-2xl font-bold">{title}</h1>
                     {description && (
-                        <p className="text-sm text-admin-muted-foreground">{description}</p>
+                        <p className="mt-3 text-sm text-admin-muted-foreground">{description}</p>
                     )}
                 </div>
                 {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}

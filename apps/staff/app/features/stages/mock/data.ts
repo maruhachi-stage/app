@@ -1,44 +1,10 @@
 ﻿import type { Stage } from '~/features/stages/model/stage'
+import { eventItems } from './events'
+import { movieItems } from './movies'
+import { playItems } from './plays'
 
-export const stageItems: Stage[] = [
-    {
-        id: 1,
-        title: '星降る夜の約束',
-        reading: 'ほしふるよるのやくそく',
-        type: '映画',
-        duration: '128分',
-        period: '2026/11/01〜2026/12/18',
-        rating: 'G',
-        status: '公開中',
-    },
-    {
-        id: 2,
-        title: '名古屋奇譚',
-        reading: 'なごやきたん',
-        type: '演劇',
-        duration: '145分',
-        period: '2026/11/20〜2026/12/05',
-        rating: '全年齢',
-        status: '公開中',
-    },
-    {
-        id: 3,
-        title: '未来航路',
-        reading: 'みらいこうろ',
-        type: '映画',
-        duration: '112分',
-        period: '2026/12/20〜2027/01/31',
-        rating: 'PG12',
-        status: '公開予定',
-    },
-    {
-        id: 4,
-        title: '赤い時計塔',
-        reading: 'あかいとけいとう',
-        type: '演劇',
-        duration: '130分',
-        period: '2026/10/01〜2026/10/30',
-        rating: '全年齢',
-        status: '終了',
-    },
-]
+/**
+ * ステージ（作品）のモック。種別ごとのファイルをまとめる。
+ * 日付は 2026-12-09 時点で状態と整合。件数はページネーション確認用に 24 件。
+ */
+export const stageItems: Stage[] = [...movieItems, ...playItems, ...eventItems]

@@ -1,10 +1,10 @@
 import { Link } from 'react-router'
 import { PageHeader } from '~/components/ui/PageHeader'
-import { findAdminMenu } from '~/features/shared/model/admin-menu'
+import { findMenuItem } from '~/features/shared/model/menu'
 
 /** 未実装メニューの遷移先。 */
 export function ComingSoonPage({ menuKey }: { menuKey: string }) {
-    const title = findAdminMenu(menuKey)?.label ?? 'ページが見つかりません'
+    const title = findMenuItem(menuKey)?.label ?? 'ページが見つかりません'
     return (
         <>
             <PageHeader title={title} />

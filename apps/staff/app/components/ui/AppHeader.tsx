@@ -3,7 +3,7 @@ import { PiFilmSlateBold } from 'react-icons/pi'
 import { Link } from 'react-router'
 
 /** Figma のヘッダー（左にロゴ、右にログイン中ユーザーと操作）。ログイン画面でも使う。 */
-export function AdminHeader({ children }: { children?: ReactNode }) {
+export function AppHeader({ children }: { children?: ReactNode }) {
     return (
         <header className="admin-layout__header flex items-center justify-between gap-3 px-4 sm:px-5">
             <Link to="/" className="flex items-center gap-3" aria-label="トップへ戻る">

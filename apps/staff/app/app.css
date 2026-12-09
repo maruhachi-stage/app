@@ -42,12 +42,12 @@
 /* Figma（hal-cinema）の管理画面に合わせた配色 */
 [data-theme='dark'] {
     color-scheme: dark;
-    --admin-canvas: #07090e;
-    --admin-surface: #0d1017;
-    --admin-muted: #1a1e27;
+    --admin-canvas: #050608;
+    --admin-surface: #0a0c11;
+    --admin-muted: #16181e;
     --admin-foreground: #f1f3f6;
     --admin-muted-foreground: #9ba1ad;
-    --admin-border: #2b303b;
+    --admin-border: #1f222b;
     --admin-accent: #f28c38;
     --admin-accent-hover: #f5a25f;
     --admin-accent-foreground: #0b0d12;
@@ -56,6 +56,35 @@
     --admin-primary-foreground: #0b0d12;
     --admin-success: #6ee7b7;
     --admin-danger: #fda4af;
+}
+
+/*
+ * material（md3.io）のカラー / 書体トークンへこの画面の配色を流し込む。
+ * レイヤーの外側で宣言して、material 既定のベースライン配色より優先させる。
+ */
+:root {
+    --mtrl-sys-color-primary: #f28c38;
+    --mtrl-sys-color-on-primary: #0b0d12;
+    --mtrl-sys-color-primary-container: #4a2a12;
+    --mtrl-sys-color-on-primary-container: #ffd9bb;
+    --mtrl-sys-color-secondary: #9ba1ad;
+    --mtrl-sys-color-on-secondary: #0b0d12;
+    --mtrl-sys-color-secondary-container: rgba(255, 255, 255, 0.08);
+    --mtrl-sys-color-on-secondary-container: #e4e5e8;
+    --mtrl-sys-color-surface: #050608;
+    --mtrl-sys-color-surface-dim: #050608;
+    --mtrl-sys-color-surface-container-lowest: #06070a;
+    --mtrl-sys-color-surface-container-low: #0a0c11;
+    --mtrl-sys-color-surface-container: #0d1017;
+    --mtrl-sys-color-surface-container-high: #14171f;
+    --mtrl-sys-color-surface-container-highest: #1a1e27;
+    --mtrl-sys-color-surface-variant: #1f222b;
+    --mtrl-sys-color-on-surface: #f1f3f6;
+    --mtrl-sys-color-on-surface-variant: #9ba1ad;
+    --mtrl-sys-color-outline: #2b303b;
+    --mtrl-sys-color-outline-variant: #1f222b;
+    --mtrl-sys-color-inverse-surface: #e4e5e8;
+    --mtrl-sys-color-inverse-on-surface: #0b0d12;
 }
 
 html,
@@ -78,34 +107,6 @@ body {
     }
     .text-link {
         @apply text-sm font-bold underline underline-offset-4 hover:text-admin-accent;
-    }
-
-    /* ヘッダー＋中央寄せ本文のレイアウト（Figma 準拠） */
-    .admin-layout {
-        min-height: 100dvh;
-        background: var(--admin-canvas);
-    }
-    .admin-layout__header {
-        position: sticky;
-        top: 0;
-        z-index: 20;
-        min-height: var(--admin-header-height);
-        border-bottom: 1px solid var(--admin-border);
-        background: color-mix(in srgb, var(--admin-canvas) 94%, transparent);
-        backdrop-filter: blur(8px);
-    }
-    .admin-layout__main {
-        width: 100%;
-        max-width: var(--admin-content-width);
-        min-height: calc(100dvh - var(--admin-header-height));
-        margin-inline: auto;
-        padding: 1.5rem 1rem 3rem;
-    }
-    @media (min-width: 64rem) {
-        .admin-layout__main {
-            border-inline: 1px solid var(--admin-border);
-            padding: 1.75rem 2.25rem 4rem;
-        }
     }
 
     /* 管理画面の表 */

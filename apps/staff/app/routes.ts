@@ -7,7 +7,7 @@ export default [
         route('users', 'routes/users.tsx'),
         route('roles', 'routes/roles.tsx'),
         route('pricing', 'routes/pricing.tsx'),
-        // 劇場運営系の画面。パスは admin-menu の定義に合わせる
+        // 劇場運営系の画面。パスは menu の定義に合わせる
         route('works', 'routes/contents.tsx'),
         route('screen-schedules', 'routes/screen-schedules.tsx'),
         route('reservations', 'routes/reservations.tsx'),

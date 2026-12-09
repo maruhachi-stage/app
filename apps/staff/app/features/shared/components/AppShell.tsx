@@ -55,7 +55,7 @@ export function AppShell({ staff, onLogout }: { staff: AuthenticatedStaff; onLog
                     onToggle={toggle}
                     onLogout={onLogout}
                 />
-                <div className="relative mt-2 flex h-[calc(100dvh-0.5rem)] min-w-0 flex-1 flex-col overflow-hidden rounded-tl-3xl bg-[#1a1f29]">
+                <div className="relative mt-2 flex h-[calc(100dvh-0.5rem)] min-w-0 flex-1 flex-col overflow-hidden rounded-tl-3xl bg-[linear-gradient(180deg,#1a1f29_0%,#11141b_100%)]">
                     <AppBarHeader
                         title={title || current?.label || ''}
                         mainRef={mainRef}

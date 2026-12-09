@@ -52,7 +52,7 @@ export function AppBarHeader({
     return (
         <div className="pointer-events-none absolute inset-x-0 top-0 z-40 h-16">
             <div
-                className="absolute inset-0 bg-[#1a1f29]"
+                className="absolute inset-0 bg-[linear-gradient(180deg,#1a1f29_0%,#11141b_100%)]"
                 style={{
                     opacity: progress,
                     maskImage: 'linear-gradient(180deg, black 0%, transparent 100%)',

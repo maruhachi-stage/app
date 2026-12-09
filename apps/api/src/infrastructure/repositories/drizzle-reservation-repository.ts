@@ -1,6 +1,7 @@
 import { and, asc, eq, gt, inArray, lte, ne, or } from 'drizzle-orm'
 import type { BatchItem } from 'drizzle-orm/batch'
 import type { Database } from '#infrastructure/database/database.js'
+import { isUniqueConstraintViolation } from '#infrastructure/database/sqlite-error.js'
 import {
   images,
   reservationSeats,
@@ -36,11 +37,10 @@ const ticketPrices: Record<TicketType, number> = {
  * constraint violation that the API reports as a seat conflict.
  */
 function toSeatError(err: unknown): Error {
-  const message = err instanceof Error ? err.message : String(err)
-  if (message.includes('UNIQUE constraint failed')) {
+  if (isUniqueConstraintViolation(err)) {
     return new AppError('SEAT_ALREADY_RESERVED', 'One or more seats are already reserved or held')
   }
-  return err instanceof Error ? err : new Error(message)
+  return err instanceof Error ? err : new Error(String(err))
 }
 
 export class DrizzleReservationRepository implements ReservationRepository {

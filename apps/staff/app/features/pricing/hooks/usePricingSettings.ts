@@ -8,8 +8,12 @@ import {
     type ServiceDay,
     type Surcharge,
     type TicketPrice,
-} from '~/features/pricing/domain/pricing'
-import { MOCK_NOTICE } from '~/config/mock'
+} from '~/features/pricing/model/pricing'
+import { MOCK_NOTICE } from '~/features/shared/model/mock-notice'
+
+function toErrorMessage(cause: unknown): string {
+    return cause instanceof Error ? cause.message : '料金設定の読み込みに失敗しました'
+}
 
 export function usePricingSettings() {
     const [saved, setSaved] = useState<PricingSettings | null>(null)
@@ -19,23 +23,30 @@ export function usePricingSettings() {
     const [notice, setNotice] = useState('')
     const newTicketSeq = useRef(0)
 
+    // effect から同期的に setState しないよう、取得結果は then/catch のコールバックで反映する。
+    // 初期値が loading=true / error='' なので、mount 時に loading / error を戻す必要はない。
+    const fetchPricingSettings = useCallback(
+        () =>
+            getPricingSettings()
+                .then((settings) => {
+                    setSaved(settings)
+                    setDraft(structuredClone(settings))
+                })
+                .catch((cause) => setError(toErrorMessage(cause)))
+                .finally(() => setLoading(false)),
+        [],
+    )
+
+    useEffect(() => {
+        void fetchPricingSettings()
+    }, [fetchPricingSettings])
+
+    // 利用者操作による再読み込みは、読み込み中の表示に戻してから取得をやり直す
     const reload = useCallback(async () => {
         setLoading(true)
         setError('')
-        try {
-            const settings = await getPricingSettings()
-            setSaved(settings)
-            setDraft(structuredClone(settings))
-        } catch (cause) {
-            setError(cause instanceof Error ? cause.message : '料金設定の読み込みに失敗しました')
-        } finally {
-            setLoading(false)
-        }
-    }, [])
-
-    useEffect(() => {
-        void reload()
-    }, [reload])
+        await fetchPricingSettings()
+    }, [fetchPricingSettings])
 
     const update = (change: (current: PricingSettings) => PricingSettings) =>
         setDraft((current) => (current ? change(current) : current))

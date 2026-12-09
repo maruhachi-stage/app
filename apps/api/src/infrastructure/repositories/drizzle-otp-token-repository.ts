@@ -1,8 +1,7 @@
 import { and, desc, eq, gt } from 'drizzle-orm'
-import type { OtpPurpose } from '#application/dto/auth.js'
 import type { Database } from '#infrastructure/database/database.js'
 import { otpTokens } from '#infrastructure/database/schema.js'
-import type { OtpToken } from '#domain/entities/otp-token.js'
+import type { OtpPurpose, OtpToken } from '#domain/entities/otp-token.js'
 import type { OtpTokenRepository } from '#domain/interfaces/repositories/otp-token-repository.js'
 
 export class DrizzleOtpTokenRepository implements OtpTokenRepository {

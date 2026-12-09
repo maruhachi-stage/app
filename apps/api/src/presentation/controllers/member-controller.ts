@@ -1,18 +1,16 @@
 import type { Context } from 'hono'
-import { createMemberRequestSchema } from '#application/dto/members.js'
+import type { CreateMemberRequestDTO } from '#application/dto/members.js'
 import type { MemberService } from '#application/services/member-service.js'
 import { DomainError } from '#domain/errors/domain-error.js'
 import { AppError } from '#lib/errors.js'
 import type { AppEnv } from '#types.js'
+import type { RouteContext } from '#presentation/openapi/validators.js'
 import { successResponse } from '#presentation/response.js'
 
 export class MemberController {
   constructor(private readonly service: MemberService) {}
-  create = async (c: Context<AppEnv>) => {
-    const body = await c.req.json().catch(() => {
-      throw new AppError('VALIDATION_ERROR', 'Invalid JSON body')
-    })
-    const result = await this.service.create(createMemberRequestSchema.parse(body))
+  create = async (c: RouteContext<{ json: CreateMemberRequestDTO }>) => {
+    const result = await this.service.create(c.req.valid('json'))
     return c.json(successResponse(result.member, c.get('requestId')), result.created ? 201 : 200)
   }
   getProfile = async (c: Context<AppEnv>) => {

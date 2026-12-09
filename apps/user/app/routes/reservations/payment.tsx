@@ -1,19 +1,16 @@
-import { useEffect, type FormEvent } from 'react'
+import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { usePayment } from '~/features/reservation/usePayment'
-import { useReservationFlow } from '~/components/ReservationFlowProvider'
-import { PaymentForm } from '~/components/PaymentForm'
+import { usePayment } from '~/features/reservation/hooks/usePayment'
+import { useReservationFlow } from '~/features/reservation/hooks/useReservationFlow'
+import { useFlowGuard } from '~/features/reservation/hooks/useFlowGuard'
+import { PaymentForm } from '~/features/reservation/components/PaymentForm'
 
 export default function PaymentPage() {
     const navigate = useNavigate()
-    const { canProceedTo, state } = useReservationFlow()
+    const { state } = useReservationFlow()
     const { cardNo, setCardNo, expiry, setExpiry, cvv, setCvv, errors, submit } = usePayment()
     const totalPrice = state.totalPrice ?? 0
-
-    useEffect(() => {
-        const result = canProceedTo('payment')
-        if (!result.ok) navigate(result.redirectTo, { replace: true })
-    }, [])
+    useFlowGuard('payment')
 
     function handleNext(e: FormEvent) {
         e.preventDefault()

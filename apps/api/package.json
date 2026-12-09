@@ -23,7 +23,7 @@
     "images:pull": "node scripts/images.mjs pull",
     "images:local": "node scripts/images.mjs local",
     "db:check": "drizzle-kit check",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings=0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
@@ -31,6 +31,7 @@
   },
   "dependencies": {
     "@hono/swagger-ui": "^0.6.3",
+    "@hono/zod-validator": "^0.9.1",
     "drizzle-orm": "^1.0.0-rc.6",
     "hono": "^4.13.23",
     "resend": "^6.42.0",
@@ -53,7 +54,8 @@
     "typescript": "^7.0.2",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2",
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.171.0",
+    "eslint-plugin-arch": "file:../../packages/eslint-plugin-arch"
   },
   "engines": {
     "node": ">=22.5.0"

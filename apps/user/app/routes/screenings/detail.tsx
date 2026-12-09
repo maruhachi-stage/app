@@ -1,13 +1,13 @@
 import { Link, useParams } from 'react-router'
 import { useEffect, useRef, useState } from 'react'
-import { useSchedules } from '~/features/screening/useSchedules'
-import { useProducts } from '~/features/product/useProducts'
+import { useSchedules } from '~/features/screening/hooks/useSchedules'
+import { useProducts } from '~/features/product/hooks/useProducts'
 import { apiFetch } from '~/lib/api-client'
-import type { Screening, ScreeningType } from '~/features/screening/domain/screening'
-import { DateSelector } from '~/components/DateSelector'
-import { ScheduleGrid } from '~/components/ScheduleGrid'
-import { ScreeningGridCard } from '~/components/ScreeningCard'
-import { ProductCard } from '~/components/ProductCard'
+import type { Screening, ScreeningType } from '~/features/screening/model/screening'
+import { DateSelector } from '~/features/screening/components/DateSelector'
+import { ScheduleGrid } from '~/features/screening/components/ScheduleGrid'
+import { ScreeningGridCard } from '~/features/screening/components/ScreeningCard'
+import { ProductCard } from '~/features/product/components/ProductCard'
 
 function extractColor(img: HTMLImageElement): { r: number; g: number; b: number } | null {
     try {

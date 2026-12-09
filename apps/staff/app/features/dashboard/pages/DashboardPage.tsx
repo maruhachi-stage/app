@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { FiGrid, FiMonitor, FiRefreshCw, FiShield } from 'react-icons/fi'
 import { Link, useOutletContext } from 'react-router'
 import { ErrorMessage, LoadingMessage } from '~/components/ui/AsyncState'
-import type { AppLayoutContext } from '~/components/ui/AppLayout'
+import type { AppLayoutContext } from '~/features/shared/model/app-layout'
 import { useDashboard } from '~/features/dashboard/hooks/useDashboard'
 
 export function DashboardPage() {

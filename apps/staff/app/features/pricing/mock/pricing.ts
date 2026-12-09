@@ -1,4 +1,4 @@
-import type { PricingSettings } from '~/features/pricing/domain/pricing'
+import type { PricingSettings } from '~/features/pricing/model/pricing'
 
 /** 画面確認用のダミー料金（Figma・Issue #82 をもとにした値。#83 で料金 API ができたら削除する）。 */
 export const mockPricingSettings: PricingSettings = {

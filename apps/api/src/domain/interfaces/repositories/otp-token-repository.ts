@@ -1,5 +1,4 @@
-import type { OtpPurpose } from '#application/dto/auth.js'
-import type { OtpToken } from '#domain/entities/otp-token.js'
+import type { OtpPurpose, OtpToken } from '#domain/entities/otp-token.js'
 
 export interface OtpTokenRepository {
   findRecent(memberId: number, purpose: OtpPurpose, sinceSeconds: number): Promise<OtpToken | null>

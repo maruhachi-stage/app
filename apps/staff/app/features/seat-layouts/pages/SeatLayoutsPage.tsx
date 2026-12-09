@@ -1,10 +1,10 @@
 import { FiEdit3, FiGrid, FiRefreshCw } from 'react-icons/fi'
 import { useOutletContext } from 'react-router'
 import { ErrorMessage, LoadingMessage } from '~/components/ui/AsyncState'
-import type { AppLayoutContext } from '~/components/ui/AppLayout'
-import { can, STAFF_PERMISSIONS } from '~/features/auth'
+import type { AppLayoutContext } from '~/features/shared/model/app-layout'
+import { can, STAFF_PERMISSIONS } from '~/features/auth/model/staff'
 import { useSeatLayouts } from '~/features/seat-layouts/hooks/useSeatLayouts'
-import type { StaffScreen } from '~/types/staff'
+import type { StaffScreen } from '~/features/shared/model/staff-screen'
 const sizes: Record<StaffScreen['size'], string> = { large: '大', medium: '中', small: '小' }
 export function SeatLayoutsPage() {
     const { staff } = useOutletContext<AppLayoutContext>()

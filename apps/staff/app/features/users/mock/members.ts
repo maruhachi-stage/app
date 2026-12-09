@@ -1,4 +1,4 @@
-import type { Member } from '~/features/users/domain/member'
+import type { Member } from '~/features/users/model/member'
 
 /** 画面確認用のダミー会員データ（#83 で会員一覧 API ができたら削除する）。 */
 export const mockMembers: readonly Member[] = [

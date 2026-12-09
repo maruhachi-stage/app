@@ -1,12 +1,11 @@
 import { Link } from 'react-router'
-import { jstDateLabel } from '~/lib/date'
+import { jstDateLabel } from '~/features/shared/lib/date'
 import TimetableView from '~/features/screening/components/TimetableView'
-import { HomeNowShowingSection } from '~/components/HomeNowShowingSection'
+import { HomeNowShowingSection } from '~/features/screening/components/HomeNowShowingSection'
 import { useHomeScreenings } from '~/features/screening/hooks/useHomeScreenings'
-import type { Route } from './+types/home'
-import Loading from '~/components/Loading'
+import Loading from '~/components/ui/Loading'
 
-export function meta(_: Route.MetaArgs) {
+export function meta() {
     return [
         { title: '丸八ステージ' },
         { name: 'description', content: '丸八ステージのWeb座席予約システム' },
@@ -82,10 +81,6 @@ const CATEGORY_COLOR: Record<NewsItem['category'], string> = {
     food: 'bg-orange-500/80',
     event: 'bg-blue-600/80',
     info: 'bg-zinc-500/80',
-}
-
-function TimelineSkeleton() {
-    return <div className="rounded-lg border border-border h-40 animate-pulse bg-muted/30" />
 }
 
 function NewsSection() {

@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
-import { Button } from '~/components/Button'
-import { Input } from '~/components/Input'
-import { useRegister } from '~/features/auth/useRegister'
+import { Button } from '~/components/ui/Button'
+import { Input } from '~/components/ui/Input'
+import { useRegister } from '~/features/auth/hooks/useRegister'
 
 export function RegisterForm() {
     const { email, setEmail, name, setName, error, loading, redirect, handleSubmit } = useRegister()

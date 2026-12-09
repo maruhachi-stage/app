@@ -1,9 +1,9 @@
 import { Link, useSearchParams } from 'react-router'
-import { formatProductPrice, type Product } from '~/features/product/domain/product'
-import { useCart } from '~/components/CartProvider'
-import { useProducts } from '~/features/product/useProducts'
-import { Button } from '~/components/Button'
-import { ProductCard } from '~/components/ProductCard'
+import { formatProductPrice, type Product } from '~/features/product/model/product'
+import { useCart } from '~/features/product/hooks/useCart'
+import { useProducts } from '~/features/product/hooks/useProducts'
+import { Button } from '~/components/ui/Button'
+import { ProductCard } from '~/features/product/components/ProductCard'
 
 const PICKUP_LOCATION = '劇場内 ショップ受け取りカウンター'
 

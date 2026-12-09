@@ -9,8 +9,12 @@ import {
     type PermissionFeature,
     type PermissionMatrix,
     type Role,
-} from '~/features/roles/domain/role'
-import { MOCK_NOTICE } from '~/config/mock'
+} from '~/features/roles/model/role'
+import { MOCK_NOTICE } from '~/features/shared/model/mock-notice'
+
+function toErrorMessage(cause: unknown): string {
+    return cause instanceof Error ? cause.message : 'ロール情報の読み込みに失敗しました'
+}
 
 export function useRoleSettings() {
     const [roles, setRoles] = useState<Role[]>([])
@@ -22,25 +26,32 @@ export function useRoleSettings() {
     const [accountQuery, setAccountQuery] = useState('')
     const [notice, setNotice] = useState('')
 
+    // effect から同期的に setState しないよう、取得結果は then/catch のコールバックで反映する。
+    // 初期値が loading=true / error='' なので、mount 時に loading / error を戻す必要はない。
+    const fetchRoleSettings = useCallback(
+        () =>
+            getRoleSettings()
+                .then((settings) => {
+                    setRoles(settings.roles)
+                    setAccounts(settings.accounts)
+                    setDrafts({})
+                    setSelectedRoleId((current) => current ?? settings.roles[0]?.id ?? null)
+                })
+                .catch((cause) => setError(toErrorMessage(cause)))
+                .finally(() => setLoading(false)),
+        [],
+    )
+
+    useEffect(() => {
+        void fetchRoleSettings()
+    }, [fetchRoleSettings])
+
+    // 利用者操作による再読み込みは、読み込み中の表示に戻してから取得をやり直す
     const reload = useCallback(async () => {
         setLoading(true)
         setError('')
-        try {
-            const settings = await getRoleSettings()
-            setRoles(settings.roles)
-            setAccounts(settings.accounts)
-            setDrafts({})
-            setSelectedRoleId((current) => current ?? settings.roles[0]?.id ?? null)
-        } catch (cause) {
-            setError(cause instanceof Error ? cause.message : 'ロール情報の読み込みに失敗しました')
-        } finally {
-            setLoading(false)
-        }
-    }, [])
-
-    useEffect(() => {
-        void reload()
-    }, [reload])
+        await fetchRoleSettings()
+    }, [fetchRoleSettings])
 
     const selectedRole = roles.find((role) => role.id === selectedRoleId) ?? null
     const permissions = selectedRole ? (drafts[selectedRole.id] ?? selectedRole.permissions) : null

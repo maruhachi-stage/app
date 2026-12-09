@@ -1,7 +1,7 @@
 import type { Route } from './+types/pricing'
 import { PricingPage } from '~/features/pricing/pages/PricingPage'
 
-export function meta(_: Route.MetaArgs) {
+export function meta(): Route.MetaDescriptors {
     return [{ title: '料金設定 | maruhachi 管理画面' }]
 }
 

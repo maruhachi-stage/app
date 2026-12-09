@@ -1,11 +1,16 @@
 ﻿import { useState } from 'react'
 import { Badge, Card, PageHeader } from '~/components/ui/ManagementUi'
-import { dates, slots } from '~/features/schedules/mock/data'
+import type { ScheduleSlot } from '~/features/schedules/model/schedule'
 const seats = Array.from({ length: 72 }, (_, i) => ({
     label: `${String.fromCharCode(65 + Math.floor(i / 12))}-${String((i % 12) + 1).padStart(2, '0')}`,
     state: i % 11 === 0 ? 'blocked' : i % 4 === 0 ? 'reserved' : 'free',
 }))
-export function SchedulesPage() {
+type SchedulesPageProps = {
+    dates: readonly string[]
+    slots: readonly ScheduleSlot[]
+}
+
+export function SchedulesPage({ dates, slots }: SchedulesPageProps) {
     const [date, setDate] = useState('12/1 火')
     const [selected, setSelected] = useState(slots[0])
     return (

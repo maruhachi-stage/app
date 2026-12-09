@@ -3,8 +3,8 @@ import {
     type AdminAccount,
     type AdminAccountStatus,
     type Role,
-} from '~/features/roles/domain/role'
-import { formatDateTime } from '~/lib/format'
+} from '~/features/roles/model/role'
+import { formatDateTime } from '~/features/shared/lib/format'
 
 type AdminAccountTableProps = {
     accounts: readonly AdminAccount[]

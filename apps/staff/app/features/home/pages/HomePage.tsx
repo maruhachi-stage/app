@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { ADMIN_MENU, adminMenuHref } from '~/config/admin-menu'
+import { ADMIN_MENU, adminMenuHref } from '~/features/shared/model/admin-menu'
 
 export function HomePage() {
     return (

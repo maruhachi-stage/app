@@ -1,4 +1,6 @@
-﻿export const reservations = [
+﻿import type { Reservation } from '~/features/reservations/model/reservation'
+
+export const reservations: Reservation[] = [
     {
         id: 'R-261201-001',
         name: '山田 太郎',

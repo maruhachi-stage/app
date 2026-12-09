@@ -10,15 +10,20 @@ import {
 
 import { useState, useEffect } from 'react'
 
-import Loading from '~/components/Loading'
+import Loading from '~/components/ui/Loading'
 
 import type { Route } from './+types/root'
 import '~/app.css'
-import { getAuthState, type AuthState } from '~/lib/api/auth'
-import { AuthContext } from '~/components/AuthProvider'
-import { ThemeContext, useTheme } from '~/lib/theme'
-import { ConfigProvider } from '~/config'
-import { CartProvider } from '~/components/CartProvider'
+import { getAuthState } from '~/features/auth/api/auth'
+import type { AuthState } from '~/features/auth/api/auth'
+import { AuthContext } from '~/features/auth/hooks/useAuth'
+import { ConfigProvider } from '~/features/shared/components/ConfigProvider'
+import { useMinimumVisible } from '~/features/shared/hooks/useMinimumVisible'
+import { ThemeContext, useTheme } from '~/features/shared/lib/theme'
+import { CartProvider } from '~/features/product/components/CartProvider'
+
+// ローディングの最低表示時間(ms)。短時間の遷移でちらつかせない。
+const MIN_LOADING_MS = 500
 
 export const links: Route.LinksFunction = () => [
     { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
@@ -33,32 +38,12 @@ export const links: Route.LinksFunction = () => [
     },
 ]
 
-export function Layout({ children }: { children: React.ReactNode }) {
+export function Layout() {
     const [auth, setAuth] = useState<AuthState>({ authenticated: false })
     const { theme, setTheme } = useTheme()
 
     const navigation = useNavigation()
-    const [showLoading, setShowLoading] = useState(false)
-    const [startTime, setStartTime] = useState<number | null>(null)
-
-    useEffect(() => {
-        if (navigation.state === 'loading') {
-            setStartTime(Date.now())
-            setShowLoading(true)
-        } else if (startTime !== null) {
-            const elapsed = Date.now() - startTime
-
-            const minDuration = 500 // ←ここ変える
-            const remaining = Math.max(minDuration - elapsed, 0)
-
-            const timer = setTimeout(() => {
-                setShowLoading(false)
-                setStartTime(null)
-            }, remaining)
-
-            return () => clearTimeout(timer)
-        }
-    }, [navigation.state, startTime])
+    const showLoading = useMinimumVisible(navigation.state === 'loading', MIN_LOADING_MS)
 
     useEffect(() => {
         getAuthState().then(setAuth)

@@ -1,19 +1,24 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { FIXED_THEME_MODE } from '~/config/theme'
+import {
+    FIXED_THEME_MODE,
+    THEME_STORAGE_KEY,
+    ThemeContext,
+    type ThemeMode,
+} from '~/providers/theme'
 
-export type ThemeMode = 'light' | 'dark' | 'system'
-
-type ThemeContextValue = {
-    mode: ThemeMode
-    setMode: (mode: ThemeMode) => void
+/** 初回 mount 時のテーマを決める。保存値は mount 時に一度だけ読む。 */
+function resolveInitialMode(): ThemeMode {
+    if (FIXED_THEME_MODE) return FIXED_THEME_MODE
+    if (typeof window === 'undefined') return 'system'
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY)
+    return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system'
 }
 
-export const THEME_STORAGE_KEY = 'staff-theme-mode'
-const ThemeContext = createContext<ThemeContextValue | null>(null)
-
 export function ThemeProvider({ children }: { children: ReactNode }) {
-    const [mode, setModeState] = useState<ThemeMode>('system')
+    // mount 時のモードは onChange の判定にだけ使うので、変わらない state として保持する
+    const [initialMode] = useState<ThemeMode>(resolveInitialMode)
+    const [mode, setModeState] = useState<ThemeMode>(initialMode)
     const apply = useCallback((nextMode: ThemeMode) => {
         const dark =
             nextMode === 'dark' ||
@@ -22,19 +27,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }, [])
 
     useEffect(() => {
-        const saved = window.localStorage.getItem(THEME_STORAGE_KEY)
-        const nextMode: ThemeMode =
-            FIXED_THEME_MODE ??
-            (saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system')
-        setModeState(nextMode)
-        apply(nextMode)
+        apply(initialMode)
         const media = window.matchMedia('(prefers-color-scheme: dark)')
         const onChange = () => {
-            if (nextMode === 'system') apply('system')
+            if (initialMode === 'system') apply('system')
         }
         media.addEventListener('change', onChange)
         return () => media.removeEventListener('change', onChange)
-    }, [apply])
+    }, [apply, initialMode])
 
     const setMode = useCallback(
         (nextMode: ThemeMode) => {
@@ -46,10 +46,4 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     )
 
     return <ThemeContext.Provider value={{ mode, setMode }}>{children}</ThemeContext.Provider>
-}
-
-export function useThemeMode() {
-    const context = useContext(ThemeContext)
-    if (!context) throw new Error('useThemeMode must be used within ThemeProvider')
-    return context
 }

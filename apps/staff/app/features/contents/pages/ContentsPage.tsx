@@ -1,20 +1,22 @@
 ﻿import { useMemo, useState } from 'react'
 import { Badge, PageHeader, TableShell, td, th } from '~/components/ui/ManagementUi'
-import { contentItems } from '~/features/contents/mock/data'
+import type { ContentItem } from '~/features/contents/model/content'
 const kana = ['すべて', 'あ', 'か', 'さ', 'た', 'な', 'は', 'ま', 'や', 'ら', 'わ']
-export function ContentsPage() {
+type ContentsPageProps = { items: readonly ContentItem[] }
+
+export function ContentsPage({ items }: ContentsPageProps) {
     const [query, setQuery] = useState('')
     const [type, setType] = useState('すべて')
     const [initial, setInitial] = useState('すべて')
     const rows = useMemo(
         () =>
-            contentItems.filter(
+            items.filter(
                 (x) =>
                     (!query || `${x.title}${x.reading}`.includes(query)) &&
                     (type === 'すべて' || x.type === type) &&
                     (initial === 'すべて' || x.reading.startsWith(initial)),
             ),
-        [query, type, initial],
+        [items, query, type, initial],
     )
     return (
         <div className="space-y-5">

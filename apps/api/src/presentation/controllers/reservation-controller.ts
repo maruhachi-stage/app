@@ -1,52 +1,47 @@
 import type { Context } from 'hono'
-import {
-  cancelReservationRequestSchema,
-  quoteRequestSchema,
-  holdRequestSchema,
-  createReservationRequestSchema,
+import type {
+  CancelReservationBody,
+  ReservationCodeParams,
+  ScheduleIdParams,
+} from '#presentation/openapi/route-schemas.js'
+import type {
+  CreateReservationRequestDTO,
+  HoldRequestDTO,
+  QuoteRequestDTO,
 } from '#application/dto/reservation-dto.js'
 import type { ReservationService } from '#application/services/reservation-service.js'
 import { ReservationError } from '#domain/errors/reservation-error.js'
 import { AppError } from '#lib/errors.js'
 import { getQrCodeUrl, imageUrl, maskEmail, toJstString } from '#lib/format.js'
 import { TICKET_LABELS, TICKET_PRICES } from '#lib/constants.js'
+import type { RouteContext } from '#presentation/openapi/validators.js'
 import { successResponse } from '#presentation/response.js'
 import type { AppEnv } from '#types.js'
 
-const codeRe = /^[A-Z0-9]{8,12}$/
 export class ReservationController {
   constructor(
     private readonly service: ReservationService,
     private readonly rateLimit: (key: string, max: number, windowMs: number) => boolean,
   ) {}
-  quote = async (c: Context<AppEnv>) => {
-    const body = await c.req.json().catch(() => {
-      throw new AppError('VALIDATION_ERROR', 'Invalid JSON')
-    })
+  quote = async (c: RouteContext<{ json: QuoteRequestDTO }>) => {
+    return c.json(
+      successResponse(this.service.quote(c.req.valid('json').ticketCounts), c.get('requestId')),
+    )
+  }
+  seats = async (c: RouteContext<{ param: ScheduleIdParams }>) => {
     return c.json(
       successResponse(
-        this.service.quote(quoteRequestSchema.parse(body).ticketCounts),
+        await this.call(() => this.service.seatMap(c.req.valid('param').scheduleId)),
         c.get('requestId'),
       ),
     )
   }
-  seats = async (c: Context<AppEnv>) => {
-    const id = Number(c.req.param('scheduleId'))
-    if (!Number.isInteger(id) || id <= 0)
-      throw new AppError('VALIDATION_ERROR', 'Invalid scheduleId')
-    return c.json(
-      successResponse(await this.call(() => this.service.seatMap(id)), c.get('requestId')),
-    )
-  }
-  hold = async (c: Context<AppEnv>) => {
+  hold = async (c: RouteContext<{ json: HoldRequestDTO }>) => {
     const session = c.get('session'),
       ip = c.req.header('x-forwarded-for') ?? c.req.header('x-real-ip') ?? 'unknown'
     if (!this.rateLimit(session ? `hold:member:${session.memberId}` : `hold:ip:${ip}`, 10, 60000))
       throw new AppError('RESERVATION_LIMIT_EXCEEDED', 'Too many seat hold attempts')
-    const body = await c.req.json().catch(() => {
-      throw new AppError('VALIDATION_ERROR', 'Invalid JSON')
-    })
-    const input = holdRequestSchema.parse(body)
+    const input = c.req.valid('json')
     const result = await this.call(() => this.service.hold(input.scheduleId, input.seatIds))
     return c.json(
       successResponse(
@@ -56,15 +51,12 @@ export class ReservationController {
       201,
     )
   }
-  create = async (c: Context<AppEnv>) => {
+  create = async (c: RouteContext<{ json: CreateReservationRequestDTO }>) => {
     const session = c.get('session'),
       ip = c.req.header('x-forwarded-for') ?? c.req.header('x-real-ip') ?? 'unknown'
     if (!this.rateLimit(session ? `res:member:${session.memberId}` : `res:ip:${ip}`, 20, 300000))
       throw new AppError('RESERVATION_LIMIT_EXCEEDED', 'Too many reservation attempts')
-    const body = await c.req.json().catch(() => {
-      throw new AppError('VALIDATION_ERROR', 'Invalid JSON')
-    })
-    const input = createReservationRequestSchema.parse(body)
+    const input = c.req.valid('json')
     const result = await this.call(() => this.service.create(input, session?.memberId ?? null))
     const qrCodeUrl = getQrCodeUrl(result.reservationCode)
     const seatList = input.tickets
@@ -100,9 +92,8 @@ export class ReservationController {
       201,
     )
   }
-  get = async (c: Context<AppEnv>) => {
-    const code = this.code(c)
-    const r = await this.call(() => this.service.detail(code))
+  get = async (c: RouteContext<{ param: ReservationCodeParams }>) => {
+    const r = await this.call(() => this.service.detail(c.req.valid('param').reservationCode))
     return c.json(
       successResponse(
         {
@@ -125,15 +116,16 @@ export class ReservationController {
       ),
     )
   }
-  cancel = async (c: Context<AppEnv>) => {
-    const code = this.code(c)
-    let email: string | undefined
-    if (!c.get('session')) {
-      const body = await c.req.json().catch(() => ({ email: '' }))
-      email = cancelReservationRequestSchema.parse(body).email
-    }
+  cancel = async (
+    c: RouteContext<{ param: ReservationCodeParams; json: CancelReservationBody }>,
+  ) => {
+    const session = c.get('session')
+    const email = c.req.valid('json').email
+    // A guest cancellation is identified by the email of the booking; a member
+    // one by the session, so the body decides nothing there and may be absent.
+    if (!session && !email) throw new AppError('VALIDATION_ERROR', 'email is required')
     const r = await this.call(() =>
-      this.service.cancel(code, c.get('session')?.memberId ?? null, email),
+      this.service.cancel(c.req.valid('param').reservationCode, session?.memberId ?? null, email),
     )
     return c.json(successResponse(r, c.get('requestId')))
   }
@@ -148,12 +140,6 @@ export class ReservationController {
     const host = c.req.header('x-forwarded-host')
     if (host) return `${c.req.header('x-forwarded-proto') ?? 'https'}://${host}`
     return new URL(c.req.url).origin
-  }
-  private code(c: Context<AppEnv>) {
-    const value = c.req.param('reservationCode')!.toUpperCase()
-    if (!codeRe.test(value))
-      throw new AppError('VALIDATION_ERROR', 'Invalid reservation code format')
-    return value
   }
   private async call<T>(fn: () => Promise<T>): Promise<T> {
     try {

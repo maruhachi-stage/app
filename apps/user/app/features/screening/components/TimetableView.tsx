@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { Link } from 'react-router'
-import type { Screening } from '~/features/screening/domain/screening'
-import { formatTimeJst } from '~/lib/date'
+import type { Screening } from '~/features/screening/model/screening'
+import { formatTimeJst } from '~/features/shared/lib/date'
 
 type Props = {
     screenings: Screening[]

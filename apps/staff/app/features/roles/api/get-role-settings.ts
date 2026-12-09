@@ -1,4 +1,4 @@
-import type { AdminAccount, Role } from '~/features/roles/domain/role'
+import type { AdminAccount, Role } from '~/features/roles/model/role'
 import { mockAdminAccounts, mockRoles } from '~/features/roles/mock/roles'
 
 export type RoleSettings = {

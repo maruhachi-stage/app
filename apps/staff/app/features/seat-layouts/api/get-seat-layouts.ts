@@ -1,6 +1,6 @@
-import { staffApiPaths } from '~/config/api'
+import { staffApiPaths } from '~/features/shared/model/staff-api-paths'
 import { apiRequest } from '~/lib/api-client'
-import type { StaffScreen } from '~/types/staff'
+import type { StaffScreen } from '~/features/shared/model/staff-screen'
 
 type StaffScreenResponse = {
     id: number

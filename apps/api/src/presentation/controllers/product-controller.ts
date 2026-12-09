@@ -1,31 +1,22 @@
-import type { Context } from 'hono'
 import { AppError } from '#domain/errors/appError.js'
-import type { ProductCategory } from '#domain/entities/product.js'
 import type { ProductService } from '#application/services/product-service.js'
-import type { AppEnv } from '#types.js'
+import type { ProductIdParams, ProductListQuery } from '#presentation/openapi/route-schemas.js'
+import type { RouteContext } from '#presentation/openapi/validators.js'
 import { successResponse } from '#presentation/response.js'
-
-const categories = ['goods', 'food', 'drink', 'set'] as const
 
 export class ProductController {
   constructor(private readonly productService: ProductService) {}
-  listProducts = async (context: Context<AppEnv>) => {
-    const category = context.req.query('category')
-    if (category && !categories.includes(category as ProductCategory))
-      throw new AppError('VALIDATION_ERROR', 'Invalid product category')
+  listProducts = async (context: RouteContext<{ query: ProductListQuery }>) => {
+    const { category } = context.req.valid('query')
     return context.json(
       successResponse(
-        await this.productService.listProducts({
-          category: category as ProductCategory | undefined,
-        }),
+        await this.productService.listProducts({ category }),
         context.get('requestId'),
       ),
     )
   }
-  getProduct = async (context: Context<AppEnv>) => {
-    const productId = context.req.param('productId')
-    if (!productId) throw new AppError('VALIDATION_ERROR', 'Product id is required')
-    const product = await this.productService.getProduct(productId)
+  getProduct = async (context: RouteContext<{ param: ProductIdParams }>) => {
+    const product = await this.productService.getProduct(context.req.valid('param').productId)
     if (!product) throw new AppError('NOT_FOUND', 'Product not found')
     return context.json(successResponse(product, context.get('requestId')))
   }

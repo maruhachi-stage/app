@@ -30,4 +30,7 @@ export const createReservationRequestSchema = z.object({
     .max(8),
   customer: z.object({ email: z.string().email().max(254) }),
 })
+export type QuoteRequestDTO = z.infer<typeof quoteRequestSchema>
+export type HoldRequestDTO = z.infer<typeof holdRequestSchema>
+export type CancelReservationRequestDTO = z.infer<typeof cancelReservationRequestSchema>
 export type CreateReservationRequestDTO = z.infer<typeof createReservationRequestSchema>

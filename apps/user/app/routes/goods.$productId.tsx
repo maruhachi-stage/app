@@ -1,7 +1,6 @@
-import type { Route } from './+types/goods.$productId'
-import { ProductDetailPage } from '~/components/ProductDetailPage'
+import { ProductDetailPage } from '~/features/product/components/ProductDetailPage'
 
-export function meta(_: Route.MetaArgs) {
+export function meta() {
     return [
         { title: 'グッズ詳細 | 丸八ステージ' },
         { name: 'description', content: '丸八ステージの映画グッズ詳細' },

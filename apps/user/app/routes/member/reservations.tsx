@@ -1,5 +1,5 @@
-import { useMemberReservations } from '~/features/member/useMemberReservations'
-import { formatJst } from '~/lib/date'
+import { useMemberReservations } from '~/features/member/hooks/useMemberReservations'
+import { formatJst } from '~/features/shared/lib/date'
 import { Link } from 'react-router'
 
 export default function MemberReservationsPage() {

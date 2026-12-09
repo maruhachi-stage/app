@@ -1,4 +1,4 @@
-import type { PricingSettings } from '~/features/pricing/domain/pricing'
+import type { PricingSettings } from '~/features/pricing/model/pricing'
 import { mockPricingSettings } from '~/features/pricing/mock/pricing'
 
 /**

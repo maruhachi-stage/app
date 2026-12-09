@@ -1,8 +1,8 @@
 // Application: ホーム画面のデータ取得
 import { useState, useEffect } from 'react'
 import { apiFetch, ApiError } from '~/lib/api-client'
-import { todayJst } from '~/lib/date'
-import type { Screening as Movie } from '~/features/screening/domain/screening'
+import { todayJst } from '~/features/shared/lib/date'
+import type { Screening as Movie } from '~/features/screening/model/screening'
 
 export function useHomeScreenings() {
     const [movies, setMovies] = useState<Movie[]>([])

@@ -1,10 +1,11 @@
 import type { Context } from 'hono'
 import type { AuthService } from '#application/services/auth-service.js'
-import { sendOtpRequestSchema, verifyOtpRequestSchema } from '#application/dto/auth.js'
+import type { SendOtpRequestDTO, VerifyOtpRequestDTO } from '#application/dto/auth.js'
 import { DomainError } from '#domain/errors/domain-error.js'
 import { AppError } from '#lib/errors.js'
 import type { AppEnv } from '#types.js'
 import { createSession, destroySession } from '#presentation/middleware/session.js'
+import type { RouteContext } from '#presentation/openapi/validators.js'
 import { successResponse } from '#presentation/response.js'
 
 export class AuthController {
@@ -20,29 +21,24 @@ export class AuthController {
       200,
     )
   }
-  sendOtp = async (c: Context<AppEnv>) => {
-    const body = await c.req.json().catch(() => {
-      throw new AppError('VALIDATION_ERROR', 'Invalid JSON body')
-    })
-    const input = sendOtpRequestSchema.parse(body)
+  sendOtp = async (c: RouteContext<{ json: SendOtpRequestDTO }>) => {
     const requestId = c.get('requestId')
     try {
       return c.json(
-        successResponse(await this.service.sendOtp(input, this.clientIp(c)), requestId),
+        successResponse(
+          await this.service.sendOtp(c.req.valid('json'), this.clientIp(c)),
+          requestId,
+        ),
         200,
       )
     } catch (error) {
       throw this.toAppError(error)
     }
   }
-  verifyOtp = async (c: Context<AppEnv>) => {
-    const body = await c.req.json().catch(() => {
-      throw new AppError('VALIDATION_ERROR', 'Invalid JSON body')
-    })
-    const input = verifyOtpRequestSchema.parse(body)
+  verifyOtp = async (c: RouteContext<{ json: VerifyOtpRequestDTO }>) => {
     const requestId = c.get('requestId')
     try {
-      const result = await this.service.verifyOtp(input, this.clientIp(c))
+      const result = await this.service.verifyOtp(c.req.valid('json'), this.clientIp(c))
       await createSession(c, { memberId: result.memberId })
       return c.json(successResponse(result, requestId), 200)
     } catch (error) {

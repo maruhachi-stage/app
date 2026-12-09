@@ -1,4 +1,4 @@
-import type { ScreeningType } from '~/features/screening/domain/screening'
+import type { ScreeningType } from '~/features/screening/model/screening'
 
 type Props = {
     selectedType: 'all' | ScreeningType

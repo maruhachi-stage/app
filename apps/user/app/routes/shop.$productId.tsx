@@ -1,7 +1,6 @@
-import type { Route } from './+types/shop.$productId'
-import { ProductDetailPage } from '~/components/ProductDetailPage'
+import { ProductDetailPage } from '~/features/product/components/ProductDetailPage'
 
-export function meta(_: Route.MetaArgs) {
+export function meta() {
     return [
         { title: '商品詳細 | 丸八ステージ' },
         { name: 'description', content: '丸八ステージのフード・ドリンク商品詳細' },

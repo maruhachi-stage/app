@@ -1,6 +1,6 @@
-import { staffApiPaths } from '~/config/api'
+import { staffApiPaths } from '~/features/shared/model/staff-api-paths'
 import { apiRequest } from '~/lib/api-client'
-import type { AuthenticatedStaff, LoginResult } from '~/features/auth/domain/staff'
+import type { AuthenticatedStaff, LoginResult } from '~/features/auth/model/staff'
 
 type StaffResponse = {
     authenticated: boolean

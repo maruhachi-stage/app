@@ -1,33 +1,22 @@
-import type { Context } from 'hono'
 import type { StageQueryService } from '#application/services/stage-query-service.js'
-import type { AppEnv } from '#types.js'
 import { AppError } from '#lib/errors.js'
 import { imageUrl } from '#lib/format.js'
+import type {
+  StageIdParams,
+  StageListQuery,
+  StageSchedulesQuery,
+} from '#presentation/openapi/route-schemas.js'
+import type { RouteContext } from '#presentation/openapi/validators.js'
 import { successResponse } from '#presentation/response.js'
-
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
 export class StageController {
   constructor(private readonly stageQueryService: StageQueryService) {}
 
-  list = async (c: Context<AppEnv>) => {
+  list = async (c: RouteContext<{ query: StageListQuery }>) => {
     const requestId = c.get('requestId')
-    const date = c.req.query('date')
-    const status = c.req.query('status')
-    const type = c.req.query('type') as 'stage' | 'event' | undefined
-    if (date && !DATE_RE.test(date))
-      throw new AppError('VALIDATION_ERROR', 'date must be YYYY-MM-DD')
-    if (status && !['now_showing', 'coming_soon'].includes(status)) {
-      throw new AppError('VALIDATION_ERROR', 'Invalid status value')
-    }
-    if (type && !['stage', 'event'].includes(type))
-      throw new AppError('VALIDATION_ERROR', 'Invalid type value')
+    const { date, status, type } = c.req.valid('query')
 
-    const stages = await this.stageQueryService.list({
-      date,
-      status: status as 'now_showing' | 'coming_soon' | undefined,
-      type,
-    })
+    const stages = await this.stageQueryService.list({ date, status, type })
     const items = await Promise.all(
       stages.map(async (stage) => ({
         id: stage.id,
@@ -47,21 +36,17 @@ export class StageController {
     return c.json(successResponse({ items }, requestId))
   }
 
-  get = async (c: Context<AppEnv>) => {
+  get = async (c: RouteContext<{ param: StageIdParams }>) => {
     const requestId = c.get('requestId')
-    const stageId = parsePositiveInteger(c.req.param('stageId'), 'stageId')
-    const stage = await this.stageQueryService.getById(stageId)
+    const stage = await this.stageQueryService.getById(c.req.valid('param').stageId)
     if (!stage) throw new AppError('NOT_FOUND', 'Stage not found')
     return c.json(successResponse(toStageResponse(stage), requestId))
   }
 
-  getSchedules = async (c: Context<AppEnv>) => {
+  getSchedules = async (c: RouteContext<{ param: StageIdParams; query: StageSchedulesQuery }>) => {
     const requestId = c.get('requestId')
-    const stageId = parsePositiveInteger(c.req.param('stageId'), 'stageId')
-    const date = c.req.query('date')
-    if (date && !DATE_RE.test(date))
-      throw new AppError('VALIDATION_ERROR', 'date must be YYYY-MM-DD')
-    const result = await this.stageQueryService.getWithSchedules(stageId, date)
+    const { stageId } = c.req.valid('param')
+    const result = await this.stageQueryService.getWithSchedules(stageId, c.req.valid('query').date)
     if (!result) throw new AppError('NOT_FOUND', 'Stage not found')
     return c.json(
       successResponse(
@@ -73,13 +58,6 @@ export class StageController {
       ),
     )
   }
-}
-
-function parsePositiveInteger(value: string | undefined, fieldName: string): number {
-  const id = Number(value)
-  if (!Number.isInteger(id) || id <= 0)
-    throw new AppError('VALIDATION_ERROR', `Invalid ${fieldName}`)
-  return id
 }
 
 function toStageResponse(stage: Awaited<ReturnType<StageQueryService['getById']>> & {}) {

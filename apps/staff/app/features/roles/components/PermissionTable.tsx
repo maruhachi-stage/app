@@ -4,7 +4,7 @@ import {
     type PermissionAction,
     type PermissionFeature,
     type PermissionMatrix,
-} from '~/features/roles/domain/role'
+} from '~/features/roles/model/role'
 
 type PermissionTableProps = {
     roleName: string

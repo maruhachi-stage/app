@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { getMembers } from '~/features/users/api/get-members'
-import { filterMembersByName, type Member } from '~/features/users/domain/member'
+import { filterMembersByName, type Member } from '~/features/users/model/member'
+
+function toErrorMessage(cause: unknown): string {
+    return cause instanceof Error ? cause.message : 'ユーザー一覧の読み込みに失敗しました'
+}
 
 export function useMembers() {
     const [members, setMembers] = useState<Member[]>([])
@@ -8,23 +12,27 @@ export function useMembers() {
     const [error, setError] = useState('')
     const [query, setQuery] = useState('')
 
+    // effect から同期的に setState しないよう、取得結果は then/catch のコールバックで反映する。
+    // 初期値が loading=true / error='' なので、mount 時に loading / error を戻す必要はない。
+    const fetchMembers = useCallback(
+        () =>
+            getMembers()
+                .then((data) => setMembers(data))
+                .catch((cause) => setError(toErrorMessage(cause)))
+                .finally(() => setLoading(false)),
+        [],
+    )
+
+    useEffect(() => {
+        void fetchMembers()
+    }, [fetchMembers])
+
+    // 利用者操作による再読み込みは、読み込み中の表示に戻してから取得をやり直す
     const reload = useCallback(async () => {
         setLoading(true)
         setError('')
-        try {
-            setMembers(await getMembers())
-        } catch (cause) {
-            setError(
-                cause instanceof Error ? cause.message : 'ユーザー一覧の読み込みに失敗しました',
-            )
-        } finally {
-            setLoading(false)
-        }
-    }, [])
-
-    useEffect(() => {
-        void reload()
-    }, [reload])
+        await fetchMembers()
+    }, [fetchMembers])
 
     const results = useMemo(() => filterMembersByName(members, query), [members, query])
 

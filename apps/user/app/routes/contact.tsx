@@ -1,8 +1,7 @@
-import type { Route } from './+types/contact'
-import { Button } from '~/components/Button'
-import { Input } from '~/components/Input'
+import { Button } from '~/components/ui/Button'
+import { Input } from '~/components/ui/Input'
 
-export function meta(_: Route.MetaArgs) {
+export function meta() {
     return [
         { title: 'お問い合わせ | 丸八ステージ' },
         { name: 'description', content: '丸八ステージへのお問い合わせ' },

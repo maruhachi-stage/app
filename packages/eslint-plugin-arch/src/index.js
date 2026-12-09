@@ -16,6 +16,7 @@ import webNoRoutesLogic from './rules/web-no-routes-logic.js'
 import webComponentsTsxOnly from './rules/web-components-tsx-only.js'
 import webComponentsUiOnly from './rules/web-components-ui-only.js'
 import webNoBarrelFile from './rules/web-no-barrel-file.js'
+import webNoArbitrarySpacing from './rules/web-no-arbitrary-spacing.js'
 import webNoDirectMockInPage from './rules/web-no-direct-mock-in-page.js'
 import webNoUiDependsFeature from './rules/web-no-ui-depends-feature.js'
 import webNoAppHooks from './rules/web-no-app-hooks.js'
@@ -46,6 +47,7 @@ export const rules = {
   'web-components-tsx-only': webComponentsTsxOnly,
   'web-components-ui-only': webComponentsUiOnly,
   'web-no-barrel-file': webNoBarrelFile,
+  'web-no-arbitrary-spacing': webNoArbitrarySpacing,
   'web-no-direct-mock-in-page': webNoDirectMockInPage,
   'web-no-ui-depends-feature': webNoUiDependsFeature,
   'web-no-app-hooks': webNoAppHooks,

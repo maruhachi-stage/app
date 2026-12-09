@@ -35,7 +35,7 @@ export function Sidebar({
         <div className="group sticky top-0 relative flex h-dvh shrink-0 flex-col bg-admin-canvas">
             <SidebarHeader expanded={expanded} onToggle={onToggle} />
 
-            <div ref={wrapRef} className="min-h-0 flex-1 pb-[76px]">
+            <div ref={wrapRef} className="min-h-0 flex-1 pb-19">
                 <NavigationRail
                     className="block h-full"
                     style={{ maskImage: mask }}

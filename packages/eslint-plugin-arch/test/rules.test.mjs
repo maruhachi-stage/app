@@ -707,3 +707,46 @@ test('recommended はサイズ上限も配る', () => {
     throw new Error('max-lines / max-lines-per-function / complexity が recommended に無い')
   }
 })
+
+tester.run('web-no-arbitrary-spacing', rules['web-no-arbitrary-spacing'], {
+  valid: [
+    // 寸法・位置・文字サイズはレイアウトの実寸なので任意値のまま
+    {
+      code: '<div className="h-[520px] max-w-[940px] top-[15px]" />',
+      filename: '/repo/app/routes/home.tsx',
+    },
+    { code: '<p className="text-[10px]" />', filename: '/repo/app/routes/home.tsx' },
+    // スケールに載らない半端な値は対象外
+    { code: '<div className="pb-[7px]" />', filename: '/repo/app/routes/home.tsx' },
+    // すでにスケール
+    { code: '<div className="pb-19 gap-3 md:mt-2.5" />', filename: '/repo/app/routes/home.tsx' },
+    // app 配下でないファイルは対象外
+    { code: '<div className="pb-[76px]" />', filename: '/repo/src/components/Card.tsx' },
+  ],
+  invalid: [
+    {
+      code: '<div className="pb-[76px]" />',
+      filename: '/repo/app/routes/home.tsx',
+      errors: [{ messageId: 'violation' }],
+      output: '<div className="pb-19" />',
+    },
+    {
+      code: '<div className="gap-[12px] px-[10px]" />',
+      filename: '/repo/app/routes/home.tsx',
+      errors: [{ messageId: 'violation' }],
+      output: '<div className="gap-3 px-2.5" />',
+    },
+    {
+      code: '<div className="md:mt-[10px]" />',
+      filename: '/repo/app/routes/home.tsx',
+      errors: [{ messageId: 'violation' }],
+      output: '<div className="md:mt-2.5" />',
+    },
+    {
+      code: "<div className={cn('p-[8px]', 'text-[10px]')} />",
+      filename: '/repo/app/routes/home.tsx',
+      errors: [{ messageId: 'violation' }],
+      output: "<div className={cn('p-2', 'text-[10px]')} />",
+    },
+  ],
+})

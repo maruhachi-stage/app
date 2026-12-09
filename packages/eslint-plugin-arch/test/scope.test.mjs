@@ -75,6 +75,11 @@ const SCOPE = {
     in: ['/repo/app/components/ui/index.ts', '/repo/app/features/todos/model/index.ts'],
     out: ['/repo/app/routes/main/index.tsx', WEB_COMPONENT, WEB_UI],
   },
+  // Tailwind はアプリ側の関心なので、web アプリの app/ 配下だけを見る
+  'web-no-arbitrary-spacing': {
+    in: [WEB_PAGE, WEB_COMPONENT],
+    out: [API_SERVICE, '/repo/src/components/Card.tsx'],
+  },
   'web-no-feature-root-code': {
     in: ['/repo/app/features/todos/index.ts'],
     out: [WEB_HOOK, WEB_PAGE, WEB_MODEL],

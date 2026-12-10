@@ -36,6 +36,17 @@ export default function StageDetailRoute() {
             time: slot.time,
             rate: slot.rate,
         }))
+    const related = stageItems
+        .filter((item) => item.id !== stage.id)
+        .sort((a, b) => Number(b.type === stage.type) - Number(a.type === stage.type))
+        .slice(0, 8)
 
-    return <StageDetailPage stage={stage} code={code ?? stageCode(stage)} screenings={screenings} />
+    return (
+        <StageDetailPage
+            stage={stage}
+            code={code ?? stageCode(stage)}
+            screenings={screenings}
+            related={related}
+        />
+    )
 }

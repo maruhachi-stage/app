@@ -52,7 +52,7 @@ export function StageFilterPanel({
             id="stage-filter-panel"
             role="dialog"
             aria-label="フィルター"
-            className="absolute top-full right-0 z-20 mt-2 w-[22rem] space-y-4 rounded-2xl border border-admin-border bg-admin-muted p-4 shadow-2xl"
+            className="m3e-pop absolute top-full right-0 z-20 mt-2 w-[22rem] space-y-4 rounded-2xl border border-admin-border bg-admin-muted p-4 shadow-2xl"
         >
             <div className="space-y-2">
                 <p className="text-xs font-bold text-admin-muted-foreground">種別</p>

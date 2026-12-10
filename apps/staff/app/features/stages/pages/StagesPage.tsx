@@ -1,11 +1,12 @@
-﻿import { useMemo, useState } from 'react'
+﻿import { Snackbar } from 'material/react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { DataTable, type DataColumn } from '~/features/shared/components/DataTable'
-import { StageRowMenu } from '~/features/stages/components/StageRowMenu'
 import { Badge, PageHeader } from '~/components/ui/ManagementUi'
 import { TablePagination } from '~/features/shared/components/TablePagination'
+import { StageDeleteDialog } from '~/features/stages/components/StageDeleteDialog'
 import { StageFilters } from '~/features/stages/components/StageFilters'
-import type { StageView } from '~/features/stages/model/stage-view'
+import { StageRowMenu } from '~/features/stages/components/StageRowMenu'
 import {
     STAGE_STATUS_LABEL,
     STAGE_TYPE_LABEL,
@@ -16,6 +17,7 @@ import {
     type StageStatus,
     type StageType,
 } from '~/features/stages/model/stage'
+import type { StageView } from '~/features/stages/model/stage-view'
 
 const badgeTone = {
     now_showing: 'success',
@@ -29,33 +31,9 @@ type StagesPageProps = {
     items: readonly Stage[]
 }
 
-export function StagesPage({ items }: StagesPageProps) {
-    const [query, setQuery] = useState('')
-    const [type, setType] = useState<'all' | StageType>('all')
-    const [status, setStatus] = useState<'all' | StageStatus>('all')
-    const [sortKey, setSortKey] = useState<StageSort>('status')
-    const [page, setPage] = useState(1)
-    const [pageSize, setPageSize] = useState(PAGE_SIZE)
-    const [view, setView] = useState<StageView>('list')
-
-    const filtered = useMemo(
-        () =>
-            items.filter(
-                (x) =>
-                    (!query || `${x.title}${x.reading}`.includes(query)) &&
-                    (type === 'all' || x.type === type) &&
-                    (status === 'all' || x.status === status),
-            ),
-        [items, query, type, status],
-    )
-
-    const sorted = useMemo(() => sortStages(filtered, sortKey), [filtered, sortKey])
-
-    const totalPages = Math.max(1, Math.ceil(sorted.length / pageSize))
-    const currentPage = Math.min(page, totalPages)
-    const pageRows = sorted.slice((currentPage - 1) * pageSize, currentPage * pageSize)
-
-    const columns: DataColumn<Stage>[] = [
+/** 一覧の列。行末の削除だけページへ返す。 */
+function stageColumns(onDelete: (stage: Stage) => void): DataColumn<Stage>[] {
+    return [
         {
             key: 'title',
             header: 'タイトル',
@@ -100,12 +78,49 @@ export function StagesPage({ items }: StagesPageProps) {
             header: '',
             align: 'end',
             width: '56px',
-            render: () => <StageRowMenu />,
+            render: (x) => <StageRowMenu onDelete={() => onDelete(x)} />,
         },
     ]
+}
+
+export function StagesPage({ items }: StagesPageProps) {
+    const [rows, setRows] = useState<readonly Stage[]>(items)
+    const [query, setQuery] = useState('')
+    const [type, setType] = useState<'all' | StageType>('all')
+    const [status, setStatus] = useState<'all' | StageStatus>('all')
+    const [sortKey, setSortKey] = useState<StageSort>('status')
+    const [page, setPage] = useState(1)
+    const [pageSize, setPageSize] = useState(PAGE_SIZE)
+    const [view, setView] = useState<StageView>('list')
+    const [pendingDelete, setPendingDelete] = useState<Stage | null>(null)
+    const [notice, setNotice] = useState<string | null>(null)
+
+    const filtered = useMemo(
+        () =>
+            rows.filter(
+                (x) =>
+                    (!query || `${x.title}${x.reading}`.includes(query)) &&
+                    (type === 'all' || x.type === type) &&
+                    (status === 'all' || x.status === status),
+            ),
+        [rows, query, type, status],
+    )
+    const sorted = useMemo(() => sortStages(filtered, sortKey), [filtered, sortKey])
+
+    const totalPages = Math.max(1, Math.ceil(sorted.length / pageSize))
+    const currentPage = Math.min(page, totalPages)
+    const pageRows = sorted.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+    const columns = useMemo(() => stageColumns(setPendingDelete), [])
 
     function resetPage() {
         setPage(1)
+    }
+
+    function confirmDelete() {
+        if (!pendingDelete) return
+        setRows((current) => current.filter((row) => row.id !== pendingDelete.id))
+        setNotice(`「${pendingDelete.title}」を削除しました。`)
+        setPendingDelete(null)
     }
 
     return (
@@ -169,6 +184,18 @@ export function StagesPage({ items }: StagesPageProps) {
                         }}
                     />
                 }
+            />
+
+            <StageDeleteDialog
+                stage={pendingDelete}
+                onCancel={() => setPendingDelete(null)}
+                onConfirm={confirmDelete}
+            />
+            <Snackbar
+                open={notice !== null}
+                message={notice ?? ''}
+                duration="short"
+                onClose={() => setNotice(null)}
             />
         </div>
     )

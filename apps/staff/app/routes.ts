@@ -9,6 +9,7 @@ export default [
         route('screens', 'routes/screens.tsx'),
         // パスは menu の定義に合わせる
         route('stages', 'routes/stages.tsx'),
+        route('stages/:code', 'routes/stage-detail.tsx'),
         route('schedules', 'routes/schedules.tsx'),
         route('reservations', 'routes/reservations.tsx'),
         route('merchandise', 'routes/merchandise.tsx'),

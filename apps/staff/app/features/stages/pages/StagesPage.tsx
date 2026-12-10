@@ -1,9 +1,7 @@
-﻿import moreVertIcon from '@material-symbols/svg-400/outlined/more_vert.svg?raw'
-import { IconButton } from 'material/react'
-import { useMemo, useState } from 'react'
+﻿import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { DataTable, type DataColumn } from '~/features/shared/components/DataTable'
-import { iconMarkup } from '~/features/shared/model/icon-markup'
+import { StageRowMenu } from '~/features/stages/components/StageRowMenu'
 import { Badge, PageHeader } from '~/components/ui/ManagementUi'
 import { TablePagination } from '~/features/shared/components/TablePagination'
 import { StageFilters } from '~/features/stages/components/StageFilters'
@@ -102,7 +100,7 @@ export function StagesPage({ items }: StagesPageProps) {
             header: '',
             align: 'end',
             width: '56px',
-            render: () => <IconButton icon={iconMarkup(moreVertIcon)} aria-label="操作メニュー" />,
+            render: () => <StageRowMenu />,
         },
     ]
 

@@ -78,7 +78,7 @@ function stageColumns(onDelete: (stage: Stage) => void): DataColumn<Stage>[] {
             header: '',
             align: 'end',
             width: '56px',
-            render: (x) => <StageRowMenu onDelete={() => onDelete(x)} />,
+            render: (x) => <StageRowMenu stage={x} onDelete={() => onDelete(x)} />,
         },
     ]
 }

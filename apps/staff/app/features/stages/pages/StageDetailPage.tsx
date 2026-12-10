@@ -1,4 +1,4 @@
-import { FiArrowLeft, FiFilm } from 'react-icons/fi'
+import { FiArrowLeft, FiCalendar, FiFilm, FiUsers } from 'react-icons/fi'
 import { Link } from 'react-router'
 import { Badge, Card } from '~/components/ui/ManagementUi'
 import {
@@ -8,6 +8,12 @@ import {
     type Stage,
     type StageStatus,
 } from '~/features/stages/model/stage'
+
+const typeIcon = {
+    movie: FiFilm,
+    stage: FiUsers,
+    event: FiCalendar,
+} as const
 
 export type Screening = {
     id: number
@@ -58,10 +64,12 @@ function tagLabels(stage: Stage): string[] {
 
 /** ポスター・タイトル・基本情報。 */
 function StageHero({ stage, code }: { stage: Stage; code: string }) {
+    const Icon = typeIcon[stage.type]
+
     return (
         <div className="grid gap-6 sm:grid-cols-[200px_minmax(0,1fr)] lg:grid-cols-[260px_minmax(0,1fr)]">
             <div className="mx-auto flex aspect-[3/4] w-full max-w-[200px] flex-col items-center justify-center gap-2 rounded-2xl border border-admin-border bg-admin-muted text-admin-muted-foreground sm:mx-0 sm:max-w-none">
-                <FiFilm className="text-3xl" aria-hidden />
+                <Icon className="text-3xl" aria-hidden />
                 <span className="text-xs font-bold">ポスター未登録</span>
             </div>
             <div className="space-y-4">

@@ -25,7 +25,8 @@ npm run dev
 ## 認証
 
 ユーザーIDとパスワードを検証したあと、登録済みメールアドレスへ6桁のOTPを送信します。
-開発環境では `RESEND_API_KEY` 未設定時にバックエンドのコンソールへOTPが出力されます。
+ローカル開発では OTP が常に `111111` に固定されます（`apps/api/wrangler.jsonc`）。`RESEND_API_KEY` が未設定ならメールは送らず、バックエンドのコンソールへ出力します。
+本番はランダムな OTP です（GitHub Actions の Variables に `FIXED_OTP_CODE` を設定した場合だけ固定されます）。
 セッションは `HttpOnly` Cookie（`maruhachi_stage_staff_session`）で保持します。
 
 初期アカウントはバックエンドで作成します。

@@ -27,8 +27,8 @@
     --admin-foreground: #0f172a;
     --admin-muted-foreground: #64748b;
     --admin-border: #e2e8f0;
-    --admin-accent: #ea580c;
-    --admin-accent-hover: #c2410c;
+    --admin-accent: #1d4ed8;
+    --admin-accent-hover: #1e40af;
     --admin-accent-foreground: #ffffff;
     --admin-primary: #1f2937;
     --admin-primary-hover: #111827;
@@ -42,20 +42,56 @@
 /* Figma（hal-cinema）の管理画面に合わせた配色 */
 [data-theme='dark'] {
     color-scheme: dark;
-    --admin-canvas: #07090e;
-    --admin-surface: #0d1017;
-    --admin-muted: #1a1e27;
+    --admin-canvas: #050608;
+    --admin-surface: #0a0c11;
+    --admin-muted: #16181e;
     --admin-foreground: #f1f3f6;
     --admin-muted-foreground: #9ba1ad;
-    --admin-border: #2b303b;
-    --admin-accent: #f28c38;
-    --admin-accent-hover: #f5a25f;
-    --admin-accent-foreground: #0b0d12;
+    --admin-border: #1f222b;
+    --admin-accent: #8ecdfc;
+    --admin-accent-hover: #b3ddff;
+    --admin-accent-foreground: #003353;
     --admin-primary: #e4e5e8;
     --admin-primary-hover: #ffffff;
     --admin-primary-foreground: #0b0d12;
     --admin-success: #6ee7b7;
     --admin-danger: #fda4af;
+}
+
+/*
+ * material（md3.io）のカラー / 書体トークンへこの画面の配色を流し込む。
+ * レイヤーの外側で宣言して、material 既定のベースライン配色より優先させる。
+ */
+:root {
+    --mtrl-sys-color-primary: #8ecdfc;
+    --mtrl-sys-color-on-primary: #003353;
+    --mtrl-sys-color-primary-container: #004a77;
+    --mtrl-sys-color-on-primary-container: #cbe6ff;
+    --mtrl-sys-color-secondary: #8fd8a8;
+    --mtrl-sys-color-on-secondary: #00391f;
+    --mtrl-sys-color-secondary-container: #00522f;
+    --mtrl-sys-color-on-secondary-container: #abf4c7;
+    /* 補助の青緑。tertiary ロール（M3 の tonal palette） */
+    --mtrl-sys-color-tertiary: #8ecdfc;
+    --mtrl-sys-color-on-tertiary: #003353;
+    --mtrl-sys-color-tertiary-container: #004a77;
+    --mtrl-sys-color-on-tertiary-container: #cbe6ff;
+    --mtrl-sys-color-surface: #050608;
+    --mtrl-sys-color-surface-dim: #050608;
+    --mtrl-sys-color-surface-container-lowest: #06070a;
+    --mtrl-sys-color-surface-container-low: #0a0c11;
+    --mtrl-sys-color-surface-container: #0d1017;
+    --mtrl-sys-color-surface-container-high: #14171f;
+    --mtrl-sys-color-surface-container-highest: #1a1e27;
+    --mtrl-sys-color-surface-variant: #1f222b;
+    --mtrl-sys-color-on-surface: #f1f3f6;
+    --mtrl-sys-color-on-surface-variant: #9ba1ad;
+    --mtrl-sys-color-outline: #2b303b;
+    --mtrl-sys-color-outline-variant: #1f222b;
+    --mtrl-sys-color-inverse-surface: #e4e5e8;
+    --mtrl-sys-color-inverse-on-surface: #0b0d12;
+    --mtrl-ref-typeface-brand: 'Inter', 'Noto Sans JP', ui-sans-serif, system-ui, sans-serif;
+    --mtrl-ref-typeface-plain: 'Inter', 'Noto Sans JP', ui-sans-serif, system-ui, sans-serif;
 }
 
 html,
@@ -78,34 +114,6 @@ body {
     }
     .text-link {
         @apply text-sm font-bold underline underline-offset-4 hover:text-admin-accent;
-    }
-
-    /* ヘッダー＋中央寄せ本文のレイアウト（Figma 準拠） */
-    .admin-layout {
-        min-height: 100dvh;
-        background: var(--admin-canvas);
-    }
-    .admin-layout__header {
-        position: sticky;
-        top: 0;
-        z-index: 20;
-        min-height: var(--admin-header-height);
-        border-bottom: 1px solid var(--admin-border);
-        background: color-mix(in srgb, var(--admin-canvas) 94%, transparent);
-        backdrop-filter: blur(8px);
-    }
-    .admin-layout__main {
-        width: 100%;
-        max-width: var(--admin-content-width);
-        min-height: calc(100dvh - var(--admin-header-height));
-        margin-inline: auto;
-        padding: 1.5rem 1rem 3rem;
-    }
-    @media (min-width: 64rem) {
-        .admin-layout__main {
-            border-inline: 1px solid var(--admin-border);
-            padding: 1.75rem 2.25rem 4rem;
-        }
     }
 
     /* 管理画面の表 */

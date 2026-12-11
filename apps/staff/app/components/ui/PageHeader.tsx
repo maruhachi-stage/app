@@ -7,7 +7,7 @@ type PageHeaderProps = {
     actions?: ReactNode
 }
 
-/** パンくず（トップ / 画面名）、見出し、説明、右上の操作をまとめた画面の先頭部分。 */
+/** パンくず、説明、右上の操作をまとめた画面の先頭部分。 */
 export function PageHeader({ title, description, actions }: PageHeaderProps) {
     return (
         <div className="mb-8">

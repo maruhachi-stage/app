@@ -14,7 +14,7 @@ export function SalesPage({ dailySales, workSales, categorySales }: SalesPagePro
     return (
         <div className="space-y-5">
             <PageHeader
-                title="売上管理"
+                title="売上"
                 description="チケット・物販の売上を集計します"
                 action={
                     <div className="flex gap-2">

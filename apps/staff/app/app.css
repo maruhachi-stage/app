@@ -37,6 +37,48 @@
     --admin-danger: #be123c;
     --admin-header-height: 60px;
     --admin-content-width: 1260px;
+
+    /* material（md3.io）のカラートークン。ライトテーマの管理画面配色に合わせる。 */
+    --mtrl-sys-color-primary: #1d4ed8;
+    --mtrl-sys-color-on-primary: #ffffff;
+    --mtrl-sys-color-primary-container: #dbeafe;
+    --mtrl-sys-color-on-primary-container: #1e3a8a;
+    --mtrl-sys-color-secondary: #047857;
+    --mtrl-sys-color-on-secondary: #ffffff;
+    --mtrl-sys-color-secondary-container: #d1fae5;
+    --mtrl-sys-color-on-secondary-container: #065f46;
+    --mtrl-sys-color-tertiary: #0e7490;
+    --mtrl-sys-color-on-tertiary: #ffffff;
+    --mtrl-sys-color-tertiary-container: #cffafe;
+    --mtrl-sys-color-on-tertiary-container: #155e75;
+    --mtrl-sys-color-error: #ba1a1a;
+    --mtrl-sys-color-on-error: #ffffff;
+    --mtrl-sys-color-error-container: #ffdad6;
+    --mtrl-sys-color-on-error-container: #410002;
+    --mtrl-sys-color-success: #047857;
+    --mtrl-sys-color-on-success: #ffffff;
+    --mtrl-sys-color-warning: #b45309;
+    --mtrl-sys-color-on-warning: #ffffff;
+    --mtrl-sys-color-info: #0369a1;
+    --mtrl-sys-color-on-info: #ffffff;
+    --mtrl-sys-color-surface: #f8fafc;
+    --mtrl-sys-color-surface-dim: #e2e8f0;
+    --mtrl-sys-color-surface-bright: #ffffff;
+    --mtrl-sys-color-surface-container-lowest: #ffffff;
+    --mtrl-sys-color-surface-container-low: #f8fafc;
+    --mtrl-sys-color-surface-container: #f1f5f9;
+    --mtrl-sys-color-surface-container-high: #e9eef5;
+    --mtrl-sys-color-surface-container-highest: #e2e8f0;
+    --mtrl-sys-color-surface-variant: #e2e8f0;
+    --mtrl-sys-color-on-surface: #0f172a;
+    --mtrl-sys-color-on-surface-variant: #64748b;
+    --mtrl-sys-color-outline: #94a3b8;
+    --mtrl-sys-color-outline-variant: #e2e8f0;
+    --mtrl-sys-color-inverse-surface: #1f2937;
+    --mtrl-sys-color-inverse-on-surface: #f8fafc;
+    --mtrl-sys-color-inverse-primary: #8ecdfc;
+    --mtrl-sys-color-scrim: #000000;
+    --mtrl-sys-color-shadow: #000000;
 }
 
 /* Figma（hal-cinema）の管理画面に合わせた配色 */
@@ -56,13 +98,7 @@
     --admin-primary-foreground: #0b0d12;
     --admin-success: #6ee7b7;
     --admin-danger: #fda4af;
-}
 
-/*
- * material（md3.io）のカラー / 書体トークンへこの画面の配色を流し込む。
- * レイヤーの外側で宣言して、material 既定のベースライン配色より優先させる。
- */
-:root {
     --mtrl-sys-color-primary: #8ecdfc;
     --mtrl-sys-color-on-primary: #003353;
     --mtrl-sys-color-primary-container: #004a77;
@@ -71,13 +107,23 @@
     --mtrl-sys-color-on-secondary: #00391f;
     --mtrl-sys-color-secondary-container: #00522f;
     --mtrl-sys-color-on-secondary-container: #abf4c7;
-    /* 補助の青緑。tertiary ロール（M3 の tonal palette） */
     --mtrl-sys-color-tertiary: #8ecdfc;
     --mtrl-sys-color-on-tertiary: #003353;
     --mtrl-sys-color-tertiary-container: #004a77;
     --mtrl-sys-color-on-tertiary-container: #cbe6ff;
+    --mtrl-sys-color-error: #ffb4ab;
+    --mtrl-sys-color-on-error: #690005;
+    --mtrl-sys-color-error-container: #93000a;
+    --mtrl-sys-color-on-error-container: #ffdad6;
+    --mtrl-sys-color-success: #6ee7b7;
+    --mtrl-sys-color-on-success: #04321f;
+    --mtrl-sys-color-warning: #fcd34d;
+    --mtrl-sys-color-on-warning: #3a2a00;
+    --mtrl-sys-color-info: #8ecdfc;
+    --mtrl-sys-color-on-info: #003353;
     --mtrl-sys-color-surface: #050608;
     --mtrl-sys-color-surface-dim: #050608;
+    --mtrl-sys-color-surface-bright: #101318;
     --mtrl-sys-color-surface-container-lowest: #06070a;
     --mtrl-sys-color-surface-container-low: #0a0c11;
     --mtrl-sys-color-surface-container: #0d1017;
@@ -90,8 +136,53 @@
     --mtrl-sys-color-outline-variant: #1f222b;
     --mtrl-sys-color-inverse-surface: #e4e5e8;
     --mtrl-sys-color-inverse-on-surface: #0b0d12;
+    --mtrl-sys-color-inverse-primary: #1d4ed8;
+    --mtrl-sys-color-scrim: #000000;
+    --mtrl-sys-color-shadow: #000000;
+}
+
+/* 固定ロール（ライト / ダークで変わらない）と書体。 */
+:root {
+    --mtrl-sys-color-primary-fixed: #8ecdfc;
+    --mtrl-sys-color-primary-fixed-dim: #4aa8e0;
+    --mtrl-sys-color-on-primary-fixed: #003353;
+    --mtrl-sys-color-on-primary-fixed-variant: #004a77;
+    --mtrl-sys-color-secondary-fixed: #8fd8a8;
+    --mtrl-sys-color-secondary-fixed-dim: #5cb984;
+    --mtrl-sys-color-on-secondary-fixed: #00391f;
+    --mtrl-sys-color-on-secondary-fixed-variant: #00522f;
+    --mtrl-sys-color-tertiary-fixed: #8ecdfc;
+    --mtrl-sys-color-tertiary-fixed-dim: #4aa8e0;
+    --mtrl-sys-color-on-tertiary-fixed: #003353;
+    --mtrl-sys-color-on-tertiary-fixed-variant: #004a77;
     --mtrl-ref-typeface-brand: 'Inter', 'Noto Sans JP', ui-sans-serif, system-ui, sans-serif;
     --mtrl-ref-typeface-plain: 'Inter', 'Noto Sans JP', ui-sans-serif, system-ui, sans-serif;
+
+    /* M3 Expressive のばねのような動き。カスタム UI の出現に使う。 */
+    --m3e-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --m3e-duration-medium: 240ms;
+}
+
+@keyframes m3e-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.96) translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.m3e-pop {
+    transform-origin: top right;
+    animation: m3e-pop var(--m3e-duration-medium) var(--m3e-ease-spring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .m3e-pop {
+        animation: none;
+    }
 }
 
 html,

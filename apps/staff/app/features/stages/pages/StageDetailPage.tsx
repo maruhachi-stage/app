@@ -1,6 +1,8 @@
-import { FiArrowLeft, FiFilm } from 'react-icons/fi'
+import { Card } from 'material/react'
+import { FiArrowLeft, FiCalendar, FiFilm, FiUsers } from 'react-icons/fi'
 import { Link } from 'react-router'
-import { Badge, Card } from '~/components/ui/ManagementUi'
+import { Badge } from '~/components/ui/ManagementUi'
+import { StageRelatedCarousel } from '~/features/stages/components/StageRelatedCarousel'
 import {
     STAGE_STATUS_LABEL,
     STAGE_TYPE_LABEL,
@@ -8,6 +10,12 @@ import {
     type Stage,
     type StageStatus,
 } from '~/features/stages/model/stage'
+
+const typeIcon = {
+    movie: FiFilm,
+    stage: FiUsers,
+    event: FiCalendar,
+} as const
 
 export type Screening = {
     id: number
@@ -58,10 +66,12 @@ function tagLabels(stage: Stage): string[] {
 
 /** ポスター・タイトル・基本情報。 */
 function StageHero({ stage, code }: { stage: Stage; code: string }) {
+    const Icon = typeIcon[stage.type]
+
     return (
         <div className="grid gap-6 sm:grid-cols-[200px_minmax(0,1fr)] lg:grid-cols-[260px_minmax(0,1fr)]">
-            <div className="mx-auto flex aspect-[3/4] w-full max-w-[200px] flex-col items-center justify-center gap-2 rounded-2xl border border-admin-border bg-admin-muted text-admin-muted-foreground sm:mx-0 sm:max-w-none">
-                <FiFilm className="text-3xl" aria-hidden />
+            <div className="mx-auto flex aspect-[3/4] w-full max-w-[200px] flex-col items-center justify-center gap-2 rounded-2xl bg-admin-muted text-admin-muted-foreground sm:mx-0 sm:max-w-none">
+                <Icon className="text-3xl" aria-hidden />
                 <span className="text-xs font-bold">ポスター未登録</span>
             </div>
             <div className="space-y-4">
@@ -99,7 +109,7 @@ function StageHero({ stage, code }: { stage: Stage; code: string }) {
 /** 上映スケジュール（スクリーン・時間・満席率）。 */
 function ScreeningCard({ screenings }: { screenings: readonly Screening[] }) {
     return (
-        <Card>
+        <Card variant="filled" className="p-5">
             <div className="flex items-baseline justify-between gap-4">
                 <h2 className="text-lg font-black">上映スケジュール</h2>
                 <span className="text-xs font-bold text-admin-muted-foreground">満席率</span>
@@ -109,11 +119,11 @@ function ScreeningCard({ screenings }: { screenings: readonly Screening[] }) {
                     上映予定はありません。
                 </p>
             ) : (
-                <ul className="mt-2 divide-y divide-admin-border">
+                <ul className="mt-2 space-y-1">
                     {screenings.map((screening) => (
                         <li
                             key={screening.id}
-                            className="flex items-center justify-between gap-4 py-3"
+                            className="flex items-center justify-between gap-4 rounded-lg px-2 py-3"
                         >
                             <div>
                                 <p className="font-black">{screening.screen}</p>
@@ -132,15 +142,17 @@ function ScreeningCard({ screenings }: { screenings: readonly Screening[] }) {
     )
 }
 
-/** 作品詳細。ポスター・基本情報・作品情報・上映スケジュールを並べる。 */
+/** 作品詳細。ポスター・基本情報・作品情報・上映スケジュール・関連作品を並べる。 */
 export function StageDetailPage({
     stage,
     code,
     screenings,
+    related,
 }: {
     stage: Stage
     code: string
     screenings: readonly Screening[]
+    related: readonly Stage[]
 }) {
     return (
         <div className="space-y-6">
@@ -154,7 +166,7 @@ export function StageDetailPage({
             <StageHero stage={stage} code={code} />
 
             <div className="grid gap-6 lg:grid-cols-2">
-                <Card>
+                <Card variant="filled" className="p-5">
                     <h2 className="text-lg font-black">作品情報</h2>
                     <dl className="mt-4 grid grid-cols-[6rem_1fr] gap-y-3 text-sm">
                         {infoRows(stage).map((row) => (
@@ -169,6 +181,13 @@ export function StageDetailPage({
                 </Card>
                 <ScreeningCard screenings={screenings} />
             </div>
+
+            {related.length > 0 && (
+                <section className="space-y-3">
+                    <h2 className="text-lg font-black">関連作品</h2>
+                    <StageRelatedCarousel stages={related} />
+                </section>
+            )}
         </div>
     )
 }

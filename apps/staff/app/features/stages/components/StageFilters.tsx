@@ -42,7 +42,7 @@ export function StageFilters({
             <div className="min-w-0 flex-1">
                 <Search
                     value={query}
-                    placeholder="タイトル・よみがなで検索"
+                    placeholder="タイトルで検索"
                     fullWidth
                     onInput={(event) => onQueryChange(event.detail.value)}
                 />

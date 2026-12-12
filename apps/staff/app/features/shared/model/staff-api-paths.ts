@@ -11,5 +11,6 @@ export const staffApiPaths = {
         password: 'staff/auth/password',
     },
     overview: 'staff/overview',
+    stages: 'staff/stages',
     accounts: 'staff/accounts',
 } as const

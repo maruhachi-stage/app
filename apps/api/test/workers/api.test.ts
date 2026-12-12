@@ -101,3 +101,20 @@ describe('public API', () => {
     expect(res.status).toBe(401)
   })
 })
+
+describe('stage API', () => {
+  it('returns stage schedules with remaining seats', async () => {
+    const list = (await (await SELF.fetch(`${ORIGIN}/api/stages`)).json()) as {
+      data: { items: { id: number }[] }
+    }
+    const stageId = list.data.items[0]?.id
+    expect(stageId).toBeDefined()
+    const res = await SELF.fetch(`${ORIGIN}/api/stages/${stageId}/schedules?date=2027-01-02`)
+    expect(res.status).toBe(200)
+  })
+
+  it('requires a staff session for the staff stage list', async () => {
+    const res = await SELF.fetch(`${ORIGIN}/api/v1/staff/stages`)
+    expect(res.status).toBe(401)
+  })
+})

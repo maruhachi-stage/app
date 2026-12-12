@@ -1,0 +1,42 @@
+import { z } from 'zod'
+
+const jstDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+
+export const staffStageSchema = z.object({
+  id: z.number().int(),
+  type: z.enum(['movie', 'stage', 'event']),
+  title: z.string(),
+  description: z.string(),
+  durationMin: z.number().int(),
+  thumbnailUrl: z.string().nullable(),
+  status: z.enum(['now_showing', 'coming_soon', 'ended']),
+  playwright: z.string().nullable(),
+  director: z.string().nullable(),
+  /** 公開期間（最初と最後の上映日、日本時間）。上映が無ければ null */
+  startDate: jstDate.nullable(),
+  endDate: jstDate.nullable(),
+})
+
+export const staffStageListSchema = z.object({
+  items: z.array(staffStageSchema),
+})
+
+export const staffStageScheduleSchema = z.object({
+  scheduleId: z.number().int(),
+  screenName: z.string(),
+  startsAt: z.string(),
+  endsAt: z.string(),
+  totalSeats: z.number().int(),
+  remainingSeats: z.number().int(),
+})
+
+export const staffStageDetailSchema = z.object({
+  stage: staffStageSchema,
+  /** これからの上映（開始日時の早い順） */
+  upcomingSchedules: z.array(staffStageScheduleSchema),
+})
+
+export type StaffStageDTO = z.infer<typeof staffStageSchema>
+export type StaffStageListResponseDTO = z.infer<typeof staffStageListSchema>
+export type StaffStageScheduleDTO = z.infer<typeof staffStageScheduleSchema>
+export type StaffStageDetailResponseDTO = z.infer<typeof staffStageDetailSchema>

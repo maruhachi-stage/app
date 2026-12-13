@@ -1,4 +1,4 @@
-﻿import { Snackbar } from 'material/react'
+import { Snackbar } from 'material/react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { DataTable, type DataColumn } from '~/features/shared/components/DataTable'
@@ -39,12 +39,7 @@ function stageColumns(onDelete: (stage: Stage) => void): DataColumn<Stage>[] {
             header: 'タイトル',
             sortKey: 'title',
             width: 'minmax(0, 2fr)',
-            render: (x) => (
-                <div>
-                    <p className="font-bold">{x.title}</p>
-                    <p className="text-xs text-admin-muted-foreground">{x.reading}</p>
-                </div>
-            ),
+            render: (x) => <p className="font-bold">{x.title}</p>,
         },
         {
             key: 'type',
@@ -99,7 +94,7 @@ export function StagesPage({ items }: StagesPageProps) {
         () =>
             rows.filter(
                 (x) =>
-                    (!query || `${x.title}${x.reading}`.includes(query)) &&
+                    (!query || x.title.includes(query)) &&
                     (type === 'all' || x.type === type) &&
                     (status === 'all' || x.status === status),
             ),

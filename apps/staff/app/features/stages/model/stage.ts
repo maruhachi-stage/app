@@ -1,56 +1,29 @@
-/** 作品の公開状態。 */
+/** 作品の公開状態。「終了」は API が上映予定から判定する。 */
 export type StageStatus = 'now_showing' | 'coming_soon' | 'ended'
 
 /** 作品の種別。 */
 export type StageType = 'movie' | 'stage' | 'event'
 
-/** 映画特有の情報。 */
-export type MovieInfo = {
-    director: string
-    distributor: string
-    cast: string[]
-    genre: string
-    rating: 'G' | 'PG12' | 'R15+'
-}
-
-/** 演劇特有の情報。 */
-export type PlayInfo = {
-    playwright: string
-    director: string
-    troupe: string
-    cast: string[]
-    ageRestriction: '全年齢' | '15+' | '18+'
-}
-
-/** イベント特有の情報。 */
-export type EventInfo = {
-    organizer: string
-    performers: string[]
-    category: string
-}
-
-/** 作品マスターの共通情報（親）。 */
-type StageBase = {
-    id: number
-    title: string
-    reading: string
-    durationMin: number
-    startDate: string
-    endDate: string
-    status: StageStatus
-    thumbnailUrl: string | null
-    description: string
-}
-
-export type MovieStage = StageBase & { type: 'movie'; detail: MovieInfo }
-export type PlayStage = StageBase & { type: 'stage'; detail: PlayInfo }
-export type EventStage = StageBase & { type: 'event'; detail: EventInfo }
-
 /**
- * ステージ（作品）が親で、種別ごとの情報を `detail` にぶら下げる。
- * `type` で判別できるので、`detail` は種別に応じて安全に絞り込める。
+ * ステージ（作品）。`GET /api/v1/staff/stages` の1件をそのまま表す。
+ * 配給・キャスト・劇団などは DB にまだ無いため持たない（画面では「—」を出す）。
  */
-export type Stage = MovieStage | PlayStage | EventStage
+export type Stage = {
+    id: number
+    type: StageType
+    title: string
+    description: string
+    durationMin: number
+    thumbnailUrl: string | null
+    status: StageStatus
+    /** 脚本（演劇） */
+    playwright: string | null
+    /** 監督（映画）・演出（演劇） */
+    director: string | null
+    /** 公開期間（YYYY-MM-DD）。上映が1件も無ければ null */
+    startDate: string | null
+    endDate: string | null
+}
 
 export const STAGE_TYPE_LABEL: Record<StageType, string> = {
     movie: '映画',
@@ -64,8 +37,12 @@ export const STAGE_STATUS_LABEL: Record<StageStatus, string> = {
     ended: '終了',
 }
 
-/** 公開期間の表示。 */
-export function stagePeriod(stage: Stage): string {
+/** 値が無い項目の表示。 */
+export const EMPTY_VALUE = '—'
+
+/** 公開期間の表示。上映が無ければ「—」。 */
+export function stagePeriod(stage: Pick<Stage, 'startDate' | 'endDate'>): string {
+    if (!stage.startDate || !stage.endDate) return EMPTY_VALUE
     return `${stage.startDate.replaceAll('-', '/')}〜${stage.endDate.replaceAll('-', '/')}`
 }
 
@@ -77,13 +54,21 @@ const STATUS_ORDER: Record<StageStatus, number> = {
     ended: 2,
 }
 
+/** 開始日の比較。公開期間が無い作品は後ろへ回す。 */
+function compareStart(a: Stage, b: Stage): number {
+    if (a.startDate === b.startDate) return 0
+    if (!a.startDate) return 1
+    if (!b.startDate) return -1
+    return a.startDate.localeCompare(b.startDate)
+}
+
 /** 一覧の並び替え。既定は 公開中 → 公開予定 → 終了、同じ状態なら開始日順。 */
 export function sortStages(stages: readonly Stage[], sort: StageSort): Stage[] {
     const sorted = [...stages]
-    if (sort === 'title') return sorted.sort((a, b) => a.reading.localeCompare(b.reading, 'ja'))
-    if (sort === 'start') return sorted.sort((a, b) => a.startDate.localeCompare(b.startDate))
+    if (sort === 'title') return sorted.sort((a, b) => a.title.localeCompare(b.title, 'ja'))
+    if (sort === 'start') return sorted.sort(compareStart)
     return sorted.sort((a, b) => {
         const byStatus = STATUS_ORDER[a.status] - STATUS_ORDER[b.status]
-        return byStatus !== 0 ? byStatus : a.startDate.localeCompare(b.startDate)
+        return byStatus !== 0 ? byStatus : compareStart(a, b)
     })
 }

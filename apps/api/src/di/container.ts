@@ -29,6 +29,9 @@ import { StaffAuthController } from '#presentation/controllers/staff-auth-contro
 import { StaffOverviewController } from '#presentation/controllers/staff-overview-controller.js'
 import { StaffAuthService } from '#application/services/staff-auth-service.js'
 import { StaffOverviewService } from '#application/services/staff-overview-service.js'
+import { StaffStageController } from '#presentation/controllers/staff-stage-controller.js'
+import { StaffStageService } from '#application/services/staff-stage-service.js'
+import { DrizzleStaffStageRepository } from '#infrastructure/repositories/drizzle-staff-stage-repository.js'
 import { DrizzleStaffAccountRepository } from '#infrastructure/repositories/drizzle-staff-account-repository.js'
 import { DrizzleStaffOtpChallengeRepository } from '#infrastructure/repositories/drizzle-staff-otp-challenge-repository.js'
 import { DrizzleStaffSessionRepository } from '#infrastructure/repositories/drizzle-staff-session-repository.js'
@@ -120,6 +123,9 @@ export function createContainer(env: Env) {
     staffAuthController: new StaffAuthController(staffAuthService),
     staffOverviewController: new StaffOverviewController(
       new StaffOverviewService(new DrizzleStaffScreenRepository(db)),
+    ),
+    staffStageController: new StaffStageController(
+      new StaffStageService(new DrizzleStaffStageRepository(db)),
     ),
     configController: new ConfigController(new ConfigService()),
     productController: new ProductController(new ProductService(new DrizzleProductRepository(db))),

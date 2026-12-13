@@ -21,13 +21,17 @@ npm run dev
 
 ## Database scripts
 
-- `npm run db:setup`: migration生成 → `d1/migrations` へ書き出し → ローカルD1へ適用 → seed投入
+- `npm run db:setup`: migration生成 → `d1/migrations` へ書き出し → ローカルD1へ適用 → seed投入 → 開発用スタッフ作成
 - `npm run db:generate`: Drizzle schemaからmigration生成（`migrations/`）
 - `npm run db:migrations:export`: drizzle-kitの出力を `d1/migrations/*.sql` へ書き出し
 - `npm run db:migrations:local` / `db:migrations:remote`: `wrangler d1 migrations apply`
 - `npm run db:seed:export`: `src/infrastructure/database/seed-data.ts` から `d1/seed.sql` を生成
 - `npm run db:seed:local` / `db:seed:remote`: `d1/seed.sql` を投入
+- `npm run db:seed:dev-staff`: ローカルD1にだけ開発用スタッフ（`admin` / `password`、管理者）を作成・リセット。`d1/seed.sql` には含めない（seed は本番にも投入されるため）
 - `npm run db:bootstrap-staff`: 初期スタッフアカウントのINSERT文を出力
+
+スタッフのパスワードは、本番を含むすべての環境で `staff_accounts.password_hash` に平文で保存します（開発中のログインを楽にするため）。ログインIDは `user_id` です。変更前に作ったアカウントはハッシュのままで、これまでのパスワードでログインできます。
+
 - `npm run db:check`: migration journalを確認
 
 スキーマの正は `src/infrastructure/database/schema.ts` と `migrations/`、マスタの正は `src/infrastructure/database/seed-data.ts` です。生SQLは手で書かず、`db:generate` → `db:migrations:export` → `wrangler d1 migrations apply` の一方向で適用します。

@@ -29,7 +29,13 @@ npm run dev
 本番はランダムな OTP です（GitHub Actions の Variables に `FIXED_OTP_CODE` を設定した場合だけ固定されます）。
 セッションは `HttpOnly` Cookie（`maruhachi_stage_staff_session`）で保持します。
 
-初期アカウントはバックエンドで作成します。
+パスワードは平文で保存します。ローカルでは、`apps/api` の `npm run db:setup` で開発用アカウントが作られます（作り直すときは `npm run db:seed:dev-staff`）。
+
+| ユーザーID | パスワード | ロール |
+| ---------- | ---------- | ------ |
+| `admin`    | `password` | 管理者 |
+
+本番の初期アカウントはバックエンドで作成します（開発用アカウントは本番には作られません）。
 
 ```bash
 cd ../api

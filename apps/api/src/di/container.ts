@@ -34,7 +34,7 @@ import { DrizzleStaffOtpChallengeRepository } from '#infrastructure/repositories
 import { DrizzleStaffSessionRepository } from '#infrastructure/repositories/drizzle-staff-session-repository.js'
 import { DrizzleStaffAuditLogRepository } from '#infrastructure/repositories/drizzle-staff-audit-log-repository.js'
 import { DrizzleStaffScreenRepository } from '#infrastructure/repositories/drizzle-staff-screen-repository.js'
-import { ScryptPasswordHasher } from '#infrastructure/adapters/scrypt-password-hasher.js'
+import { PlaintextPasswordHasher } from '#infrastructure/adapters/plaintext-password-hasher.js'
 import { SecureTokenGenerator } from '#infrastructure/adapters/secure-token-generator.js'
 import { STAFF_SESSION_CONFIG } from '#lib/constants.js'
 import { ConfigService } from '#application/services/config-service.js'
@@ -79,7 +79,7 @@ export function createContainer(env: Env) {
     new DrizzleStaffOtpChallengeRepository(db),
     new DrizzleStaffSessionRepository(db),
     new DrizzleStaffAuditLogRepository(db),
-    new ScryptPasswordHasher(),
+    new PlaintextPasswordHasher(),
     new SecureTokenGenerator(),
     createOtpGenerator(),
     emailSender,

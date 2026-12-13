@@ -1,7 +1,7 @@
 import { createInterface } from 'node:readline/promises'
 import { stdin as input, stdout as output } from 'node:process'
 import { getStaffRole, STAFF_ROLES } from '#domain/entities/staff-account.js'
-import { ScryptPasswordHasher } from '#infrastructure/adapters/scrypt-password-hasher.js'
+import { PlaintextPasswordHasher } from '#infrastructure/adapters/plaintext-password-hasher.js'
 
 /**
  * Prints the SQL that creates the first administrator account. D1 has no way to
@@ -47,7 +47,7 @@ try {
     throw new Error('入力値が不正です')
   }
 
-  const passwordHash = await new ScryptPasswordHasher().hash(password)
+  const passwordHash = await new PlaintextPasswordHasher().hash(password)
   const sql = [
     'INSERT INTO staff_accounts (user_id, display_name, email, password_hash, role_id, status)',
     `VALUES (${sqlString(userId)}, ${sqlString(displayName)}, ${sqlString(email)}, ${sqlString(passwordHash)}, ${roleId}, 'active')`,

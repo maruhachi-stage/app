@@ -80,6 +80,7 @@ export const staffAccounts = sqliteTable(
     userId: text('user_id').notNull(),
     displayName: text('display_name').notNull(),
     email: text('email').notNull(),
+    /** 平文のパスワードを保存する（変更前に作ったアカウントは scrypt ハッシュのまま）。 */
     passwordHash: text('password_hash').notNull(),
     roleId: integer('role_id').notNull(),
     status: text('status', { enum: staffAccountStatusValues }).notNull().default('active'),

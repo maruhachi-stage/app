@@ -35,16 +35,16 @@
     "@hono/zod-validator": "^0.9.1",
     "drizzle-orm": "^1.0.0-rc.6",
     "hono": "^4.13.24",
-    "resend": "^6.42.0",
+    "resend": "^6.43.1",
     "zod": "^4.3.6"
   },
   "imports": {
     "#*": "./src/*"
   },
   "devDependencies": {
-    "@aws-sdk/client-s3": "^3.1186.0",
-    "@cloudflare/vitest-plugin": "^1.10.4",
-    "@cloudflare/workers-types": "^5.20261207.1",
+    "@aws-sdk/client-s3": "^3.1188.0",
+    "@cloudflare/vitest-plugin": "^1.11.1",
+    "@cloudflare/workers-types": "^5.20261208.1",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.11",
     "drizzle-kit": "^1.0.0-rc.6",
@@ -55,7 +55,7 @@
     "typescript": "^7.0.2",
     "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2",
-    "wrangler": "^4.171.1",
+    "wrangler": "^4.172.1",
     "eslint-plugin-arch": "file:../../packages/eslint-plugin-arch"
   },
   "engines": {

@@ -6,7 +6,10 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
+      # 月初め（1日）と3週目の頭（15日）で実質2週間おき。
+      interval: cron
+      cronjob: "0 9 1,15 * *"
+      timezone: Asia/Tokyo
     open-pull-requests-limit: 5
     commit-message:
       prefix: chore(deps)
@@ -22,7 +25,10 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      # 月初め（1日）と3週目の頭（15日）で実質2週間おき。
+      interval: cron
+      cronjob: "0 9 1,15 * *"
+      timezone: Asia/Tokyo
     open-pull-requests-limit: 5
     commit-message:
       prefix: chore(actions)

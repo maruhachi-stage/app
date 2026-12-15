@@ -53,6 +53,53 @@ describe('StaffStageService', () => {
     expect(detail.upcomingSchedules).toEqual([])
   })
 
+  it('基本情報を更新し、空の監督・脚本は未登録にする', async () => {
+    await service().update(1, {
+      title: '更新後のタイトル',
+      description: '更新後のあらすじ',
+      durationMin: 99,
+      status: 'coming_soon',
+      playwright: '',
+      director: '',
+    })
+
+    const detail = await service().get(1, new Date('2026-12-11T00:00:00Z'))
+    expect(detail.stage).toMatchObject({
+      title: '更新後のタイトル',
+      description: '更新後のあらすじ',
+      durationMin: 99,
+      playwright: null,
+      director: null,
+    })
+    expect(detail.registeredStatus).toBe('coming_soon')
+  })
+
+  it('演劇の脚本と演出を更新する', async () => {
+    const before = await service().get(25)
+    await service().update(25, {
+      title: before.stage.title,
+      description: before.stage.description,
+      durationMin: before.stage.durationMin,
+      status: before.registeredStatus,
+      playwright: '新しい脚本',
+      director: '新しい演出',
+    })
+    const after = await service().get(25)
+    expect(after.stage).toMatchObject({ playwright: '新しい脚本', director: '新しい演出' })
+  })
+
+  it('存在しない作品の更新は NOT_FOUND', async () => {
+    const input = {
+      title: 'x',
+      description: '',
+      durationMin: 1,
+      status: 'now_showing',
+      playwright: null,
+      director: null,
+    } as const
+    await expect(service().update(999_999, input)).rejects.toBeInstanceOf(AppError)
+  })
+
   it('存在しない作品は NOT_FOUND', async () => {
     await expect(service().get(999_999)).rejects.toBeInstanceOf(AppError)
   })

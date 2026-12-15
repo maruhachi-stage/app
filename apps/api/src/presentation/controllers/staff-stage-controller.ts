@@ -1,4 +1,5 @@
 import type { Context } from 'hono'
+import type { StaffStageUpdateRequestDTO } from '#application/dto/staff-stage-dto.js'
 import type { StaffStageService } from '#application/services/staff-stage-service.js'
 import type { StageIdParams } from '#presentation/openapi/route-schemas.js'
 import type { RouteContext } from '#presentation/openapi/validators.js'
@@ -19,4 +20,9 @@ export class StaffStageController {
       ),
       200,
     )
+
+  update = async (c: RouteContext<{ param: StageIdParams; json: StaffStageUpdateRequestDTO }>) => {
+    await this.staffStageService.update(c.req.valid('param').stageId, c.req.valid('json'))
+    return c.json(successResponse({ updated: true }, c.get('requestId')), 200)
+  }
 }

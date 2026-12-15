@@ -34,28 +34,28 @@
     "@hono/swagger-ui": "^0.6.3",
     "@hono/zod-validator": "^0.9.1",
     "drizzle-orm": "^1.0.0-rc.6",
-    "hono": "^4.13.24",
-    "resend": "^6.42.0",
+    "hono": "^5.0.1",
+    "resend": "^6.44.0",
     "zod": "^4.3.6"
   },
   "imports": {
     "#*": "./src/*"
   },
   "devDependencies": {
-    "@aws-sdk/client-s3": "^3.1186.0",
-    "@cloudflare/vitest-plugin": "^1.10.4",
+    "@aws-sdk/client-s3": "^3.1189.0",
+    "@cloudflare/vitest-plugin": "^1.11.3",
     "@cloudflare/workers-types": "^5.20261207.1",
     "@eslint/js": "^10.0.1",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "drizzle-kit": "^1.0.0-rc.6",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "globals": "^17.15.0",
     "prettier": "^3.10.2",
     "tsx": "^4.7.1",
     "typescript": "^7.0.2",
     "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2",
-    "wrangler": "^4.171.1",
+    "wrangler": "^4.173.1",
     "eslint-plugin-arch": "file:../../packages/eslint-plugin-arch"
   },
   "engines": {

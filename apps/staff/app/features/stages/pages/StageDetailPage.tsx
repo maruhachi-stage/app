@@ -1,7 +1,9 @@
-import { Card } from 'material/react'
+import editIcon from '@material-symbols/svg-400/outlined/edit.svg?raw'
+import { Button, Card } from 'material/react'
 import { FiArrowLeft, FiCalendar, FiFilm, FiUsers } from 'react-icons/fi'
 import { Link } from 'react-router'
 import { Badge } from '~/components/ui/ManagementUi'
+import { iconMarkup } from '~/features/shared/model/icon-markup'
 import { StageRelatedCarousel } from '~/features/stages/components/StageRelatedCarousel'
 import {
     EMPTY_VALUE,
@@ -27,7 +29,7 @@ const statusTone: Record<StageStatus, 'success' | 'warning' | 'default'> = {
 
 /**
  * 種別ごとの詳細項目。配給・キャスト・劇団などは DB にまだ無いため「—」を出す
- * （登録・編集を作るときに API と一緒に足す）。
+ * （編集できるのは監督・脚本・演出だけ。ほかの項目は DB に足すときに一緒に対応する）。
  */
 function infoRows(stage: Stage): { label: string; value: string }[] {
     const value = (text: string | null) => text || EMPTY_VALUE
@@ -142,20 +144,30 @@ export function StageDetailPage({
     code,
     screenings,
     related,
+    onEdit,
 }: {
     stage: Stage
     code: string
     screenings: readonly StageScreening[]
     related: readonly Stage[]
+    /** 編集できないときは渡さない */
+    onEdit?: () => void
 }) {
     return (
         <div className="space-y-6">
-            <Link
-                to="/stages"
-                className="inline-flex items-center gap-2 text-sm font-bold text-admin-muted-foreground hover:text-admin-foreground"
-            >
-                <FiArrowLeft aria-hidden /> ステージ一覧へ
-            </Link>
+            <div className="flex items-center justify-between gap-4">
+                <Link
+                    to="/stages"
+                    className="inline-flex items-center gap-2 text-sm font-bold text-admin-muted-foreground hover:text-admin-foreground"
+                >
+                    <FiArrowLeft aria-hidden /> ステージ一覧へ
+                </Link>
+                {onEdit && (
+                    <Button variant="filled" icon={iconMarkup(editIcon)} onClick={onEdit}>
+                        編集
+                    </Button>
+                )}
+            </div>
 
             <StageHero stage={stage} code={code} />
 

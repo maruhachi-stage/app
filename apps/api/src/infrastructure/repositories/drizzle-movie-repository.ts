@@ -6,14 +6,8 @@ import type { MovieSchedule } from '#domain/entities/movie-schedule.js'
 import type { PublicSchedule } from '#domain/entities/public-schedule.js'
 import type { MovieRepository } from '#domain/interfaces/repositories/movie-repository.js'
 import { jstDateUtcRange } from '#lib/jst-date-range.js'
+import { remainingSeats } from './remaining-seats.js'
 import { screeningThumbnail } from './screening-thumbnail.js'
-
-const remainingSeats = (now: Date) => sql<number>`${screens.totalSeats} - COALESCE((
-  SELECT COUNT(*) FROM reservation_seats rs
-  JOIN reservations r ON r.id = rs.reservation_id
-  WHERE rs.schedule_id = ${schedules.id}
-    AND (r.status = 'confirmed' OR (r.status = 'pending' AND r.expires_at > ${now.getTime()}))
-), 0)`
 
 const hasPublicScheduleOn = (date: string) => {
   const { start, end } = jstDateUtcRange(date)

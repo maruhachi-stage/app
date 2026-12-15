@@ -26,7 +26,12 @@ import {
   staffResetOtpResponseSchema,
 } from '#application/dto/staff-auth.js'
 import { staffOverviewSchema } from '#application/dto/staff-dto.js'
-import { staffStageDetailSchema, staffStageListSchema } from '#application/dto/staff-stage-dto.js'
+import {
+  staffStageDetailSchema,
+  staffStageListSchema,
+  staffStageUpdateRequestSchema,
+  staffStageUpdateResponseSchema,
+} from '#application/dto/staff-stage-dto.js'
 
 export const requestSchemas = {
   CreateMemberRequest: createMemberRequestSchema,
@@ -42,6 +47,7 @@ export const requestSchemas = {
   StaffChangePasswordRequest: staffChangePasswordRequestSchema,
   StaffCreateAccountRequest: staffCreateAccountRequestSchema,
   StaffUpdateAccountRequest: staffUpdateAccountRequestSchema,
+  StaffStageUpdateRequest: staffStageUpdateRequestSchema,
 }
 
 const responseSchemas = {
@@ -54,6 +60,7 @@ const responseSchemas = {
   StaffOverview: staffOverviewSchema,
   StaffStageList: staffStageListSchema,
   StaffStageDetail: staffStageDetailSchema,
+  StaffStageUpdateResponse: staffStageUpdateResponseSchema,
   StaffAccountsResponse: staffAccountsResponseSchema,
   StaffCreateAccountResponse: staffCreateAccountResponseSchema,
   StaffUpdateAccountResponse: staffUpdateAccountResponseSchema,

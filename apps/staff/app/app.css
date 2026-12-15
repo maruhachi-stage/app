@@ -199,6 +199,49 @@ body {
     @apply bg-admin-canvas text-admin-foreground antialiased;
 }
 
+/* ログイン画面: 背景に主色をごく薄くにじませ、フラットな黒との境目をやわらげる。 */
+.login-backdrop {
+    background-image: radial-gradient(
+        ellipse 70% 50% at 50% 0%,
+        color-mix(in srgb, var(--mtrl-sys-color-primary) 10%, transparent),
+        transparent 70%
+    );
+    background-repeat: no-repeat;
+}
+
+/* ブラウザの自動入力で白っぽい背景に変わらないようにする。 */
+.login-input:-webkit-autofill,
+.login-input:-webkit-autofill:hover,
+.login-input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--mtrl-sys-color-on-surface);
+    caret-color: var(--mtrl-sys-color-on-surface);
+    box-shadow: 0 0 0 1000px var(--mtrl-sys-color-surface-container-high) inset;
+}
+
+/* エラー・案内枠。空のときは高さ 0、入るときだけ開く。 */
+.login-feedback {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-top: -20px;
+    opacity: 0;
+    transition:
+        grid-template-rows 240ms cubic-bezier(0.2, 0, 0, 1),
+        margin-top 240ms cubic-bezier(0.2, 0, 0, 1),
+        opacity 160ms linear;
+}
+
+.login-feedback.is-open {
+    grid-template-rows: 1fr;
+    margin-top: 0;
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-feedback {
+        transition: none;
+    }
+}
+
 /* M3E の button と同じ形状モーフ（押下時に丸から四角へ、ばねの効いた動きで変化する）。 */
 .login-morph-button {
     position: relative;

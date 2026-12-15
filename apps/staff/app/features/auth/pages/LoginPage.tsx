@@ -2,7 +2,6 @@ import { useNavigate } from 'react-router'
 import { OtpLoginForm, PasswordLoginForm } from '~/features/auth/components/LoginForms'
 import { useStaffAuth } from '~/features/auth/hooks/useStaffAuth'
 import { useStaffLogin } from '~/features/auth/hooks/useStaffLogin'
-import { PageHeader } from '~/features/shared/components/PageHeader'
 
 export function LoginPage() {
     const navigate = useNavigate()
@@ -33,26 +32,25 @@ export function LoginPage() {
     }
 
     return (
-        <div className="grid min-h-dvh place-items-center bg-admin-canvas px-4 py-10">
-            <main className="w-full max-w-[420px]">
-                <section className="rounded-m3-xl bg-[color:var(--mtrl-sys-color-surface-container-highest)] p-6 sm:p-8">
-                    <div className="mb-4 flex flex-col items-center text-center">
+        <div className="login-backdrop grid min-h-dvh place-items-center bg-admin-canvas px-4 py-10">
+            <main className="w-full max-w-[440px]">
+                <section className="rounded-m3-xl bg-[color:var(--mtrl-sys-color-surface-container)] px-6 py-8 sm:px-10 sm:py-10">
+                    <div className="mb-8 flex flex-col items-center gap-3 text-center">
                         <img
                             src="/brand/logo-mark-white.png"
                             alt=""
-                            className="size-20 object-contain"
+                            className="size-16 object-contain"
                         />
-                        <p className="mt-1 text-lg font-black tracking-wide">まるはちステージ</p>
+                        <p className="text-base font-bold tracking-wide">まるはちステージ</p>
                     </div>
-                    <PageHeader
-                        align="center"
-                        title="管理ログイン"
-                        description={
-                            step === 'password'
+                    <div className="mb-8 text-center">
+                        <h1 className="text-2xl font-bold tracking-tight">管理ログイン</h1>
+                        <p className="mt-2 text-sm leading-relaxed text-admin-muted-foreground">
+                            {step === 'password'
                                 ? 'ユーザーIDとパスワードを入力してください。'
-                                : 'メールで受け取った6桁の認証コードを入力してください。'
-                        }
-                    />
+                                : '登録済みのメールアドレスに届いた6桁の認証コードを入力してください。'}
+                        </p>
+                    </div>
                     {step === 'password' ? (
                         <PasswordLoginForm
                             userId={userId}

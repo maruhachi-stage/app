@@ -1,4 +1,9 @@
+import errorIcon from '@material-symbols/svg-400/outlined/error.svg?raw'
+import infoIcon from '@material-symbols/svg-400/outlined/info.svg?raw'
 import { useId, type ReactNode } from 'react'
+import { iconMarkup } from '~/features/shared/model/icon-markup'
+
+export const LOGIN_FEEDBACK_ID = 'login-feedback'
 
 type LoginInputProps = {
     label: string
@@ -14,6 +19,10 @@ type LoginInputProps = {
     trailingIconLabel?: string
     trailingPressed?: boolean
     onTrailing?: () => void
+    autoFocus?: boolean
+    invalid?: boolean
+    describedBy?: string
+    align?: 'start' | 'center'
 }
 
 /** Spotify のようなフラットな入力欄。ラベルは入力欄の上に置く。 */
@@ -31,11 +40,15 @@ export function LoginInput({
     trailingIconLabel,
     trailingPressed,
     onTrailing,
+    autoFocus,
+    invalid,
+    describedBy,
+    align = 'start',
 }: LoginInputProps) {
     const id = useId()
     return (
         <div className="grid gap-2">
-            <label htmlFor={id} className="text-sm font-bold text-admin-foreground">
+            <label htmlFor={id} className="text-sm font-semibold text-admin-foreground">
                 {label}
             </label>
             <div className="relative">
@@ -49,8 +62,17 @@ export function LoginInput({
                     inputMode={inputMode}
                     pattern={pattern}
                     maxLength={maxLength}
-                    className={`h-14 w-full rounded-m3-sm border border-[color:var(--mtrl-sys-color-outline)] bg-[color:var(--mtrl-sys-color-surface-container-low)] px-4 text-base font-medium text-admin-foreground outline-none transition-colors placeholder:text-admin-muted-foreground focus:border-[color:var(--mtrl-sys-color-primary)] focus:shadow-[inset_0_0_0_1px_var(--mtrl-sys-color-primary)] ${
-                        trailingIcon ? 'pr-12' : ''
+                    autoFocus={autoFocus}
+                    aria-invalid={invalid || undefined}
+                    aria-describedby={describedBy}
+                    className={`login-input h-14 w-full rounded-m3-sm border bg-[color:var(--mtrl-sys-color-surface-container-high)] px-4 text-base text-admin-foreground outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-admin-muted-foreground ${
+                        invalid
+                            ? 'border-[color:var(--mtrl-sys-color-error)] focus:shadow-[0_0_0_1px_var(--mtrl-sys-color-error)]'
+                            : 'border-[color:var(--mtrl-sys-color-outline)] hover:border-[color:var(--mtrl-sys-color-on-surface-variant)] focus:border-[color:var(--mtrl-sys-color-primary)] focus:shadow-[0_0_0_1px_var(--mtrl-sys-color-primary)]'
+                    } ${trailingIcon ? 'pr-12' : ''} ${
+                        align === 'center'
+                            ? 'text-center text-2xl font-semibold tracking-[0.5em] tabular-nums'
+                            : ''
                     }`}
                 />
                 {trailingIcon && (
@@ -89,23 +111,48 @@ export function LoginButton({ children, type = 'button', disabled, onClick }: Lo
     )
 }
 
-/** 入力欄の下に置く専用のエラー・案内枠。空でも高さを確保してレイアウトをずらさない。 */
-export function LoginFeedback({ error, message }: { error?: string; message?: string }) {
+/**
+ * 入力欄の下に置く専用のエラー・案内枠。
+ * 空のときは高さ 0 で畳み、内容が入るときだけ滑らかに開く（空の余白を作らない）。
+ */
+export function LoginFeedback({
+    id,
+    error,
+    message,
+}: {
+    id: string
+    error?: string
+    message?: string
+}) {
     const content = error || message
-    const tone = error ? 'error' : 'info'
+    const isError = Boolean(error)
     return (
         <div
-            role={error ? 'alert' : 'status'}
+            id={id}
+            role={isError ? 'alert' : 'status'}
             aria-live="polite"
-            className={`flex min-h-11 items-center rounded-m3-sm px-4 py-3 text-sm font-bold ${
-                content
-                    ? tone === 'error'
-                        ? 'bg-[color:var(--mtrl-sys-color-error-container)] text-[color:var(--mtrl-sys-color-on-error-container)]'
-                        : 'bg-[color:var(--mtrl-sys-color-surface-container)] text-admin-muted-foreground'
-                    : ''
-            }`}
+            className={`login-feedback ${content ? 'is-open' : ''}`}
         >
-            {content}
+            <div className="min-h-0 overflow-hidden">
+                {content && (
+                    <p
+                        className={`flex items-start gap-2 rounded-m3-sm px-4 py-3 text-sm leading-relaxed ${
+                            isError
+                                ? 'bg-[color-mix(in_srgb,var(--mtrl-sys-color-error)_14%,var(--mtrl-sys-color-surface-container))] text-[color:var(--mtrl-sys-color-error)]'
+                                : 'bg-[color-mix(in_srgb,var(--mtrl-sys-color-primary)_12%,var(--mtrl-sys-color-surface-container))] text-[color:var(--mtrl-sys-color-on-surface)]'
+                        }`}
+                    >
+                        <span
+                            aria-hidden
+                            className="mt-0.5 inline-flex size-[18px] shrink-0 [&_svg]:size-[18px] [&_svg]:fill-current"
+                            dangerouslySetInnerHTML={{
+                                __html: iconMarkup(isError ? errorIcon : infoIcon),
+                            }}
+                        />
+                        <span>{content}</span>
+                    </p>
+                )}
+            </div>
         </div>
     )
 }

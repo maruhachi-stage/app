@@ -24,7 +24,6 @@ export function useStaffLogin() {
             await login(userId, password)
             setPassword('')
             setStep('otp')
-            setMessage('登録済みのメールアドレスへ認証コードを送信しました。')
         } catch (cause) {
             setError(toMessage(cause))
         } finally {
@@ -55,7 +54,7 @@ export function useStaffLogin() {
         setError('')
         try {
             await resendOtp()
-            setMessage('新しい認証コードを送信しました。')
+            setMessage('認証コードを再送しました。メールをご確認ください。')
         } catch (cause) {
             setError(toMessage(cause))
         } finally {

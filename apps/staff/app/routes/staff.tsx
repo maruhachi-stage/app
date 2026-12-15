@@ -1,3 +1,4 @@
+import { LoadingIndicator } from 'material/react'
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import { useStaffAuth } from '~/features/auth/hooks/useStaffAuth'
@@ -24,8 +25,8 @@ export default function StaffRoute() {
 
     if (loading || !staff) {
         return (
-            <div className="grid min-h-dvh place-items-center bg-admin-canvas text-sm font-bold text-admin-muted-foreground">
-                認証情報を確認しています…
+            <div className="grid min-h-dvh place-items-center bg-admin-canvas">
+                <LoadingIndicator size={32} aria-label="認証情報を確認中" />
             </div>
         )
     }

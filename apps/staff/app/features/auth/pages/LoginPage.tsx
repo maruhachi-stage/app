@@ -1,10 +1,16 @@
+import visibilityIcon from '@material-symbols/svg-400/outlined/visibility.svg?raw'
+import visibilityOffIcon from '@material-symbols/svg-400/outlined/visibility_off.svg?raw'
+import { Button } from 'material/react'
 import { useState } from 'react'
-import type { FormEvent, ReactNode } from 'react'
-import { FiEye, FiEyeOff } from 'react-icons/fi'
+import type { FormEvent } from 'react'
+import { PiFilmSlateBold } from 'react-icons/pi'
 import { useNavigate } from 'react-router'
-import { AppHeader } from '~/components/ui/AppHeader'
 import { useStaffAuth } from '~/features/auth/hooks/useStaffAuth'
 import { useStaffLogin } from '~/features/auth/hooks/useStaffLogin'
+import { AppCard } from '~/features/shared/components/AppCard'
+import { TextField } from '~/features/shared/components/FormFields'
+import { iconMarkup } from '~/features/shared/model/icon-markup'
+import { PageHeader } from '~/features/shared/components/PageHeader'
 
 export function LoginPage() {
     const navigate = useNavigate()
@@ -41,113 +47,117 @@ export function LoginPage() {
     }
 
     return (
-        <div className="admin-layout">
-            <AppHeader />
-            <main className="admin-layout__main max-w-[940px]">
-                <section className="mx-auto w-full max-w-[500px] py-10 sm:py-16">
-                    <h1 className="text-center text-3xl font-medium sm:text-4xl">管理者ログイン</h1>
-                    <p className="mt-6 text-center text-sm text-admin-muted-foreground">
-                        {step === 'password'
+        <div className="grid min-h-dvh place-items-center bg-admin-canvas px-4 py-10">
+            <main className="w-full max-w-[460px]">
+                <div className="mb-6 flex items-center justify-center gap-3">
+                    <span className="grid size-9 place-items-center rounded-m3-md bg-admin-primary text-lg text-admin-primary-foreground">
+                        <PiFilmSlateBold aria-hidden />
+                    </span>
+                    <span className="text-lg font-bold tracking-wide">maruhachi</span>
+                </div>
+                <PageHeader
+                    title="管理者ログイン"
+                    description={
+                        step === 'password'
                             ? 'ユーザーIDとパスワードを入力してください。'
-                            : 'メールで受け取った6桁の認証コードを入力してください。'}
-                    </p>
+                            : 'メールで受け取った6桁の認証コードを入力してください。'
+                    }
+                />
+                <AppCard>
                     {step === 'password' ? (
-                        <form className="mt-12 grid gap-8" onSubmit={handlePasswordSubmit}>
-                            <Field label="ユーザーID">
-                                <input
-                                    required
-                                    autoComplete="username"
-                                    value={userId}
-                                    onChange={(event) => setUserId(event.target.value)}
-                                    className="input"
-                                />
-                            </Field>
-                            <Field label="パスワード">
-                                <span className="relative block">
-                                    <input
-                                        required
-                                        type={passwordVisible ? 'text' : 'password'}
-                                        autoComplete="current-password"
-                                        value={password}
-                                        onChange={(event) => setPassword(event.target.value)}
-                                        className="input pr-12"
-                                    />
-                                    <button
-                                        type="button"
-                                        aria-label={
-                                            passwordVisible
-                                                ? 'パスワードを隠す'
-                                                : 'パスワードを表示する'
-                                        }
-                                        aria-pressed={passwordVisible}
-                                        onClick={() => setPasswordVisible((value) => !value)}
-                                        className="absolute inset-y-0 right-0 grid w-11 place-items-center text-admin-muted-foreground hover:text-admin-foreground"
-                                    >
-                                        {passwordVisible ? <FiEyeOff /> : <FiEye />}
-                                    </button>
-                                </span>
-                            </Field>
-                            <button
-                                className="primary-button mx-auto mt-6 h-14 w-52 text-base"
-                                disabled={submitting}
-                            >
-                                {submitting ? '確認中…' : 'ログイン'}
-                            </button>
+                        <form className="grid gap-5" onSubmit={handlePasswordSubmit}>
+                            <TextField
+                                label="ユーザーID"
+                                value={userId}
+                                onChange={setUserId}
+                                required
+                                autoComplete="username"
+                            />
+                            <TextField
+                                label="パスワード"
+                                type={passwordVisible ? 'text' : 'password'}
+                                value={password}
+                                onChange={setPassword}
+                                required
+                                autoComplete="current-password"
+                                trailingIcon={iconMarkup(
+                                    passwordVisible ? visibilityOffIcon : visibilityIcon,
+                                )}
+                                trailingIconLabel={
+                                    passwordVisible ? 'パスワードを隠す' : 'パスワードを表示する'
+                                }
+                                onTrailing={() => setPasswordVisible((value) => !value)}
+                            />
+                            <button type="submit" hidden disabled={submitting} />
+                            <div className="mt-2">
+                                <Button
+                                    type="submit"
+                                    variant="filled"
+                                    size="l"
+                                    className="w-full justify-center"
+                                    disabled={submitting}
+                                >
+                                    {submitting ? '確認中…' : 'ログイン'}
+                                </Button>
+                            </div>
                         </form>
                     ) : (
-                        <form className="mt-12 grid gap-6" onSubmit={handleOtpSubmit}>
-                            <Field label="認証コード">
-                                <input
-                                    required
-                                    inputMode="numeric"
-                                    autoComplete="one-time-code"
-                                    pattern="[0-9]{6}"
-                                    maxLength={6}
-                                    value={code}
-                                    onChange={(event) =>
-                                        setCode(event.target.value.replace(/\D/g, ''))
-                                    }
-                                    className="input text-center text-xl tracking-[0.5em]"
-                                />
-                            </Field>
-                            <button
-                                className="primary-button mx-auto mt-6 h-14 w-52 text-base"
-                                disabled={submitting}
-                            >
-                                {submitting ? '確認中…' : 'ログイン'}
-                            </button>
-                            <button
-                                type="button"
-                                className="secondary-button mx-auto w-52"
-                                disabled={submitting}
-                                onClick={() => void resendCode()}
-                            >
-                                認証コードを再送
-                            </button>
-                            <button
-                                type="button"
-                                className="text-sm font-bold text-admin-muted-foreground"
-                                onClick={resetPasswordStep}
-                            >
-                                別のユーザーIDでログイン
-                            </button>
+                        <form className="grid gap-5" onSubmit={handleOtpSubmit}>
+                            <TextField
+                                label="認証コード"
+                                value={code}
+                                onChange={(value) => setCode(value.replace(/\D/g, ''))}
+                                required
+                                inputMode="numeric"
+                                autoComplete="one-time-code"
+                                pattern="[0-9]{6}"
+                                maxLength={6}
+                            />
+                            <button type="submit" hidden disabled={submitting} />
+                            <div className="mt-2">
+                                <Button
+                                    type="submit"
+                                    variant="filled"
+                                    size="l"
+                                    className="w-full justify-center"
+                                    disabled={submitting}
+                                >
+                                    {submitting ? '確認中…' : 'ログイン'}
+                                </Button>
+                            </div>
+                            <div className="grid gap-2">
+                                <Button
+                                    type="button"
+                                    variant="tonal"
+                                    className="w-full justify-center"
+                                    disabled={submitting}
+                                    onClick={() => void resendCode()}
+                                >
+                                    認証コードを再送
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="text"
+                                    className="w-full justify-center"
+                                    onClick={resetPasswordStep}
+                                >
+                                    別のユーザーIDでログイン
+                                </Button>
+                            </div>
                         </form>
                     )}
                     {message && (
-                        <p className="mt-4 text-sm font-bold text-admin-success">{message}</p>
+                        <p role="status" className="mt-4 text-sm font-bold text-admin-success">
+                            {message}
+                        </p>
                     )}
-                    {error && <p className="mt-4 text-sm font-bold text-admin-danger">{error}</p>}
-                </section>
+                    {error && (
+                        <p role="alert" className="mt-4 text-sm font-bold text-admin-danger">
+                            {error}
+                        </p>
+                    )}
+                </AppCard>
             </main>
         </div>
-    )
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-    return (
-        <label className="grid gap-1.5 text-base [&_.input]:h-14">
-            <span>{label}</span>
-            {children}
-        </label>
     )
 }

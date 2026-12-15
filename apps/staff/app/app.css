@@ -1,7 +1,16 @@
+/* material のレイヤーを Tailwind より先に宣言し、Tailwind の utilities が勝つようにする。 */
+@layer mtrl.preupgrade, mtrl.base, mtrl.utilities, mtrl.text-field, mtrl.badge, mtrl.bottom-app-bar, mtrl.bottom-sheet, mtrl.side-sheet, mtrl.menu, mtrl.slider, mtrl.switch, mtrl.select, mtrl.progress, mtrl.button, mtrl.tabs, mtrl.top-app-bar, mtrl.icon-button, mtrl.button-group, mtrl.fab, mtrl.fab-menu, mtrl.extended-fab, mtrl.card, mtrl.carousel, mtrl.checkbox, mtrl.chips, mtrl.divider, mtrl.dialog, mtrl.drawer, mtrl.loading-indicator, mtrl.split-button, mtrl.radios, mtrl.datepicker, mtrl.timepicker, mtrl.search, mtrl.snackbar, mtrl.navigation-bar, mtrl.navigation-rail, mtrl.list, mtrl.tooltip, mtrl.toolbar;
 @import 'tailwindcss';
 
 @theme inline {
     --font-sans: 'Inter', 'Noto Sans JP', ui-sans-serif, system-ui, sans-serif;
+    /* M3 shape scale を固定値で持つ（material の base.css に依存しない）。 */
+    --radius-m3-xs: 4px;
+    --radius-m3-sm: 8px;
+    --radius-m3-md: 12px;
+    --radius-m3-lg: 16px;
+    --radius-m3-xl: 28px;
+    --radius-m3-full: 9999px;
     --color-admin-canvas: var(--admin-canvas);
     --color-admin-surface: var(--admin-surface);
     --color-admin-muted: var(--admin-muted);
@@ -188,36 +197,4 @@
 html,
 body {
     @apply bg-admin-canvas text-admin-foreground antialiased;
-}
-/* utilities レイヤーより弱くし、`primary-button h-8` のように Tailwind のクラスで上書きできるようにする */
-@layer components {
-    input[type='checkbox'] {
-        accent-color: var(--admin-accent);
-    }
-    .input {
-        @apply h-11 w-full rounded-md border border-admin-border bg-admin-surface px-3 text-admin-foreground outline-none placeholder:text-admin-muted-foreground focus:border-admin-accent;
-    }
-    .primary-button {
-        @apply inline-flex h-11 items-center justify-center gap-1.5 rounded-md bg-admin-primary px-4 text-sm font-bold text-admin-primary-foreground hover:bg-admin-primary-hover disabled:cursor-not-allowed disabled:opacity-50;
-    }
-    .secondary-button {
-        @apply inline-flex h-11 items-center justify-center gap-1.5 rounded-md border border-admin-border px-4 text-sm font-bold text-admin-foreground hover:bg-admin-muted disabled:cursor-not-allowed disabled:opacity-50;
-    }
-    .text-link {
-        @apply text-sm font-bold underline underline-offset-4 hover:text-admin-accent;
-    }
-
-    /* 管理画面の表 */
-    .admin-table-wrap {
-        @apply overflow-x-auto rounded-md border border-admin-border bg-admin-surface;
-    }
-    .admin-table {
-        @apply w-full border-collapse text-left text-sm;
-    }
-    .admin-table th {
-        @apply px-3.5 py-3 text-xs font-bold whitespace-nowrap text-admin-muted-foreground;
-    }
-    .admin-table td {
-        @apply border-t border-admin-border px-3.5 py-2.5 align-middle;
-    }
 }

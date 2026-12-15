@@ -1,5 +1,6 @@
+import { Button } from 'material/react'
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { ErrorMessage, LoadingMessage } from '~/components/ui/AsyncState'
 import { useStaffAuth } from '~/features/auth/hooks/useStaffAuth'
 import { can, STAFF_PERMISSIONS } from '~/features/auth/model/staff'
@@ -63,15 +64,18 @@ function StageDetailContent({ code }: { code: string }) {
 }
 
 function StageNotFound({ code }: { code: string }) {
+    const navigate = useNavigate()
     return (
         <section className="mx-auto max-w-md py-16 text-center">
             <h1 className="text-2xl font-black">作品が見つかりません</h1>
             <p className="mt-2 text-sm font-bold text-admin-muted-foreground">
                 ステージ番号 {code} の作品は登録されていません。
             </p>
-            <Link to="/stages" className="text-link mt-6 inline-block">
-                ステージ一覧へ戻る
-            </Link>
+            <div className="mt-6 flex justify-center">
+                <Button variant="text" onClick={() => navigate('/stages')}>
+                    ステージ一覧へ戻る
+                </Button>
+            </div>
         </section>
     )
 }

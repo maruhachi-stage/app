@@ -20,9 +20,9 @@ export type DataColumn<T> = {
 /** サイドバー背景と同じ色。中身側に持たせ、枠は透明にして角を固定する。 */
 const CONTENT_BG = 'bg-admin-canvas'
 const HIDDEN_SCROLLBAR = '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
-const MIN_WIDTH = 'min-w-[900px]'
+const DEFAULT_MIN_WIDTH = 'min-w-[900px]'
 /** 角丸はこの枠（固定）に持たせる。中身が横スクロールしても角丸は残る。 */
-const FRAME = 'overflow-hidden rounded-2xl'
+const FRAME = 'overflow-hidden rounded-m3-lg'
 
 function DataTableHead<T>({
     columns,
@@ -30,17 +30,19 @@ function DataTableHead<T>({
     sortKey,
     sortDirection,
     onSortChange,
+    dense,
 }: {
     columns: readonly DataColumn<T>[]
     gridTemplate: string
     sortKey?: string
     sortDirection: DataSortDirection
     onSortChange?: (key: string) => void
+    dense?: boolean
 }) {
     return (
         <div
             role="row"
-            className={`grid items-center gap-4 px-4 py-3 text-xs font-bold text-admin-muted-foreground ${CONTENT_BG}`}
+            className={`grid items-center ${dense ? 'gap-2 px-3 py-2.5' : 'gap-4 px-4 py-3'} text-xs font-bold text-admin-muted-foreground ${CONTENT_BG}`}
             style={{ gridTemplateColumns: gridTemplate }}
         >
             {columns.map((column) => {
@@ -85,15 +87,17 @@ function DataTableRow<T>({
     columns,
     row,
     gridTemplate,
+    dense,
 }: {
     columns: readonly DataColumn<T>[]
     row: T
     gridTemplate: string
+    dense?: boolean
 }) {
     return (
         <div
             role="row"
-            className={`grid items-center gap-4 px-4 py-3.5 text-sm transition-colors hover:bg-[color:var(--mtrl-sys-color-surface-container-high)] ${CONTENT_BG}`}
+            className={`grid items-center ${dense ? 'gap-2 px-3 py-2.5' : 'gap-4 px-4 py-3.5'} text-sm transition-colors hover:bg-[color:var(--mtrl-sys-color-surface-container-high)] ${CONTENT_BG}`}
             style={{ gridTemplateColumns: gridTemplate }}
         >
             {columns.map((column) => (
@@ -115,6 +119,10 @@ type DataTableProps<T> = {
     rowKey: (row: T) => string | number
     /** 連続する同じ値を1グループとして区切る。 */
     groupKey?: (row: T) => string
+    /** 表の最小幅。列が多い画面で文字が潰れるのを防ぐ。 */
+    minWidthClass?: string
+    /** 列が多い表向けに余白と列間を詰める。 */
+    dense?: boolean
     label?: string
     sortKey?: string
     sortDirection?: DataSortDirection
@@ -132,6 +140,8 @@ export function DataTable<T>({
     rows,
     rowKey,
     groupKey,
+    minWidthClass = DEFAULT_MIN_WIDTH,
+    dense = false,
     label = '一覧',
     sortKey,
     sortDirection = 'asc',
@@ -151,13 +161,14 @@ export function DataTable<T>({
                     onScroll={(event) => sync(event.currentTarget)}
                     className={`overflow-x-auto ${HIDDEN_SCROLLBAR}`}
                 >
-                    <div className={MIN_WIDTH}>
+                    <div className={minWidthClass}>
                         <DataTableHead
                             columns={columns}
                             gridTemplate={gridTemplate}
                             sortKey={sortKey}
                             sortDirection={sortDirection}
                             onSortChange={onSortChange}
+                            dense={dense}
                         />
                     </div>
                 </div>
@@ -178,13 +189,14 @@ export function DataTable<T>({
                             onScroll={(event) => sync(event.currentTarget)}
                             className={`overflow-x-auto ${groupIndex === 0 ? '' : HIDDEN_SCROLLBAR}`}
                         >
-                            <div className={`space-y-[2px] ${MIN_WIDTH}`}>
+                            <div className={`space-y-[2px] ${minWidthClass}`}>
                                 {group.rows.map((row) => (
                                     <DataTableRow
                                         key={rowKey(row)}
                                         columns={columns}
                                         row={row}
                                         gridTemplate={gridTemplate}
+                                        dense={dense}
                                     />
                                 ))}
                             </div>

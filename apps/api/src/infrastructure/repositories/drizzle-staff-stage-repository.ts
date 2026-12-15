@@ -14,7 +14,7 @@ import type {
   StaffStageUpdate,
 } from '#domain/entities/staff-stage.js'
 import type { StaffStageRepository } from '#domain/interfaces/repositories/staff-stage-repository.js'
-import { remainingSeats } from './remaining-seats.js'
+import { remainingSeats, screenTotalSeats } from './remaining-seats.js'
 import { apiStageType, stageCreditName, stagePoster } from './stage-columns.js'
 
 type StaffStageRow = Omit<StaffStage, 'firstStartsAt' | 'lastEndsAt'> & {
@@ -104,7 +104,7 @@ export class DrizzleStaffStageRepository implements StaffStageRepository {
         screenName: screens.name,
         startsAt: performances.startsAt,
         endsAt: performances.endsAt,
-        totalSeats: screens.totalSeats,
+        totalSeats: screenTotalSeats,
         remainingSeats: remainingSeats(new Date()),
       })
       .from(performances)

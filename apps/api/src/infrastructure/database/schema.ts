@@ -86,7 +86,6 @@ export const screens = sqliteTable('screens', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   name: text('name').notNull(),
   size: text('size', { enum: screenSizeValues }).notNull(),
-  totalSeats: integer('total_seats').notNull(),
   createdAt: timestamp('created_at'),
   updatedAt: updatedTimestamp('updated_at'),
 })
@@ -378,8 +377,9 @@ export const performances = sqliteTable(
   ],
 )
 
-export const screenSeatLayouts = sqliteTable(
-  'screen_seat_layouts',
+/** スクリーンの座席表。予約確定時に `layout_version` で表示中の座席表と照合する。 */
+export const seatLayouts = sqliteTable(
+  'seat_layouts',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
     screenId: integer('screen_id')
@@ -394,19 +394,16 @@ export const screenSeatLayouts = sqliteTable(
     createdAt: timestamp('created_at'),
     updatedAt: updatedTimestamp('updated_at'),
   },
-  (table) => [uniqueIndex('uq_ssl_screen').on(table.screenId)],
+  (table) => [uniqueIndex('uq_seat_layouts_screen').on(table.screenId)],
 )
 
 export const seats = sqliteTable(
   'seats',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
-    screenId: integer('screen_id')
-      .notNull()
-      .references(() => screens.id, { onDelete: 'restrict' }),
     seatLayoutId: integer('seat_layout_id')
       .notNull()
-      .references(() => screenSeatLayouts.id, { onDelete: 'cascade' }),
+      .references(() => seatLayouts.id, { onDelete: 'cascade' }),
     rowLabel: text('row_label').notNull(),
     colNo: integer('col_no').notNull(),
     positionTopPct: real('position_top_pct').notNull(),
@@ -417,7 +414,7 @@ export const seats = sqliteTable(
     createdAt: timestamp('created_at'),
   },
   (table) => [
-    uniqueIndex('uq_seats_screen_row_col').on(table.screenId, table.rowLabel, table.colNo),
+    uniqueIndex('uq_seats_layout_row_col').on(table.seatLayoutId, table.rowLabel, table.colNo),
   ],
 )
 
@@ -445,6 +442,7 @@ export const reservations = sqliteTable(
     uniqueIndex('uq_reservation_code').on(table.reservationCode),
     index('idx_reservations_member').on(table.memberId, table.createdAt),
     index('idx_reservations_performance').on(table.performanceId),
+    index('idx_reservations_status_expires').on(table.status, table.expiresAt),
   ],
 )
 
@@ -463,7 +461,15 @@ export const reservationSeats = sqliteTable(
       .references(() => seats.id, { onDelete: 'restrict' }),
     ticketType: text('ticket_type', { enum: ticketTypeValues }).notNull(),
     price: integer('price').notNull(),
+    /** キャンセルや期限切れで席を手放した日時。null の行だけが席を占有する。 */
+    releasedAt: integer('released_at', { mode: 'timestamp_ms' }),
     createdAt: timestamp('created_at'),
   },
-  (table) => [uniqueIndex('uq_rs_performance_seat').on(table.performanceId, table.seatId)],
+  (table) => [
+    /** 占有中の行だけに効く一意制約。手放した行は履歴として残る。 */
+    uniqueIndex('uq_rs_active_seat')
+      .on(table.performanceId, table.seatId)
+      .where(sql`released_at IS NULL`),
+    index('idx_rs_reservation').on(table.reservationId),
+  ],
 )

@@ -109,7 +109,6 @@ export const screens: readonly SeedRow[] = [
     id: 1,
     name: 'スクリーン1',
     size: 'large',
-    total_seats: 200,
     created_at: 1794289991103,
     updated_at: 1794289991103,
   },
@@ -117,7 +116,6 @@ export const screens: readonly SeedRow[] = [
     id: 2,
     name: 'スクリーン2',
     size: 'large',
-    total_seats: 200,
     created_at: 1794289991103,
     updated_at: 1794289991103,
   },
@@ -125,7 +123,6 @@ export const screens: readonly SeedRow[] = [
     id: 3,
     name: 'スクリーン3',
     size: 'large',
-    total_seats: 200,
     created_at: 1794289991103,
     updated_at: 1794289991103,
   },
@@ -133,7 +130,6 @@ export const screens: readonly SeedRow[] = [
     id: 4,
     name: 'スクリーン4',
     size: 'medium',
-    total_seats: 120,
     created_at: 1794289991103,
     updated_at: 1794289991103,
   },
@@ -141,7 +137,6 @@ export const screens: readonly SeedRow[] = [
     id: 5,
     name: 'スクリーン5',
     size: 'medium',
-    total_seats: 120,
     created_at: 1794289991103,
     updated_at: 1794289991103,
   },
@@ -149,7 +144,6 @@ export const screens: readonly SeedRow[] = [
     id: 6,
     name: 'スクリーン6',
     size: 'small',
-    total_seats: 70,
     created_at: 1794289991103,
     updated_at: 1794289991103,
   },
@@ -157,7 +151,6 @@ export const screens: readonly SeedRow[] = [
     id: 7,
     name: 'スクリーン7',
     size: 'small',
-    total_seats: 70,
     created_at: 1794289991103,
     updated_at: 1794289991103,
   },
@@ -165,13 +158,12 @@ export const screens: readonly SeedRow[] = [
     id: 8,
     name: 'スクリーン8',
     size: 'small',
-    total_seats: 70,
     created_at: 1794289991103,
     updated_at: 1794289991103,
   },
 ]
 
-export const screenSeatLayouts: readonly SeedRow[] = [
+export const seatLayouts: readonly SeedRow[] = [
   {
     id: 1,
     screen_id: 1,
@@ -1994,7 +1986,6 @@ export function expandSeats(): SeedRow[] {
       id += 1
       rows.push({
         id,
-        screen_id: row.screenId,
         seat_layout_id: row.layoutId,
         row_label: row.label,
         col_no: index + 1,
@@ -2042,7 +2033,7 @@ export function renderSeedSql(): string {
   const tables: readonly [string, readonly SeedRow[]][] = [
     ['images', images],
     ['screens', screens],
-    ['screen_seat_layouts', screenSeatLayouts],
+    ['seat_layouts', seatLayouts],
     ['seats', expandSeats()],
     ['stages', stages],
     ['movie_details', movieDetails],

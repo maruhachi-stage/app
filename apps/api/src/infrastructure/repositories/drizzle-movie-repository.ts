@@ -6,7 +6,7 @@ import type { MovieSchedule } from '#domain/entities/movie-schedule.js'
 import type { PublicSchedule } from '#domain/entities/public-schedule.js'
 import type { MovieRepository } from '#domain/interfaces/repositories/movie-repository.js'
 import { jstDateUtcRange } from '#lib/jst-date-range.js'
-import { remainingSeats } from './remaining-seats.js'
+import { remainingSeats, screenTotalSeats } from './remaining-seats.js'
 import { apiStageType, stagePoster } from './stage-columns.js'
 
 const hasPublicScheduleOn = (date: string) => {
@@ -77,7 +77,7 @@ export class DrizzleMovieRepository implements MovieRepository {
         startsAt: performances.startsAt,
         endsAt: performances.endsAt,
         remainingSeats: remainingSeats(new Date()),
-        totalSeats: screens.totalSeats,
+        totalSeats: screenTotalSeats,
       })
       .from(performances)
       .innerJoin(screens, eq(screens.id, performances.screenId))
@@ -104,7 +104,7 @@ export class DrizzleMovieRepository implements MovieRepository {
         startsAt: performances.startsAt,
         endsAt: performances.endsAt,
         remainingSeats: remainingSeats(new Date()),
-        totalSeats: screens.totalSeats,
+        totalSeats: screenTotalSeats,
       })
       .from(performances)
       .innerJoin(stages, eq(stages.id, performances.stageId))

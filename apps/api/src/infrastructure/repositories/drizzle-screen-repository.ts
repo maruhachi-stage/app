@@ -1,6 +1,7 @@
 import { asc, eq } from 'drizzle-orm'
 import type { Database } from '#infrastructure/database/database.js'
-import { images, screenSeatLayouts, screens } from '#infrastructure/database/schema.js'
+import { images, screens, seatLayouts } from '#infrastructure/database/schema.js'
+import { screenTotalSeats } from './remaining-seats.js'
 import type { Screen } from '#domain/entities/screen.js'
 import type { ScreenRepository } from '#domain/interfaces/repositories/screen-repository.js'
 
@@ -18,7 +19,7 @@ const toScreen = (row: ScreenRow): Screen => ({
   id: row.id,
   name: row.name,
   size: row.size,
-  totalSeats: row.totalSeats,
+  totalSeats: Number(row.totalSeats),
   backgroundImageUrl: row.backgroundImageUrl,
   aspectRatioWidth: row.aspectRatioWidth,
   aspectRatioHeight: row.aspectRatioHeight,
@@ -42,13 +43,13 @@ export class DrizzleScreenRepository implements ScreenRepository {
         id: screens.id,
         name: screens.name,
         size: screens.size,
-        totalSeats: screens.totalSeats,
+        totalSeats: screenTotalSeats,
         backgroundImageUrl: images.storageKey,
-        aspectRatioWidth: screenSeatLayouts.aspectRatioWidth,
-        aspectRatioHeight: screenSeatLayouts.aspectRatioHeight,
+        aspectRatioWidth: seatLayouts.aspectRatioWidth,
+        aspectRatioHeight: seatLayouts.aspectRatioHeight,
       })
       .from(screens)
-      .leftJoin(screenSeatLayouts, eq(screens.id, screenSeatLayouts.screenId))
-      .leftJoin(images, eq(images.id, screenSeatLayouts.backgroundImageId))
+      .leftJoin(seatLayouts, eq(screens.id, seatLayouts.screenId))
+      .leftJoin(images, eq(images.id, seatLayouts.backgroundImageId))
   }
 }

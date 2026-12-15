@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, inArray, lte, ne, or } from 'drizzle-orm'
+import { and, asc, eq, gt, inArray, isNull, lte, ne, or } from 'drizzle-orm'
 import type { BatchItem } from 'drizzle-orm/batch'
 import type { Database } from '#infrastructure/database/database.js'
 import { isUniqueConstraintViolation } from '#infrastructure/database/sqlite-error.js'
@@ -7,9 +7,9 @@ import {
   reservationSeats,
   reservations,
   performances,
-  screenSeatLayouts,
   stages,
   screens,
+  seatLayouts,
   seats,
 } from '#infrastructure/database/schema.js'
 import { AppError } from '#domain/errors/appError.js'
@@ -74,15 +74,15 @@ export class DrizzleReservationRepository implements ReservationRepository {
   async findLayout(screenId: number): Promise<SeatLayout | null> {
     const [row] = await this.db
       .select({
-        id: screenSeatLayouts.id,
-        layoutVersion: screenSeatLayouts.layoutVersion,
+        id: seatLayouts.id,
+        layoutVersion: seatLayouts.layoutVersion,
         backgroundImageUrl: images.storageKey,
-        aspectRatioWidth: screenSeatLayouts.aspectRatioWidth,
-        aspectRatioHeight: screenSeatLayouts.aspectRatioHeight,
+        aspectRatioWidth: seatLayouts.aspectRatioWidth,
+        aspectRatioHeight: seatLayouts.aspectRatioHeight,
       })
-      .from(screenSeatLayouts)
-      .leftJoin(images, eq(images.id, screenSeatLayouts.backgroundImageId))
-      .where(eq(screenSeatLayouts.screenId, screenId))
+      .from(seatLayouts)
+      .leftJoin(images, eq(images.id, seatLayouts.backgroundImageId))
+      .where(eq(seatLayouts.screenId, screenId))
     return row
       ? {
           id: row.id,
@@ -111,7 +111,11 @@ export class DrizzleReservationRepository implements ReservationRepository {
       .from(seats)
       .leftJoin(
         reservationSeats,
-        and(eq(reservationSeats.performanceId, scheduleId), eq(reservationSeats.seatId, seats.id)),
+        and(
+          eq(reservationSeats.performanceId, scheduleId),
+          eq(reservationSeats.seatId, seats.id),
+          isNull(reservationSeats.releasedAt),
+        ),
       )
       .leftJoin(
         reservations,
@@ -123,7 +127,8 @@ export class DrizzleReservationRepository implements ReservationRepository {
           ),
         ),
       )
-      .where(eq(seats.screenId, screenId))
+      .innerJoin(seatLayouts, eq(seatLayouts.id, seats.seatLayoutId))
+      .where(eq(seatLayouts.screenId, screenId))
       .orderBy(asc(seats.rowLabel), asc(seats.colNo))
     return rows.map((row) => ({
       seatId: row.seatId,
@@ -148,7 +153,8 @@ export class DrizzleReservationRepository implements ReservationRepository {
     const rows = await this.db
       .select({ id: seats.id, row: seats.rowLabel, col: seats.colNo })
       .from(seats)
-      .where(and(inArray(seats.id, ids), eq(seats.screenId, screenId)))
+      .innerJoin(seatLayouts, eq(seatLayouts.id, seats.seatLayoutId))
+      .where(and(inArray(seats.id, ids), eq(seatLayouts.screenId, screenId)))
     return new Map(rows.map((row) => [row.id, { row: row.row, col: row.col }]))
   }
 
@@ -239,11 +245,14 @@ export class DrizzleReservationRepository implements ReservationRepository {
   }
 
   async cancel(id: number) {
-    // Releasing the seat rows keeps them bookable again, which the unique index
-    // on (performance_id, seat_id) otherwise forbids.
+    // The seat rows stay as history. Marking them released frees the seats,
+    // because the unique index on (performance_id, seat_id) covers active rows only.
     await this.db.batch([
       this.db.update(reservations).set({ status: 'cancelled' }).where(eq(reservations.id, id)),
-      this.db.delete(reservationSeats).where(eq(reservationSeats.reservationId, id)),
+      this.db
+        .update(reservationSeats)
+        .set({ releasedAt: new Date() })
+        .where(and(eq(reservationSeats.reservationId, id), isNull(reservationSeats.releasedAt))),
     ])
   }
 
@@ -339,6 +348,8 @@ export class DrizzleReservationRepository implements ReservationRepository {
             totalPrice: input.totalPrice,
           })
           .where(eq(reservations.id, reservationId)),
+        // The hold's placeholder rows (price 0) are replaced by the ticketed rows,
+        // so they are deleted rather than kept as released history.
         this.db.delete(reservationSeats).where(eq(reservationSeats.reservationId, reservationId)),
       ]
       if (input.tickets.length) {
@@ -380,8 +391,8 @@ export class DrizzleReservationRepository implements ReservationRepository {
   }
 
   /**
-   * Releases seat rows left behind by cancelled or expired holds, then rejects
-   * the request when any of the requested seats is still taken.
+   * Marks seat rows left behind by cancelled or expired holds as released, then
+   * rejects the request when any of the requested seats is still taken.
    */
   private async ensureSeatsAvailable(
     scheduleId: number,
@@ -401,11 +412,13 @@ export class DrizzleReservationRepository implements ReservationRepository {
         ),
       )
     await this.db
-      .delete(reservationSeats)
+      .update(reservationSeats)
+      .set({ releasedAt: now })
       .where(
         and(
           eq(reservationSeats.performanceId, scheduleId),
           inArray(reservationSeats.seatId, ids),
+          isNull(reservationSeats.releasedAt),
           inArray(reservationSeats.reservationId, inactiveReservations),
         ),
       )
@@ -413,6 +426,7 @@ export class DrizzleReservationRepository implements ReservationRepository {
     const conditions = [
       eq(reservationSeats.performanceId, scheduleId),
       inArray(reservationSeats.seatId, ids),
+      isNull(reservationSeats.releasedAt),
       or(
         eq(reservations.status, 'confirmed'),
         and(eq(reservations.status, 'pending'), gt(reservations.expiresAt, now)),

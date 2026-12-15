@@ -1,6 +1,6 @@
 import { asc, count, eq } from 'drizzle-orm'
 import type { Database } from '#infrastructure/database/database.js'
-import { screenSeatLayouts, screens, seats } from '#infrastructure/database/schema.js'
+import { screens, seatLayouts, seats } from '#infrastructure/database/schema.js'
 import type { StaffScreen } from '#domain/entities/staff-screen.js'
 import type { StaffScreenRepository } from '#domain/interfaces/repositories/staff-screen-repository.js'
 
@@ -37,25 +37,24 @@ export class DrizzleStaffScreenRepository implements StaffScreenRepository {
         id: screens.id,
         name: screens.name,
         size: screens.size,
-        totalSeats: screens.totalSeats,
-        layoutId: screenSeatLayouts.id,
-        layoutVersion: screenSeatLayouts.layoutVersion,
-        aspectRatioWidth: screenSeatLayouts.aspectRatioWidth,
-        aspectRatioHeight: screenSeatLayouts.aspectRatioHeight,
+        totalSeats: count(seats.id),
+        layoutId: seatLayouts.id,
+        layoutVersion: seatLayouts.layoutVersion,
+        aspectRatioWidth: seatLayouts.aspectRatioWidth,
+        aspectRatioHeight: seatLayouts.aspectRatioHeight,
         seatCount: count(seats.id),
       })
       .from(screens)
-      .leftJoin(screenSeatLayouts, eq(screenSeatLayouts.screenId, screens.id))
-      .leftJoin(seats, eq(seats.seatLayoutId, screenSeatLayouts.id))
+      .leftJoin(seatLayouts, eq(seatLayouts.screenId, screens.id))
+      .leftJoin(seats, eq(seats.seatLayoutId, seatLayouts.id))
       .groupBy(
         screens.id,
         screens.name,
         screens.size,
-        screens.totalSeats,
-        screenSeatLayouts.id,
-        screenSeatLayouts.layoutVersion,
-        screenSeatLayouts.aspectRatioWidth,
-        screenSeatLayouts.aspectRatioHeight,
+        seatLayouts.id,
+        seatLayouts.layoutVersion,
+        seatLayouts.aspectRatioWidth,
+        seatLayouts.aspectRatioHeight,
       )
       .orderBy(asc(screens.id))
     return rows.map(toStaffScreen)

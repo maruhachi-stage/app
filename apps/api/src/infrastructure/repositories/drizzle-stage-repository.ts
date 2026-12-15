@@ -8,7 +8,7 @@ import type {
   StageRepository,
 } from '#domain/interfaces/repositories/stage-repository.js'
 import { jstDateUtcRange } from '#lib/jst-date-range.js'
-import { remainingSeats } from './remaining-seats.js'
+import { remainingSeats, screenTotalSeats } from './remaining-seats.js'
 import { apiStageType, stageCreditName, stagePoster, toStageKind } from './stage-columns.js'
 
 const toStage = (row: {
@@ -57,7 +57,7 @@ export class DrizzleStageRepository implements StageRepository {
         startsAt: performances.startsAt,
         endsAt: performances.endsAt,
         remainingSeats: remainingSeats(new Date()),
-        totalSeats: screens.totalSeats,
+        totalSeats: screenTotalSeats,
       })
       .from(performances)
       .innerJoin(screens, eq(screens.id, performances.screenId))

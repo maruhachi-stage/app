@@ -7,7 +7,6 @@ import {
   createReservationRequestSchema,
   cancelReservationRequestSchema,
 } from '#application/dto/reservation-dto.js'
-import { posSaleRequestSchema } from '#application/dto/pos-dto.js'
 import {
   staffLoginRequestSchema,
   staffVerifyOtpRequestSchema,
@@ -41,7 +40,6 @@ export const requestSchemas = {
   HoldRequest: holdRequestSchema,
   CreateReservationRequest: createReservationRequestSchema,
   CancelReservationRequest: cancelReservationRequestSchema,
-  PosSaleRequest: posSaleRequestSchema,
   StaffLoginRequest: staffLoginRequestSchema,
   StaffOtpVerifyRequest: staffVerifyOtpRequestSchema,
   StaffChangePasswordRequest: staffChangePasswordRequestSchema,

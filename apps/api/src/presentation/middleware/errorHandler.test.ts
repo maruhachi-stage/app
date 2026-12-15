@@ -31,8 +31,6 @@ describe('errorHandler', () => {
     ['SCHEDULE_OVERLAP', 409],
     ['SCHEDULE_HAS_RESERVATIONS', 409],
     ['ROLE_IN_USE', 409],
-    ['PRODUCT_IN_USE', 409],
-    ['INSUFFICIENT_STOCK', 409],
     ['SEAT_BLOCKED', 409],
     ['IMAGE_TOO_LARGE', 413],
     ['UNSUPPORTED_MEDIA_TYPE', 415],

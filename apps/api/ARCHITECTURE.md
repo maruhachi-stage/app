@@ -109,7 +109,7 @@ DI → Application / Infrastructure
 ### Cloudflare固有の制約
 
 - `db`は`createContainer(env)`でリクエストごとの`env.DB`から生成し、各Repositoryはconstructorで受け取る（モジュールスコープのDB接続を持たない）。
-- D1には対話型transactionがないため、Reservationの確定とPOS会計は`db.batch()`（原子的）と一意制約で直列化する。座席は`reservation_seats(schedule_id, seat_id)`の一意制約で二重予約を拒否する。
+- D1には対話型transactionがないため、Reservationの確定は`db.batch()`（原子的）と一意制約で直列化する。座席は`reservation_seats(schedule_id, seat_id)`の一意制約で二重予約を拒否する。
 - セッションはD1の`sessions`テーブルへ保存する。isolateのメモリはリクエストをまたいで保証されない。
 - 画像は非公開のR2バケットへ置き、Workerの`GET /images/*`だけが配信する。R2の公開URLは使わない。
 - APIが返す画像URLは`/images/<filename>`の相対パスとする。フロントは同一オリジンのまま配信でき、ローカル（MiniflareのR2）と本番（R2）で同じコードが動く。

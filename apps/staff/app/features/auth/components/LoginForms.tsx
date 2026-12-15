@@ -2,7 +2,7 @@ import visibilityIcon from '@material-symbols/svg-400/outlined/visibility.svg?ra
 import visibilityOffIcon from '@material-symbols/svg-400/outlined/visibility_off.svg?raw'
 import { Button } from 'material/react'
 import { useState, type FormEvent } from 'react'
-import { TextField } from '~/features/shared/components/FormFields'
+import { LoginButton, LoginFeedback, LoginInput } from '~/features/auth/components/LoginControls'
 import { iconMarkup } from '~/features/shared/model/icon-markup'
 
 type PasswordLoginFormProps = {
@@ -33,38 +33,30 @@ export function PasswordLoginForm({
 
     return (
         <form className="grid gap-4" onSubmit={handleSubmit}>
-            <TextField
-                variant="outlined"
+            <LoginInput
                 label="ユーザーID"
                 value={userId}
                 onChange={onUserIdChange}
                 required
                 autoComplete="username"
             />
-            <TextField
-                variant="outlined"
+            <LoginInput
                 label="パスワード"
                 type={passwordVisible ? 'text' : 'password'}
                 value={password}
                 onChange={onPasswordChange}
                 required
                 autoComplete="current-password"
-                error={Boolean(error)}
-                supportingText={error || undefined}
                 trailingIcon={iconMarkup(passwordVisible ? visibilityOffIcon : visibilityIcon)}
                 trailingIconLabel={passwordVisible ? 'パスワードを隠す' : 'パスワードを表示する'}
+                trailingPressed={passwordVisible}
                 onTrailing={() => setPasswordVisible((value) => !value)}
             />
+            <LoginFeedback error={error} />
             <button type="submit" hidden disabled={submitting} />
-            <Button
-                type="submit"
-                variant="filled"
-                size="l"
-                className="mt-2 w-full justify-center"
-                disabled={submitting}
-            >
+            <LoginButton type="submit" disabled={submitting}>
                 {submitting ? '確認中…' : 'ログイン'}
-            </Button>
+            </LoginButton>
         </form>
     )
 }
@@ -97,8 +89,7 @@ export function OtpLoginForm({
 
     return (
         <form className="grid gap-4" onSubmit={handleSubmit}>
-            <TextField
-                variant="outlined"
+            <LoginInput
                 label="認証コード"
                 value={code}
                 onChange={onCodeChange}
@@ -107,19 +98,12 @@ export function OtpLoginForm({
                 autoComplete="one-time-code"
                 pattern="[0-9]{6}"
                 maxLength={6}
-                error={Boolean(error)}
-                supportingText={error || message || undefined}
             />
+            <LoginFeedback error={error} message={message} />
             <button type="submit" hidden disabled={submitting} />
-            <Button
-                type="submit"
-                variant="filled"
-                size="l"
-                className="mt-2 w-full justify-center"
-                disabled={submitting}
-            >
+            <LoginButton type="submit" disabled={submitting}>
                 {submitting ? '確認中…' : 'ログイン'}
-            </Button>
+            </LoginButton>
             <div className="grid gap-2">
                 <Button
                     type="button"

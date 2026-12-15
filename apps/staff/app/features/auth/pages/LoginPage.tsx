@@ -2,7 +2,6 @@ import { useNavigate } from 'react-router'
 import { OtpLoginForm, PasswordLoginForm } from '~/features/auth/components/LoginForms'
 import { useStaffAuth } from '~/features/auth/hooks/useStaffAuth'
 import { useStaffLogin } from '~/features/auth/hooks/useStaffLogin'
-import { AppCard } from '~/features/shared/components/AppCard'
 import { PageHeader } from '~/features/shared/components/PageHeader'
 
 export function LoginPage() {
@@ -35,7 +34,7 @@ export function LoginPage() {
     return (
         <div className="grid min-h-dvh place-items-center bg-admin-canvas px-4 py-10">
             <main className="w-full max-w-[420px]">
-                <AppCard className="rounded-m3-xl p-8 [--mtrl-sys-shape-corner-medium:28px]">
+                <section className="rounded-m3-xl bg-[color:var(--mtrl-sys-color-surface-container-highest)] p-6 sm:p-8">
                     <div className="mb-4 flex flex-col items-center text-center">
                         <img
                             src="/brand/logo-mark-white.png"
@@ -75,7 +74,7 @@ export function LoginPage() {
                             onReset={resetPasswordStep}
                         />
                     )}
-                </AppCard>
+                </section>
             </main>
         </div>
     )

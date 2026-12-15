@@ -7,15 +7,19 @@ export function useMinimumVisible(visible: boolean, minimumMs: number): boolean 
     const timerRef = useRef<number | null>(null)
 
     useEffect(() => {
-        // 次の表示に備えて、最低表示時間のラッチを外す
-        if (!visible) return () => setMinimumElapsed(false)
+        if (!visible) return
 
-        // visible が false に戻っても経過を数え続ける必要があるため、ここでは解除しない
+        // ラッチを外してから最低表示時間を数える。StrictMode の再実行で
+        // 二重に外れないよう、effect 内では同期的に state を更新しない。
+        // visible が false に戻っても経過を数え続けるため、解除は unmount のみ。
+        const frame = window.requestAnimationFrame(() => setMinimumElapsed(false))
         if (timerRef.current !== null) window.clearTimeout(timerRef.current)
         timerRef.current = window.setTimeout(() => {
             timerRef.current = null
             setMinimumElapsed(true)
         }, minimumMs)
+
+        return () => window.cancelAnimationFrame(frame)
     }, [minimumMs, visible])
 
     useEffect(

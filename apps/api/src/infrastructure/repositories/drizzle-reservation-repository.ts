@@ -72,8 +72,15 @@ export class DrizzleReservationRepository implements ReservationRepository {
 
   async findLayout(screenId: number): Promise<SeatLayout | null> {
     const [row] = await this.db
-      .select()
+      .select({
+        id: screenSeatLayouts.id,
+        layoutVersion: screenSeatLayouts.layoutVersion,
+        backgroundImageUrl: images.storageKey,
+        aspectRatioWidth: screenSeatLayouts.aspectRatioWidth,
+        aspectRatioHeight: screenSeatLayouts.aspectRatioHeight,
+      })
       .from(screenSeatLayouts)
+      .leftJoin(images, eq(images.id, screenSeatLayouts.backgroundImageId))
       .where(eq(screenSeatLayouts.screenId, screenId))
     return row
       ? {
@@ -162,8 +169,8 @@ export class DrizzleReservationRepository implements ReservationRepository {
         bookingType: reservations.bookingType,
         customerEmail: reservations.customerEmail,
         totalPrice: reservations.totalPrice,
-        screeningId: screenings.id,
         screeningTitle: screenings.title,
+        thumbnailUrl: images.storageKey,
         screeningType: screenings.type,
         startsAt: schedules.startsAt,
         endsAt: schedules.endsAt,
@@ -173,14 +180,9 @@ export class DrizzleReservationRepository implements ReservationRepository {
       .innerJoin(schedules, eq(schedules.id, reservations.scheduleId))
       .innerJoin(screenings, eq(screenings.id, schedules.screeningId))
       .innerJoin(screens, eq(screens.id, schedules.screenId))
+      .leftJoin(images, eq(images.id, screenings.posterImageId))
       .where(eq(reservations.reservationCode, code))
     if (!row) return null
-    const [image] = await this.db
-      .select({ fileName: images.fileName })
-      .from(images)
-      .where(and(eq(images.entityType, 'screening'), eq(images.entityId, row.screeningId)))
-      .orderBy(asc(images.displayOrder))
-      .limit(1)
     const seatRows = await this.db
       .select({
         row: seats.rowLabel,
@@ -200,7 +202,7 @@ export class DrizzleReservationRepository implements ReservationRepository {
       totalPrice: row.totalPrice,
       screeningTitle: row.screeningTitle,
       screeningType: row.screeningType,
-      thumbnailUrl: image?.fileName ?? null,
+      thumbnailUrl: row.thumbnailUrl,
       startsAt: row.startsAt,
       endsAt: row.endsAt,
       screenName: row.screenName,

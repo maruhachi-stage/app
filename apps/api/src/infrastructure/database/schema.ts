@@ -1,4 +1,13 @@
-import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import { sql } from 'drizzle-orm'
+import {
+  check,
+  index,
+  integer,
+  real,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
 
 const timestamp = (name: string) => integer(name, { mode: 'timestamp_ms' }).notNull().defaultNow()
 
@@ -12,6 +21,7 @@ export const reservationBookingTypeValues = ['member', 'guest'] as const
 export const reservationStatusValues = ['pending', 'confirmed', 'cancelled'] as const
 export const ticketTypeValues = ['general', 'university', 'highschool', 'child'] as const
 export const staffAccountStatusValues = ['active', 'suspended'] as const
+export const imageKindValues = ['static', 'dynamic'] as const
 
 export const members = sqliteTable(
   'members',
@@ -153,6 +163,29 @@ export const staffAuditLogs = sqliteTable(
   (table) => [index('idx_staff_audit_account').on(table.staffAccountId, table.createdAt)],
 )
 
+/**
+ * サイトで使う画像の実体を1か所に集める。どこで使うかは参照する側が `xxx_image_id` で持つ。
+ * - `static`: ロゴやアイコンのように決まった用途の画像。`key` で呼び出す
+ * - `dynamic`: ポスターや座席表の背景のように、データに紐づく画像
+ * `storage_key` は R2 のオブジェクトキー。`http` で始まる値は外部 URL として扱う。
+ */
+export const images = sqliteTable(
+  'images',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    kind: text('kind', { enum: imageKindValues }).notNull().default('dynamic'),
+    key: text('key'),
+    storageKey: text('storage_key').notNull(),
+    altText: text('alt_text'),
+    createdAt: timestamp('created_at'),
+  },
+  (table) => [
+    uniqueIndex('uq_images_key').on(table.key),
+    uniqueIndex('uq_images_storage_key').on(table.storageKey),
+    check('ck_images_kind', sql`${table.kind} IN ('static', 'dynamic')`),
+  ],
+)
+
 export const screenings = sqliteTable(
   'screenings',
   {
@@ -164,6 +197,9 @@ export const screenings = sqliteTable(
     status: text('status', { enum: screeningStatusValues }).notNull(),
     playwright: text('playwright'),
     director: text('director'),
+    posterImageId: integer('poster_image_id').references(() => images.id, {
+      onDelete: 'set null',
+    }),
     createdAt: timestamp('created_at'),
     updatedAt: updatedTimestamp('updated_at'),
   },
@@ -172,20 +208,6 @@ export const screenings = sqliteTable(
     index('idx_screenings_type').on(table.type),
     index('idx_screenings_status').on(table.status),
   ],
-)
-
-// This is deliberately a polymorphic association: entityType/entityId have no database FK.
-export const images = sqliteTable(
-  'images',
-  {
-    id: integer('id').primaryKey({ autoIncrement: true }),
-    entityType: text('entity_type').notNull(),
-    entityId: integer('entity_id').notNull(),
-    fileName: text('file_name').notNull(),
-    displayOrder: integer('display_order').notNull().default(1),
-    createdAt: timestamp('created_at'),
-  },
-  (table) => [index('idx_images_entity').on(table.entityType, table.entityId, table.displayOrder)],
 )
 
 export const schedules = sqliteTable(
@@ -215,7 +237,9 @@ export const screenSeatLayouts = sqliteTable(
       .notNull()
       .references(() => screens.id, { onDelete: 'restrict' }),
     layoutVersion: integer('layout_version').notNull().default(1),
-    backgroundImageUrl: text('background_image_url').notNull(),
+    backgroundImageId: integer('background_image_id').references(() => images.id, {
+      onDelete: 'set null',
+    }),
     aspectRatioWidth: integer('aspect_ratio_width').notNull(),
     aspectRatioHeight: integer('aspect_ratio_height').notNull(),
     createdAt: timestamp('created_at'),

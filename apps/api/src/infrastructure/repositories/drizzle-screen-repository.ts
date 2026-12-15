@@ -1,6 +1,6 @@
 import { asc, eq } from 'drizzle-orm'
 import type { Database } from '#infrastructure/database/database.js'
-import { screenSeatLayouts, screens } from '#infrastructure/database/schema.js'
+import { images, screenSeatLayouts, screens } from '#infrastructure/database/schema.js'
 import type { Screen } from '#domain/entities/screen.js'
 import type { ScreenRepository } from '#domain/interfaces/repositories/screen-repository.js'
 
@@ -43,11 +43,12 @@ export class DrizzleScreenRepository implements ScreenRepository {
         name: screens.name,
         size: screens.size,
         totalSeats: screens.totalSeats,
-        backgroundImageUrl: screenSeatLayouts.backgroundImageUrl,
+        backgroundImageUrl: images.storageKey,
         aspectRatioWidth: screenSeatLayouts.aspectRatioWidth,
         aspectRatioHeight: screenSeatLayouts.aspectRatioHeight,
       })
       .from(screens)
       .leftJoin(screenSeatLayouts, eq(screens.id, screenSeatLayouts.screenId))
+      .leftJoin(images, eq(images.id, screenSeatLayouts.backgroundImageId))
   }
 }

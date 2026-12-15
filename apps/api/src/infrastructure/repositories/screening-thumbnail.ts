@@ -1,15 +1,12 @@
 import { sql } from 'drizzle-orm'
 
 /**
- * The outer query must use the `screenings` table without an alias.
- * Qualifying the outer id is important because the subquery also has an `id`
- * column on `images`.
+ * The poster image of the screening in the outer query, which must use the
+ * `screenings` table without an alias. The outer id is qualified because
+ * `images` also has an `id` column.
  */
 export const screeningThumbnail = sql<string | null>`(
-  SELECT i.file_name
+  SELECT i.storage_key
   FROM images AS i
-  WHERE i.entity_type = 'screening'
-    AND i.entity_id = screenings.id
-  ORDER BY i.display_order ASC, i.id ASC
-  LIMIT 1
+  WHERE i.id = screenings.poster_image_id
 )`

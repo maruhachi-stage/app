@@ -35,6 +35,7 @@ export const reservationBookingTypeValues = ['member', 'guest'] as const
 export const reservationStatusValues = ['pending', 'confirmed', 'cancelled'] as const
 export const ticketTypeValues = ['general', 'university', 'highschool', 'child'] as const
 export const staffAccountStatusValues = ['active', 'suspended'] as const
+export const staffRoleValues = ['viewer', 'editor', 'administrator'] as const
 export const imageKindValues = ['static', 'dynamic'] as const
 
 export const members = sqliteTable(
@@ -49,8 +50,11 @@ export const members = sqliteTable(
   (table) => [uniqueIndex('uq_members_email').on(table.email)],
 )
 
-export const otpTokens = sqliteTable(
-  'otp_tokens',
+/**
+ * 会員の OTP。`token_hash` は6桁のコードのハッシュで、会員が違えば同じ値になり得るため一意にしない。
+ */
+export const memberOtpChallenges = sqliteTable(
+  'member_otp_challenges',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
     memberId: integer('member_id')
@@ -66,20 +70,32 @@ export const otpTokens = sqliteTable(
     updatedAt: updatedTimestamp('updated_at'),
   },
   (table) => [
-    index('idx_otp_member').on(table.memberId, table.purpose, table.createdAt),
-    index('idx_otp_expires').on(table.expiresAt),
+    index('idx_member_otp_member').on(table.memberId, table.purpose, table.createdAt),
+    index('idx_member_otp_expires').on(table.expiresAt),
   ],
 )
 
-/** Customer sessions live in D1 because a Worker isolate can be discarded at any time. */
-export const sessions = sqliteTable(
-  'sessions',
+/**
+ * 会員のセッション。Worker の isolate はいつ捨てられるか分からないため D1 に持つ。
+ * Cookie には生のトークンを渡し、DB にはそのハッシュだけを持つ（スタッフと同じ構造）。
+ */
+export const memberSessions = sqliteTable(
+  'member_sessions',
   {
-    id: text('id').primaryKey(),
-    data: text('data').notNull(),
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    tokenHash: text('token_hash').notNull(),
+    memberId: integer('member_id')
+      .notNull()
+      .references(() => members.id, { onDelete: 'cascade' }),
     expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
+    revokedAt: integer('revoked_at', { mode: 'timestamp_ms' }),
+    lastSeenAt: integer('last_seen_at', { mode: 'timestamp_ms' }),
+    createdAt: timestamp('created_at'),
   },
-  (table) => [index('idx_sessions_expires').on(table.expiresAt)],
+  (table) => [
+    uniqueIndex('uq_member_session_token').on(table.tokenHash),
+    index('idx_member_session_member').on(table.memberId, table.expiresAt),
+  ],
 )
 
 export const screens = sqliteTable('screens', {
@@ -91,19 +107,20 @@ export const screens = sqliteTable('screens', {
 })
 
 /**
- * Internal operators. Role definitions live in src/domain/entities/staff-account.ts
- * because they are business rules rather than database rows.
+ * Internal operators. The permissions of each role live in
+ * src/domain/entities/staff-account.ts because they are business rules rather
+ * than database rows; the table stores the role key.
  */
 export const staffAccounts = sqliteTable(
   'staff_accounts',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
-    userId: text('user_id').notNull(),
+    loginId: text('login_id').notNull(),
     displayName: text('display_name').notNull(),
     email: text('email').notNull(),
     /** 平文のパスワードを保存する（変更前に作ったアカウントは scrypt ハッシュのまま）。 */
     passwordHash: text('password_hash').notNull(),
-    roleId: integer('role_id').notNull(),
+    role: text('role', { enum: staffRoleValues }).notNull().default('viewer'),
     status: text('status', { enum: staffAccountStatusValues }).notNull().default('active'),
     failedLoginCount: integer('failed_login_count').notNull().default(0),
     lockedUntil: integer('locked_until', { mode: 'timestamp_ms' }),
@@ -112,8 +129,9 @@ export const staffAccounts = sqliteTable(
     updatedAt: updatedTimestamp('updated_at'),
   },
   (table) => [
-    uniqueIndex('uq_staff_accounts_user_id').on(table.userId),
+    uniqueIndex('uq_staff_accounts_login_id').on(table.loginId),
     uniqueIndex('uq_staff_accounts_email').on(table.email),
+    check('ck_staff_accounts_role', sql`${table.role} IN ('viewer', 'editor', 'administrator')`),
   ],
 )
 

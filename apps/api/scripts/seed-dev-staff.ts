@@ -12,25 +12,25 @@
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import { STAFF_ROLES } from '#domain/entities/staff-account.js'
+import type { StaffRoleKey } from '#domain/entities/staff-account.js'
 
 const DEV_STAFF = {
   userId: 'admin',
   password: 'password',
   displayName: '開発用管理者',
   email: 'admin@maruhachi-stage.example',
-  roleId: STAFF_ROLES.administrator.id,
+  role: 'administrator' satisfies StaffRoleKey,
 } as const
 
 const sqlString = (value: string) => `'${value.replaceAll("'", "''")}'`
 
-const sql = `INSERT INTO staff_accounts (user_id, display_name, email, password_hash, role_id, status)
-VALUES (${sqlString(DEV_STAFF.userId)}, ${sqlString(DEV_STAFF.displayName)}, ${sqlString(DEV_STAFF.email)}, ${sqlString(DEV_STAFF.password)}, ${DEV_STAFF.roleId}, 'active')
-ON CONFLICT(user_id) DO UPDATE SET
+const sql = `INSERT INTO staff_accounts (login_id, display_name, email, password_hash, role, status)
+VALUES (${sqlString(DEV_STAFF.userId)}, ${sqlString(DEV_STAFF.displayName)}, ${sqlString(DEV_STAFF.email)}, ${sqlString(DEV_STAFF.password)}, ${sqlString(DEV_STAFF.role)}, 'active')
+ON CONFLICT(login_id) DO UPDATE SET
   display_name = excluded.display_name,
   email = excluded.email,
   password_hash = excluded.password_hash,
-  role_id = excluded.role_id,
+  role = excluded.role,
   status = 'active',
   failed_login_count = 0,
   locked_until = NULL;

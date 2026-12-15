@@ -1,4 +1,7 @@
-/** Role catalog. Role IDs are stored in staff_accounts.role_id and must stay stable. */
+/**
+ * Role catalog. The database stores the key (`staff_accounts.role`); the API and
+ * the staff app identify a role by its ID, so both must stay stable.
+ */
 export const STAFF_ROLES = {
   viewer: { id: 10, name: '閲覧者', permissions: ['staff.overview.read'] },
   editor: {
@@ -53,6 +56,16 @@ export type StaffOtpChallenge = {
   expiresAt: Date
   usedAt: Date | null
   failedAttempts: number
+}
+
+export type StaffRoleKey = keyof typeof STAFF_ROLES
+
+export function getStaffRoleKey(roleId: number): StaffRoleKey | undefined {
+  return (Object.keys(STAFF_ROLES) as StaffRoleKey[]).find((key) => STAFF_ROLES[key].id === roleId)
+}
+
+export function getStaffRoleId(key: StaffRoleKey): number {
+  return STAFF_ROLES[key].id
 }
 
 export function getStaffRole(roleId: number): StaffRole | undefined {

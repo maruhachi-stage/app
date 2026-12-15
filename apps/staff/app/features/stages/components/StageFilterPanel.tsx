@@ -52,7 +52,7 @@ export function StageFilterPanel({
             id="stage-filter-panel"
             role="dialog"
             aria-label="フィルター"
-            className="m3e-pop absolute top-full right-0 z-20 mt-2 w-[22rem] space-y-4 rounded-2xl border border-admin-border bg-admin-muted p-4 shadow-2xl"
+            className="m3e-pop absolute top-full right-0 z-20 mt-2 w-[22rem] space-y-4 rounded-m3-lg bg-[color:var(--mtrl-sys-color-surface-container-high)] p-4 shadow-2xl"
         >
             <div className="space-y-2">
                 <p className="text-xs font-bold text-admin-muted-foreground">種別</p>
@@ -105,7 +105,7 @@ export function StageFilterPanel({
                     ))}
                 </SplitButton>
             </div>
-            <div className="flex justify-end border-t border-admin-border pt-3">
+            <div className="flex justify-end pt-1">
                 <Button variant="text" size="s" onClick={onClear} disabled={clearDisabled}>
                     クリア
                 </Button>

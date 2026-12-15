@@ -1,19 +1,26 @@
+import refreshIcon from '@material-symbols/svg-400/outlined/refresh.svg?raw'
+import { Button } from 'material/react'
 import type { ReactNode } from 'react'
-import { FiGrid, FiMonitor, FiRefreshCw, FiShield } from 'react-icons/fi'
-import { Link, useOutletContext } from 'react-router'
+import { FiGrid, FiMonitor, FiShield } from 'react-icons/fi'
+import { useNavigate, useOutletContext } from 'react-router'
 import { ErrorMessage, LoadingMessage } from '~/components/ui/AsyncState'
 import type { AppLayoutContext } from '~/features/shared/model/app-layout'
 import { useDashboard } from '~/features/dashboard/hooks/useDashboard'
+import { AppCard } from '~/features/shared/components/AppCard'
+import { PageHeader } from '~/features/shared/components/PageHeader'
+import { iconMarkup } from '~/features/shared/model/icon-markup'
 
 export function DashboardPage() {
     const { staff } = useOutletContext<AppLayoutContext>()
+    const navigate = useNavigate()
     const { overview, loading, error, reload } = useDashboard()
     if (loading) return <LoadingMessage />
     if (error) return <ErrorMessage message={error} onRetry={reload} />
     if (!overview) return null
     const layouts = overview.screens.items.filter((x) => x.layoutId !== null).length
     return (
-        <div className="space-y-6">
+        <div className="space-y-5">
+            <PageHeader title="ダッシュボード" description="管理情報の概要を確認します" />
             <div className="grid gap-3 md:grid-cols-3">
                 <Metric
                     label="スクリーン"
@@ -34,26 +41,20 @@ export function DashboardPage() {
                     icon={<FiShield />}
                 />
             </div>
-            <section className="rounded-lg border border-admin-border bg-admin-surface p-5 shadow-sm">
-                <h3 className="text-lg font-black">座席レイアウト管理</h3>
+            <AppCard>
+                <h2 className="text-lg font-black">座席レイアウト管理</h2>
                 <p className="mt-1 text-sm font-bold text-admin-muted-foreground">
                     スクリーンごとの座席レイアウトを確認できます。編集機能はまだ提供していません。
                 </p>
-                <Link
-                    to="/screens"
-                    className="mt-4 inline-flex h-10 items-center rounded-lg bg-admin-accent px-4 text-sm font-black text-admin-accent-foreground hover:bg-admin-accent-hover"
-                >
+                <Button variant="tonal" className="mt-4" onClick={() => navigate('/screens')}>
                     座席レイアウトを開く
-                </Link>
-            </section>
-            <button
-                type="button"
-                onClick={reload}
-                className="inline-flex items-center gap-2 rounded-lg border border-admin-border bg-admin-surface px-4 py-2 text-sm font-black text-admin-muted-foreground"
-            >
-                <FiRefreshCw />
-                最新状態に更新
-            </button>
+                </Button>
+            </AppCard>
+            <div>
+                <Button variant="outlined" icon={iconMarkup(refreshIcon)} onClick={reload}>
+                    最新状態に更新
+                </Button>
+            </div>
         </div>
     )
 }
@@ -69,7 +70,7 @@ function Metric({
     icon: ReactNode
 }) {
     return (
-        <section className="rounded-lg border border-admin-border bg-admin-surface p-5 shadow-sm">
+        <AppCard>
             <div className="flex items-start justify-between gap-4">
                 <div>
                     <p className="text-xs font-black tracking-wider text-admin-muted-foreground">
@@ -78,10 +79,10 @@ function Metric({
                     <p className="mt-3 text-3xl font-black">{value}</p>
                     <p className="mt-2 text-sm font-bold text-admin-muted-foreground">{detail}</p>
                 </div>
-                <span className="grid size-10 place-items-center rounded-lg bg-admin-muted text-admin-accent">
+                <span className="grid size-10 place-items-center rounded-m3-md bg-[color:var(--mtrl-sys-color-surface-container-highest)] text-[color:var(--mtrl-sys-color-primary)]">
                     {icon}
                 </span>
             </div>
-        </section>
+        </AppCard>
     )
 }

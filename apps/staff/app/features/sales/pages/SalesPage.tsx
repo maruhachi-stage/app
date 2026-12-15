@@ -1,6 +1,10 @@
-﻿import { useState } from 'react'
-import { Card, Kpi, PageHeader, TableShell, td, th } from '~/components/ui/ManagementUi'
+﻿import { Button } from 'material/react'
+import { useState } from 'react'
 import type { DailySales, SalesTableRow } from '~/features/sales/model/sales'
+import { AppCard, Kpi } from '~/features/shared/components/AppCard'
+import { SegmentedFilter } from '~/features/shared/components/FilterControls'
+import { PageHeader } from '~/features/shared/components/PageHeader'
+import { Table, td, th } from '~/features/shared/components/Table'
 
 type SalesPageProps = {
     dailySales: readonly DailySales[]
@@ -16,19 +20,19 @@ export function SalesPage({ dailySales, workSales, categorySales }: SalesPagePro
             <PageHeader
                 title="売上"
                 description="チケット・物販の売上を集計します"
-                action={
-                    <div className="flex gap-2">
-                        <button className="secondary-button">CSV出力</button>
-                        {['日別', '月別'].map((x) => (
-                            <button
-                                key={x}
-                                onClick={() => setPeriod(x)}
-                                className={period === x ? 'primary-button' : 'secondary-button'}
-                            >
-                                {x}
-                            </button>
-                        ))}
-                    </div>
+                actions={
+                    <>
+                        <Button variant="outlined">CSV出力</Button>
+                        <SegmentedFilter
+                            value={period}
+                            options={[
+                                { value: '日別', label: '日別' },
+                                { value: '月別', label: '月別' },
+                            ]}
+                            onChange={setPeriod}
+                            ariaLabel="集計期間"
+                        />
+                    </>
                 }
             />
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -37,9 +41,9 @@ export function SalesPage({ dailySales, workSales, categorySales }: SalesPagePro
                 <Kpi label="物販売上" value="¥7,020,000" />
                 <Kpi label="1日あたり平均" value="¥3,862,857" />
             </div>
-            <Card>
+            <AppCard>
                 <h2 className="font-black">日別売上</h2>
-                <div className="mt-6 flex h-72 items-end gap-3 border-b border-admin-border px-2">
+                <div className="mt-6 flex h-72 items-end gap-3 px-2">
                     {dailySales.map((x) => (
                         <div key={x.date} className="flex h-full flex-1 flex-col justify-end">
                             <div
@@ -48,14 +52,16 @@ export function SalesPage({ dailySales, workSales, categorySales }: SalesPagePro
                                 title={`${x.date} ¥${(x.ticket + x.goods).toLocaleString()}`}
                             >
                                 <div
-                                    className="bg-admin-accent"
+                                    className="bg-[color:var(--mtrl-sys-color-primary)]"
                                     style={{
                                         height: `${(x.ticket / (x.ticket + x.goods)) * 100}%`,
                                     }}
                                 />
                                 <div
-                                    className="bg-amber-400"
-                                    style={{ height: `${(x.goods / (x.ticket + x.goods)) * 100}%` }}
+                                    className="bg-[color:var(--mtrl-sys-color-warning)]"
+                                    style={{
+                                        height: `${(x.goods / (x.ticket + x.goods)) * 100}%`,
+                                    }}
                                 />
                             </div>
                             <span className="mt-2 text-center text-xs font-bold text-admin-muted-foreground">
@@ -64,19 +70,23 @@ export function SalesPage({ dailySales, workSales, categorySales }: SalesPagePro
                         </div>
                     ))}
                 </div>
+                <div
+                    className="mt-2 h-px bg-[color:var(--mtrl-sys-color-outline-variant)]"
+                    aria-hidden
+                />
                 <div className="mt-4 flex gap-4 text-xs font-black">
                     <span>
-                        <i className="mr-2 inline-block size-3 bg-admin-accent" />
+                        <i className="mr-2 inline-block size-3 bg-[color:var(--mtrl-sys-color-primary)]" />
                         チケット
                     </span>
                     <span>
-                        <i className="mr-2 inline-block size-3 bg-amber-400" />
+                        <i className="mr-2 inline-block size-3 bg-[color:var(--mtrl-sys-color-warning)]" />
                         物販
                     </span>
                 </div>
-            </Card>
+            </AppCard>
             <div className="grid gap-5 lg:grid-cols-2">
-                <TableShell>
+                <Table label="作品別チケット売上">
                     <thead>
                         <tr>
                             <th className={th}>作品別チケット売上</th>
@@ -95,8 +105,8 @@ export function SalesPage({ dailySales, workSales, categorySales }: SalesPagePro
                             </tr>
                         ))}
                     </tbody>
-                </TableShell>
-                <TableShell>
+                </Table>
+                <Table label="物販カテゴリ別売上">
                     <thead>
                         <tr>
                             <th className={th}>物販カテゴリ別売上</th>
@@ -114,7 +124,7 @@ export function SalesPage({ dailySales, workSales, categorySales }: SalesPagePro
                             </tr>
                         ))}
                     </tbody>
-                </TableShell>
+                </Table>
             </div>
         </div>
     )

@@ -1,11 +1,19 @@
-﻿import { useMemo, useState } from 'react'
-import { Badge, Kpi, PageHeader, TableShell, td, th } from '~/components/ui/ManagementUi'
+﻿import { Button } from 'material/react'
+import { useMemo, useState } from 'react'
 import type { Reservation } from '~/features/reservations/model/reservation'
+import { AppCard, Kpi } from '~/features/shared/components/AppCard'
+import { DataTable, type DataColumn } from '~/features/shared/components/DataTable'
+import { FilterChips } from '~/features/shared/components/FilterControls'
+import { SearchField, SelectField, TextField } from '~/features/shared/components/FormFields'
+import { PageHeader } from '~/features/shared/components/PageHeader'
+import { StatusBadge } from '~/features/shared/components/StatusBadge'
 
 type ReservationsPageProps = { reservations: readonly Reservation[] }
 
 export function ReservationsPage({ reservations }: ReservationsPageProps) {
     const [query, setQuery] = useState('')
+    const [date, setDate] = useState('2026-12-01')
+    const [work, setWork] = useState('all')
     const [status, setStatus] = useState('すべて')
     const rows = useMemo(
         () =>
@@ -16,12 +24,79 @@ export function ReservationsPage({ reservations }: ReservationsPageProps) {
             ),
         [reservations, query, status],
     )
+
+    const columns = useMemo<DataColumn<Reservation>[]>(
+        () => [
+            { key: 'id', header: '予約番号', width: '112px', render: (x) => x.id },
+            {
+                key: 'name',
+                header: '予約者',
+                width: 'minmax(72px, 0.8fr)',
+                render: (x) => <span className="font-bold">{x.name}</span>,
+            },
+            {
+                key: 'work',
+                header: '作品',
+                width: 'minmax(112px, 1.2fr)',
+                render: (x) => x.work,
+            },
+            { key: 'date', header: '日時', width: '140px', render: (x) => x.date },
+            { key: 'screen', header: 'スクリーン', width: '84px', render: (x) => x.screen },
+            { key: 'seats', header: '座席', width: '96px', render: (x) => x.seats },
+            {
+                key: 'count',
+                header: '枚数',
+                align: 'end',
+                width: '44px',
+                render: (x) => x.count,
+            },
+            {
+                key: 'amount',
+                header: '金額',
+                align: 'end',
+                width: '76px',
+                render: (x) => x.amount,
+            },
+            { key: 'payment', header: '支払', width: '84px', render: (x) => x.payment },
+            {
+                key: 'status',
+                header: 'ステータス',
+                width: '92px',
+                render: (x) => (
+                    <StatusBadge
+                        tone={
+                            x.status === '確定'
+                                ? 'success'
+                                : x.status === 'キャンセル'
+                                  ? 'danger'
+                                  : 'default'
+                        }
+                    >
+                        {x.status}
+                    </StatusBadge>
+                ),
+            },
+            {
+                key: 'actions',
+                header: '',
+                align: 'end',
+                width: '72px',
+                render: () => (
+                    <Button variant="text" size="s">
+                        詳細
+                    </Button>
+                ),
+            },
+        ],
+        [],
+    )
+
     return (
         <div className="space-y-5">
             <PageHeader
                 title="予約"
                 description="予約状況の検索・確認を行います"
-                action={<button className="secondary-button">CSV出力</button>}
+                actions={<Button variant="outlined">CSV出力</Button>}
             />
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <Kpi label="本日の予約" value="24件" />
@@ -29,87 +104,52 @@ export function ReservationsPage({ reservations }: ReservationsPageProps) {
                 <Kpi label="キャンセル" value="2件" />
                 <Kpi label="実施回" value="4回" />
             </div>
-            <section className="space-y-3 rounded-xl border border-admin-border bg-admin-surface p-4">
-                <div className="grid gap-3 md:grid-cols-3">
-                    <input type="date" className="input" defaultValue="2026-12-01" />
-                    <select className="input">
-                        <option>すべての作品</option>
-                        <option>星降る夜の約束</option>
-                        <option>名古屋奇譚</option>
-                    </select>
-                    <input
-                        className="input"
-                        placeholder="予約番号・電話番号"
+            <AppCard className="space-y-4 p-4">
+                <div className="grid items-end gap-3 md:grid-cols-3">
+                    <TextField
+                        type="date"
+                        label="日付"
+                        value={date}
+                        onChange={setDate}
+                        ariaLabel="日付"
+                    />
+                    <SelectField
+                        label="作品"
+                        value={work}
+                        onChange={setWork}
+                        ariaLabel="作品"
+                        options={[
+                            { value: 'all', label: 'すべての作品' },
+                            { value: '星降る夜の約束', label: '星降る夜の約束' },
+                            { value: '名古屋奇譚', label: '名古屋奇譚' },
+                        ]}
+                    />
+                    <SearchField
                         value={query}
-                        onChange={(e) => setQuery(e.target.value)}
+                        onChange={setQuery}
+                        placeholder="予約番号・電話番号"
+                        ariaLabel="予約番号・電話番号で検索"
                     />
                 </div>
-                <div className="flex flex-wrap gap-2">
-                    {['すべて', '確定', 'キャンセル', '実施済'].map((x) => (
-                        <button
-                            key={x}
-                            onClick={() => setStatus(x)}
-                            className={status === x ? 'primary-button' : 'secondary-button'}
-                        >
-                            {x}
-                        </button>
-                    ))}
-                </div>
-            </section>
-            <TableShell>
-                <thead>
-                    <tr>
-                        {[
-                            '予約番号',
-                            '予約者',
-                            '作品',
-                            '日時',
-                            'スクリーン',
-                            '座席',
-                            '枚数',
-                            '金額',
-                            '支払',
-                            'ステータス',
-                            '',
-                        ].map((x) => (
-                            <th className={th} key={x}>
-                                {x}
-                            </th>
-                        ))}
-                    </tr>
-                </thead>
-                <tbody>
-                    {rows.map((x) => (
-                        <tr key={x.id}>
-                            <td className={td}>{x.id}</td>
-                            <td className={td}>{x.name}</td>
-                            <td className={td}>{x.work}</td>
-                            <td className={td}>{x.date}</td>
-                            <td className={td}>{x.screen}</td>
-                            <td className={td}>{x.seats}</td>
-                            <td className={td}>{x.count}</td>
-                            <td className={td}>{x.amount}</td>
-                            <td className={td}>{x.payment}</td>
-                            <td className={td}>
-                                <Badge
-                                    tone={
-                                        x.status === '確定'
-                                            ? 'success'
-                                            : x.status === 'キャンセル'
-                                              ? 'danger'
-                                              : 'default'
-                                    }
-                                >
-                                    {x.status}
-                                </Badge>
-                            </td>
-                            <td className={td}>
-                                <button className="secondary-button">詳細</button>
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </TableShell>
+                <FilterChips
+                    value={status}
+                    options={['すべて', '確定', 'キャンセル', '実施済'].map((x) => ({
+                        value: x,
+                        label: x,
+                    }))}
+                    onChange={setStatus}
+                    ariaLabel="ステータスで絞り込む"
+                />
+            </AppCard>
+            <DataTable
+                columns={columns}
+                rows={rows}
+                rowKey={(x) => x.id}
+                dense
+                minWidthClass="min-w-[1088px]"
+                label="予約一覧"
+                emptyText="該当する予約がありません"
+            />
         </div>
     )
 }

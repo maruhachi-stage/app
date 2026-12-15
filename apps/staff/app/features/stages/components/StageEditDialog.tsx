@@ -1,6 +1,10 @@
-import { Button } from 'material/react'
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { STAGE_STATUS_LABEL, STAGE_TYPE_LABEL, type Stage } from '~/features/stages/model/stage'
+import { Button, Dialog } from 'material/react'
+import { useState, type FormEvent } from 'react'
+import { STAGE_TYPE_LABEL, type Stage } from '~/features/stages/model/stage'
+import {
+    StageEditFields,
+    type StageFieldsProps,
+} from '~/features/stages/components/StageEditFields'
 import type { StageUpdate } from '~/features/stages/model/stage-detail'
 import { ApiError } from '~/lib/api-client'
 
@@ -25,19 +29,17 @@ export function StageEditDialog({
     onClose: () => void
     onSave: (input: StageUpdate) => Promise<void>
 }) {
-    const ref = useRef<HTMLDialogElement>(null)
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState('')
+    const [title, setTitle] = useState(stage.title)
+    const [description, setDescription] = useState(stage.description)
+    const [durationMin, setDurationMin] = useState(String(stage.durationMin))
+    const [statusValue, setStatusValue] = useState(status)
+    const [playwright, setPlaywright] = useState(stage.playwright ?? '')
+    const [director, setDirector] = useState(stage.director ?? '')
 
-    useEffect(() => {
-        ref.current?.showModal()
-    }, [])
-
-    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault()
-        const form = new FormData(event.currentTarget)
-        const text = (name: string) => String(form.get(name) ?? '').trim()
-        if (!text('title')) {
+    async function save() {
+        if (!title.trim()) {
             setError('タイトルを入力してください')
             return
         }
@@ -45,13 +47,13 @@ export function StageEditDialog({
         setError('')
         try {
             await onSave({
-                title: text('title'),
-                description: text('description'),
-                durationMin: Number(text('durationMin')),
-                status: text('status') as StageUpdate['status'],
+                title: title.trim(),
+                description: description.trim(),
+                durationMin: Number(durationMin),
+                status: statusValue,
                 // 種別に無い欄はフォームに出さないので、登録済みの値をそのまま送る
-                playwright: form.has('playwright') ? text('playwright') || null : stage.playwright,
-                director: form.has('director') ? text('director') || null : stage.director,
+                playwright: stage.type === 'event' ? stage.playwright : playwright || null,
+                director: stage.type === 'event' ? stage.director : director || null,
             })
         } catch (cause) {
             setError(saveErrorMessage(cause))
@@ -59,26 +61,73 @@ export function StageEditDialog({
         }
     }
 
+    function close() {
+        if (!saving) onClose()
+    }
+
+    const fields: StageFieldsProps = {
+        stage,
+        title,
+        onTitleChange: setTitle,
+        description,
+        onDescriptionChange: setDescription,
+        durationMin,
+        onDurationMinChange: setDurationMin,
+        status: statusValue,
+        onStatusChange: setStatusValue,
+        playwright,
+        onPlaywrightChange: setPlaywright,
+        director,
+        onDirectorChange: setDirector,
+    }
+
     return (
-        <dialog
-            ref={ref}
-            // 保存中に閉じると、失敗しても伝えられないため閉じさせない。ブラウザは Esc の
-            // キャンセルを続けては止めさせないので、閉じてしまったら開き直す
-            onCancel={(event) => {
-                if (saving) event.preventDefault()
+        <StageEditView
+            {...fields}
+            headline={`${STAGE_TYPE_LABEL[stage.type]}情報の編集`}
+            saving={saving}
+            error={error}
+            onClose={close}
+            onSubmit={(event) => {
+                event.preventDefault()
+                void save()
             }}
-            onClose={() => {
-                if (saving) ref.current?.showModal()
-                else onClose()
-            }}
-            aria-labelledby="stage-edit-title"
-            className="m-auto w-[min(36rem,calc(100vw-2rem))] rounded-2xl border border-admin-border bg-admin-surface p-0 text-admin-foreground backdrop:bg-black/60"
+            onSave={() => void save()}
+        />
+    )
+}
+
+type StageEditViewProps = StageFieldsProps & {
+    headline: string
+    saving: boolean
+    error: string
+    onClose: () => void
+    onSubmit: (event: FormEvent<HTMLFormElement>) => void
+    onSave: () => void
+}
+
+function StageEditView({
+    headline,
+    saving,
+    error,
+    onClose,
+    onSubmit,
+    onSave,
+    ...fields
+}: StageEditViewProps) {
+    return (
+        <Dialog
+            open
+            headline={headline}
+            onClose={onClose}
+            no-close-on-escape={saving}
+            no-close-on-scrim-click={saving}
         >
-            <form onSubmit={(event) => void handleSubmit(event)} className="space-y-4 p-6">
-                <h2 id="stage-edit-title" className="text-lg font-black">
-                    {STAGE_TYPE_LABEL[stage.type]}情報の編集
-                </h2>
-                <StageFields stage={stage} status={status} />
+            <form onSubmit={onSubmit} className="grid gap-4">
+                <StageEditFields {...fields} />
+                <p className="text-xs text-admin-muted-foreground">
+                    上映時間を変えても、登録済みの上映の時刻は変わりません。
+                </p>
                 {error && (
                     <p role="alert" className="text-sm font-bold text-admin-danger">
                         {error}
@@ -86,109 +135,13 @@ export function StageEditDialog({
                 )}
                 {/* 入力欄で Enter を押したときの送信先。M3 のボタンは既定の送信ボタンにならない */}
                 <button type="submit" hidden disabled={saving} />
-                <div className="flex justify-end gap-2">
-                    <Button variant="text" onClick={() => ref.current?.close()} disabled={saving}>
-                        キャンセル
-                    </Button>
-                    <Button type="submit" variant="filled" disabled={saving}>
-                        {saving ? '保存中…' : '保存'}
-                    </Button>
-                </div>
             </form>
-        </dialog>
-    )
-}
-
-/** 入力欄。値は送信時にフォームから読む。 */
-function StageFields({ stage, status }: { stage: Stage; status: StageUpdate['status'] }) {
-    return (
-        <>
-            <Field label="タイトル">
-                <input
-                    name="title"
-                    defaultValue={stage.title}
-                    required
-                    maxLength={100}
-                    className="input"
-                />
-            </Field>
-            <Field label="あらすじ">
-                <textarea
-                    name="description"
-                    defaultValue={stage.description}
-                    maxLength={2000}
-                    rows={6}
-                    className="input h-auto py-2"
-                />
-            </Field>
-            <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="上映時間（分）">
-                    <input
-                        name="durationMin"
-                        type="number"
-                        defaultValue={stage.durationMin}
-                        required
-                        min={1}
-                        max={600}
-                        className="input"
-                    />
-                </Field>
-                <Field label="公開状態">
-                    <select name="status" defaultValue={status} className="input">
-                        <option value="now_showing">{STAGE_STATUS_LABEL.now_showing}</option>
-                        <option value="coming_soon">{STAGE_STATUS_LABEL.coming_soon}</option>
-                    </select>
-                </Field>
-            </div>
-            <CreditFields stage={stage} />
-            <p className="text-xs text-admin-muted-foreground">
-                上映時間を変えても、登録済みの上映の時刻は変わりません。
-            </p>
-        </>
-    )
-}
-
-/** 種別ごとの担当者欄。映画は監督、演劇は脚本と演出、イベントは無し（項目が DB に無い）。 */
-function CreditFields({ stage }: { stage: Stage }) {
-    if (stage.type === 'event') return null
-    const director = (
-        <TextInput
-            name="director"
-            label={stage.type === 'movie' ? '監督' : '演出'}
-            value={stage.director}
-        />
-    )
-    if (stage.type === 'movie') return director
-    return (
-        <div className="grid gap-4 sm:grid-cols-2">
-            <TextInput name="playwright" label="脚本" value={stage.playwright} />
-            {director}
-        </div>
-    )
-}
-
-function TextInput({
-    name,
-    label,
-    value,
-}: {
-    name: string
-    label: string
-    /** 初期値。未登録なら空欄 */
-    value: string | null
-}) {
-    return (
-        <Field label={label}>
-            <input name={name} defaultValue={value ?? ''} maxLength={100} className="input" />
-        </Field>
-    )
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-    return (
-        <label className="block space-y-1 text-sm font-bold">
-            <span className="text-admin-muted-foreground">{label}</span>
-            {children}
-        </label>
+            <Button slot="actions" variant="text" onClick={onClose} disabled={saving}>
+                キャンセル
+            </Button>
+            <Button slot="actions" variant="filled" onClick={onSave} disabled={saving}>
+                {saving ? '保存中…' : '保存'}
+            </Button>
+        </Dialog>
     )
 }

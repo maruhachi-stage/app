@@ -15,9 +15,11 @@ export function useStaffLogin() {
     const [error, setError] = useState('')
 
     async function submitPassword(): Promise<void> {
+        setMessage('')
+        const validationError = validatePasswordInput(userId, password)
+        if (validationError) return setError(validationError)
         setSubmitting(true)
         setError('')
-        setMessage('')
         try {
             await login(userId, password)
             setPassword('')
@@ -31,6 +33,11 @@ export function useStaffLogin() {
     }
 
     async function submitOtp(): Promise<AuthenticatedStaff | null> {
+        const validationError = validateOtpInput(code)
+        if (validationError) {
+            setError(validationError)
+            return null
+        }
         setSubmitting(true)
         setError('')
         try {
@@ -74,11 +81,22 @@ export function useStaffLogin() {
         submitting,
         message,
         error,
+        clearError: () => setError(''),
         submitPassword,
         submitOtp,
         resendCode,
         resetPasswordStep,
     }
+}
+
+function validatePasswordInput(userId: string, password: string): string | null {
+    if (!userId.trim()) return 'ユーザーIDを入力してください'
+    if (!password) return 'パスワードを入力してください'
+    return null
+}
+
+function validateOtpInput(code: string): string | null {
+    return /^\d{6}$/.test(code) ? null : '6桁の認証コードを入力してください'
 }
 
 function toMessage(cause: unknown): string {

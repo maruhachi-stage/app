@@ -12,6 +12,7 @@ type PasswordLoginFormProps = {
     onPasswordChange: (value: string) => void
     submitting: boolean
     error: string
+    onClearError: () => void
     onSubmit: () => Promise<void>
 }
 
@@ -22,6 +23,7 @@ export function PasswordLoginForm({
     onPasswordChange,
     submitting,
     error,
+    onClearError,
     onSubmit,
 }: PasswordLoginFormProps) {
     const [passwordVisible, setPasswordVisible] = useState(false)
@@ -32,11 +34,14 @@ export function PasswordLoginForm({
     }
 
     return (
-        <form className="grid gap-4" onSubmit={handleSubmit}>
+        <form className="grid gap-4" noValidate onSubmit={handleSubmit}>
             <LoginInput
                 label="ユーザーID"
                 value={userId}
-                onChange={onUserIdChange}
+                onChange={(value) => {
+                    onUserIdChange(value)
+                    onClearError()
+                }}
                 required
                 autoComplete="username"
             />
@@ -44,7 +49,10 @@ export function PasswordLoginForm({
                 label="パスワード"
                 type={passwordVisible ? 'text' : 'password'}
                 value={password}
-                onChange={onPasswordChange}
+                onChange={(value) => {
+                    onPasswordChange(value)
+                    onClearError()
+                }}
                 required
                 autoComplete="current-password"
                 trailingIcon={iconMarkup(passwordVisible ? visibilityOffIcon : visibilityIcon)}
@@ -67,6 +75,7 @@ type OtpLoginFormProps = {
     submitting: boolean
     error: string
     message: string
+    onClearError: () => void
     onSubmit: () => Promise<void>
     onResend: () => void
     onReset: () => void
@@ -78,6 +87,7 @@ export function OtpLoginForm({
     submitting,
     error,
     message,
+    onClearError,
     onSubmit,
     onResend,
     onReset,
@@ -88,11 +98,14 @@ export function OtpLoginForm({
     }
 
     return (
-        <form className="grid gap-4" onSubmit={handleSubmit}>
+        <form className="grid gap-4" noValidate onSubmit={handleSubmit}>
             <LoginInput
                 label="認証コード"
                 value={code}
-                onChange={onCodeChange}
+                onChange={(value) => {
+                    onCodeChange(value)
+                    onClearError()
+                }}
                 required
                 inputMode="numeric"
                 autoComplete="one-time-code"

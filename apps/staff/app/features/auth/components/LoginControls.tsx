@@ -49,7 +49,7 @@ export function LoginInput({
                     inputMode={inputMode}
                     pattern={pattern}
                     maxLength={maxLength}
-                    className={`h-14 w-full rounded-m3-xs border border-[color:var(--mtrl-sys-color-outline)] bg-[color:var(--mtrl-sys-color-surface-container-low)] px-4 text-base font-medium text-admin-foreground outline-none transition-colors placeholder:text-admin-muted-foreground focus:border-[color:var(--mtrl-sys-color-primary)] focus:shadow-[inset_0_0_0_1px_var(--mtrl-sys-color-primary)] ${
+                    className={`h-14 w-full rounded-m3-sm border border-[color:var(--mtrl-sys-color-outline)] bg-[color:var(--mtrl-sys-color-surface-container-low)] px-4 text-base font-medium text-admin-foreground outline-none transition-colors placeholder:text-admin-muted-foreground focus:border-[color:var(--mtrl-sys-color-primary)] focus:shadow-[inset_0_0_0_1px_var(--mtrl-sys-color-primary)] ${
                         trailingIcon ? 'pr-12' : ''
                     }`}
                 />

@@ -18,6 +18,7 @@ export function LoginPage() {
         submitting,
         message,
         error,
+        clearError,
         submitPassword,
         submitOtp,
         resendCode,
@@ -60,6 +61,7 @@ export function LoginPage() {
                             onPasswordChange={setPassword}
                             submitting={submitting}
                             error={error}
+                            onClearError={clearError}
                             onSubmit={submitPassword}
                         />
                     ) : (
@@ -69,6 +71,7 @@ export function LoginPage() {
                             submitting={submitting}
                             error={error}
                             message={message}
+                            onClearError={clearError}
                             onSubmit={handleOtpSubmit}
                             onResend={() => void resendCode()}
                             onReset={resetPasswordStep}

@@ -20,14 +20,18 @@ export function SidebarHeader({
         <div className="relative flex items-center gap-2.5 overflow-hidden pt-2 pb-1 pl-5">
             <div className="relative grid size-14 flex-none place-items-center">
                 <span
-                    className={`pointer-events-none absolute grid size-9 place-items-center rounded-m3-full bg-admin-accent/85 text-sm font-black text-admin-accent-foreground backdrop-blur-sm ${FADE} ${
+                    className={`pointer-events-none absolute grid size-11 place-items-center ${FADE} ${
                         expanded
                             ? 'opacity-100 group-hover:opacity-0 group-focus-within:opacity-0'
                             : 'opacity-0'
                     }`}
                     aria-hidden
                 >
-                    丸
+                    <img
+                        src="/brand/logo-mark-white.png"
+                        alt=""
+                        className="size-10 object-contain"
+                    />
                 </span>
                 <IconButton
                     variant="standard"

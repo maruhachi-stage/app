@@ -3,7 +3,6 @@ import visibilityOffIcon from '@material-symbols/svg-400/outlined/visibility_off
 import { Button } from 'material/react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { PiFilmSlateBold } from 'react-icons/pi'
 import { useNavigate } from 'react-router'
 import { useStaffAuth } from '~/features/auth/hooks/useStaffAuth'
 import { useStaffLogin } from '~/features/auth/hooks/useStaffLogin'
@@ -48,15 +47,18 @@ export function LoginPage() {
 
     return (
         <div className="grid min-h-dvh place-items-center bg-admin-canvas px-4 py-10">
-            <main className="w-full max-w-[460px]">
-                <div className="mb-6 flex items-center justify-center gap-3">
-                    <span className="grid size-9 place-items-center rounded-m3-md bg-admin-primary text-lg text-admin-primary-foreground">
-                        <PiFilmSlateBold aria-hidden />
-                    </span>
-                    <span className="text-lg font-bold tracking-wide">maruhachi</span>
+            <main className="w-full max-w-[420px]">
+                <div className="mb-4 flex flex-col items-center text-center">
+                    <img
+                        src="/brand/logo-mark-white.png"
+                        alt=""
+                        className="size-24 object-contain"
+                    />
+                    <p className="mt-1 text-lg font-black tracking-wide">まるはちステージ</p>
                 </div>
                 <PageHeader
-                    title="管理者ログイン"
+                    align="center"
+                    title="管理ログイン"
                     description={
                         step === 'password'
                             ? 'ユーザーIDとパスワードを入力してください。'

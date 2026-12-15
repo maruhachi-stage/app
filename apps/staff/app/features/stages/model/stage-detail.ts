@@ -28,7 +28,19 @@ export type StageScreening = {
     rate: number
 }
 
+/** 編集できる作品の項目。 */
+export type StageUpdate = {
+    title: string
+    description: string
+    durationMin: number
+    status: Exclude<Stage['status'], 'ended'>
+    playwright: string | null
+    director: string | null
+}
+
 export type StageDetail = {
     stage: Stage
+    /** 登録されている公開状態（表示が「終了」でも公開中・公開予定のどちらか） */
+    registeredStatus: StageUpdate['status']
     screenings: StageScreening[]
 }

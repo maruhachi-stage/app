@@ -1,7 +1,11 @@
 import { and, asc, desc, eq, gte, sql } from 'drizzle-orm'
 import type { Database } from '#infrastructure/database/database.js'
 import { schedules, screens, screenings } from '#infrastructure/database/schema.js'
-import type { StaffStage, StaffStageSchedule } from '#domain/entities/staff-stage.js'
+import type {
+  StaffStage,
+  StaffStageSchedule,
+  StaffStageUpdate,
+} from '#domain/entities/staff-stage.js'
 import type { StaffStageRepository } from '#domain/interfaces/repositories/staff-stage-repository.js'
 import { remainingSeats } from './remaining-seats.js'
 import { screeningThumbnail } from './screening-thumbnail.js'
@@ -30,6 +34,15 @@ export class DrizzleStaffStageRepository implements StaffStageRepository {
   async findById(stageId: number): Promise<StaffStage | null> {
     const [row] = await this.selectStages().where(eq(screenings.id, stageId))
     return row ? toStaffStage(row) : null
+  }
+
+  async update(stageId: number, input: StaffStageUpdate): Promise<boolean> {
+    const rows = await this.db
+      .update(screenings)
+      .set(input)
+      .where(eq(screenings.id, stageId))
+      .returning({ id: screenings.id })
+    return rows.length > 0
   }
 
   async findUpcomingSchedules(

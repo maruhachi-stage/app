@@ -1,7 +1,12 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ErrorMessage, LoadingMessage } from '~/components/ui/AsyncState'
+import { useStaffAuth } from '~/features/auth/hooks/useStaffAuth'
+import { can, STAFF_PERMISSIONS } from '~/features/auth/model/staff'
+import { updateStage } from '~/features/stages/api/get-stages'
+import { StageEditDialog } from '~/features/stages/components/StageEditDialog'
 import { useStageDetail } from '~/features/stages/hooks/useStageDetail'
-import { parseStageCode } from '~/features/stages/model/stage-detail'
+import { parseStageCode, type StageUpdate } from '~/features/stages/model/stage-detail'
 import { StageDetailPage } from '~/features/stages/pages/StageDetailPage'
 
 const TITLE_SUFFIX = 'マルハチステージ'
@@ -17,11 +22,23 @@ export default function StageDetailRoute() {
 }
 
 function StageDetailContent({ code }: { code: string }) {
-    const { detail, loading, notFound, error, reload } = useStageDetail(parseStageCode(code))
+    const { detail, loading, notFound, error, reload, refresh } = useStageDetail(
+        parseStageCode(code),
+    )
+    const { staff } = useStaffAuth()
+    const [editing, setEditing] = useState(false)
 
     if (notFound) return <StageNotFound code={code} />
     if (loading) return <LoadingMessage />
     if (error || !detail) return <ErrorMessage message={error} onRetry={() => void reload()} />
+
+    const editable = can(staff, STAFF_PERMISSIONS.contentWrite)
+
+    async function save(stageId: number, input: StageUpdate) {
+        await updateStage(stageId, input)
+        setEditing(false)
+        await refresh()
+    }
 
     return (
         <>
@@ -31,7 +48,16 @@ function StageDetailContent({ code }: { code: string }) {
                 code={code}
                 screenings={detail.screenings}
                 related={detail.related}
+                onEdit={editable ? () => setEditing(true) : undefined}
             />
+            {editing && (
+                <StageEditDialog
+                    stage={detail.stage}
+                    status={detail.registeredStatus}
+                    onClose={() => setEditing(false)}
+                    onSave={(input) => save(detail.stage.id, input)}
+                />
+            )}
         </>
     )
 }

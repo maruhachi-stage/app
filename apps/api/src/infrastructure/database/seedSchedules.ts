@@ -74,11 +74,7 @@ function findBooked(db: Database, screenId: number, jstDateStr: string) {
 }
 
 /** 前後の入れ替え時間を含めて重なる上映を返す。 */
-function findConflict(
-  booked: { startsAt: Date; endsAt: Date }[],
-  startsAt: Date,
-  endsAt: Date,
-) {
+function findConflict(booked: { startsAt: Date; endsAt: Date }[], startsAt: Date, endsAt: Date) {
   const interval = INTERVAL_MIN * 60 * 1000
   return booked.find(
     (slot) =>

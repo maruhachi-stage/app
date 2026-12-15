@@ -40,9 +40,7 @@ describe('seedSchedules', () => {
     expect(days).toHaveLength(7)
     expect(days[0]).toBe('2026-12-15')
     const types = await db
-      .prepare(
-        `SELECT DISTINCT g.type FROM schedules s JOIN screenings g ON g.id = s.screening_id`,
-      )
+      .prepare(`SELECT DISTINCT g.type FROM schedules s JOIN screenings g ON g.id = s.screening_id`)
       .all<{ type: string }>()
     expect(types.results.map((row) => row.type).sort()).toEqual(['event', 'movie', 'stage'])
   })

@@ -72,8 +72,8 @@ export function PasswordLoginForm({
             />
             <LoginFeedback id={LOGIN_FEEDBACK_ID} error={error} />
             <button type="submit" hidden disabled={submitting} />
-            <LoginButton type="submit" disabled={submitting}>
-                {submitting ? '確認中…' : 'ログイン'}
+            <LoginButton type="submit" loading={submitting}>
+                ログイン
             </LoginButton>
         </form>
     )
@@ -128,8 +128,8 @@ export function OtpLoginForm({
             />
             <LoginFeedback id={LOGIN_FEEDBACK_ID} error={error} message={message} />
             <button type="submit" hidden disabled={submitting} />
-            <LoginButton type="submit" disabled={submitting}>
-                {submitting ? '確認中…' : 'ログイン'}
+            <LoginButton type="submit" loading={submitting}>
+                ログイン
             </LoginButton>
             <div className="-mt-1 flex flex-wrap items-center justify-between gap-x-2">
                 <Button type="button" variant="text" disabled={submitting} onClick={onResend}>

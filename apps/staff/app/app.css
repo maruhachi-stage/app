@@ -444,6 +444,11 @@ body {
     opacity: 0.5;
 }
 
+.login-morph-button m-loading-indicator {
+    --mtrl-loading-indicator-size: 24px;
+    --mtrl-sys-color-primary: var(--mtrl-sys-color-on-primary);
+}
+
 @media (prefers-reduced-motion: reduce) {
     .login-morph-button {
         transition-duration: 0.01ms;

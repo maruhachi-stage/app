@@ -1,5 +1,6 @@
 import errorIcon from '@material-symbols/svg-400/outlined/error.svg?raw'
 import infoIcon from '@material-symbols/svg-400/outlined/info.svg?raw'
+import { LoadingIndicator } from 'material/react'
 import { useId, type ReactNode } from 'react'
 import { iconMarkup } from '~/features/shared/model/icon-markup'
 
@@ -99,14 +100,27 @@ type LoginButtonProps = {
     children: ReactNode
     type?: 'button' | 'submit'
     disabled?: boolean
+    loading?: boolean
     onClick?: () => void
 }
 
 /** 横いっぱいのログインボタン。押下時は M3E の button と同じ形状モーフにする。 */
-export function LoginButton({ children, type = 'button', disabled, onClick }: LoginButtonProps) {
+export function LoginButton({
+    children,
+    type = 'button',
+    disabled,
+    loading = false,
+    onClick,
+}: LoginButtonProps) {
     return (
-        <button type={type} disabled={disabled} onClick={onClick} className="login-morph-button">
-            {children}
+        <button
+            type={type}
+            disabled={disabled || loading}
+            aria-busy={loading || undefined}
+            onClick={onClick}
+            className="login-morph-button"
+        >
+            {loading ? <LoadingIndicator size={24} aria-label="確認中" /> : children}
         </button>
     )
 }

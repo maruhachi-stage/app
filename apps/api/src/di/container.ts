@@ -88,7 +88,7 @@ export function createContainer(env: Env) {
     staffAuthService,
     /** Same transport instance the controllers use, so flows never rebuild it. */
     emailSender,
-    sessionManager: new DrizzleSessionManager(db),
+    sessionManager: new DrizzleSessionManager(db, new SecureTokenGenerator()),
     imageStorage: new R2ImageStorage(env.IMAGES),
     movieController: new MovieController(new MovieService(new DrizzleMovieRepository(db))),
     stageController: new StageController(new StageQueryService(new DrizzleStageRepository(db))),

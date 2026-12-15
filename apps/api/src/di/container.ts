@@ -29,12 +29,15 @@ import { StaffAuthController } from '#presentation/controllers/staff-auth-contro
 import { StaffOverviewController } from '#presentation/controllers/staff-overview-controller.js'
 import { StaffAuthService } from '#application/services/staff-auth-service.js'
 import { StaffOverviewService } from '#application/services/staff-overview-service.js'
+import { StaffStageController } from '#presentation/controllers/staff-stage-controller.js'
+import { StaffStageService } from '#application/services/staff-stage-service.js'
+import { DrizzleStaffStageRepository } from '#infrastructure/repositories/drizzle-staff-stage-repository.js'
 import { DrizzleStaffAccountRepository } from '#infrastructure/repositories/drizzle-staff-account-repository.js'
 import { DrizzleStaffOtpChallengeRepository } from '#infrastructure/repositories/drizzle-staff-otp-challenge-repository.js'
 import { DrizzleStaffSessionRepository } from '#infrastructure/repositories/drizzle-staff-session-repository.js'
 import { DrizzleStaffAuditLogRepository } from '#infrastructure/repositories/drizzle-staff-audit-log-repository.js'
 import { DrizzleStaffScreenRepository } from '#infrastructure/repositories/drizzle-staff-screen-repository.js'
-import { ScryptPasswordHasher } from '#infrastructure/adapters/scrypt-password-hasher.js'
+import { PlaintextPasswordHasher } from '#infrastructure/adapters/plaintext-password-hasher.js'
 import { SecureTokenGenerator } from '#infrastructure/adapters/secure-token-generator.js'
 import { STAFF_SESSION_CONFIG } from '#lib/constants.js'
 import { ConfigService } from '#application/services/config-service.js'
@@ -79,7 +82,7 @@ export function createContainer(env: Env) {
     new DrizzleStaffOtpChallengeRepository(db),
     new DrizzleStaffSessionRepository(db),
     new DrizzleStaffAuditLogRepository(db),
-    new ScryptPasswordHasher(),
+    new PlaintextPasswordHasher(),
     new SecureTokenGenerator(),
     createOtpGenerator(),
     emailSender,
@@ -120,6 +123,9 @@ export function createContainer(env: Env) {
     staffAuthController: new StaffAuthController(staffAuthService),
     staffOverviewController: new StaffOverviewController(
       new StaffOverviewService(new DrizzleStaffScreenRepository(db)),
+    ),
+    staffStageController: new StaffStageController(
+      new StaffStageService(new DrizzleStaffStageRepository(db)),
     ),
     configController: new ConfigController(new ConfigService()),
     productController: new ProductController(new ProductService(new DrizzleProductRepository(db))),

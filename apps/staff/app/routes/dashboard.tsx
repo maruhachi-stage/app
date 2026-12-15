@@ -3,7 +3,7 @@ import { DashboardPage } from '~/features/dashboard/pages/DashboardPage'
 
 export function meta(): Route.MetaDescriptors {
     return [
-        { title: 'スタッフ画面 | 丸八ステージ' },
+        { title: 'ダッシュボード | 丸八ステージ' },
         { name: 'description', content: '丸八ステージ スタッフ画面' },
     ]
 }

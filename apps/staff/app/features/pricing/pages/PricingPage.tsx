@@ -6,10 +6,10 @@ import { PageHeader, SectionHeader } from '~/components/ui/PageHeader'
 import { PriceInput } from '~/features/pricing/components/PriceInput'
 import { TICKET_PRICE_COLUMNS } from '~/features/pricing/model/pricing'
 import { usePricingSettings } from '~/features/pricing/hooks/usePricingSettings'
-import { adminMenuHref, findAdminMenu } from '~/features/shared/model/admin-menu'
+import { findMenuItem } from '~/features/shared/model/menu'
 import { MOCK_NOTICE } from '~/features/shared/model/mock-notice'
 
-const merchandiseMenu = findAdminMenu('merchandise')
+const merchandiseMenu = findMenuItem('merchandise')
 
 export function PricingPage() {
     const pricing = usePricingSettings()
@@ -17,7 +17,7 @@ export function PricingPage() {
 
     const header = (
         <PageHeader
-            title="料金設定"
+            title="料金"
             description="金額はすべて税込です。変更は「適用開始日」から反映されます。"
             actions={
                 <button
@@ -236,7 +236,7 @@ export function PricingPage() {
                     title="物販価格"
                     actions={
                         merchandiseMenu && (
-                            <Link to={adminMenuHref(merchandiseMenu)} className="text-link">
+                            <Link to={merchandiseMenu.path} className="text-link">
                                 在庫管理へ
                             </Link>
                         )

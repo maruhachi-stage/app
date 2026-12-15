@@ -16,7 +16,7 @@ export function SchedulesPage({ dates, slots }: SchedulesPageProps) {
     return (
         <div className="space-y-5">
             <PageHeader
-                title="スクリーン予定管理"
+                title="スケジュール"
                 description="上映枠と座席状況を確認・管理します"
                 action={<button className="primary-button">枠を追加</button>}
             />

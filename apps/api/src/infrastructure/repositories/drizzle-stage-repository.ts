@@ -1,13 +1,6 @@
-import { alias } from 'drizzle-orm/sqlite-core'
 import { and, asc, desc, eq, gte, lt, ne, sql } from 'drizzle-orm'
 import type { Database } from '#infrastructure/database/database.js'
-import {
-  reservations,
-  reservationSeats,
-  schedules,
-  screens,
-  screenings,
-} from '#infrastructure/database/schema.js'
+import { schedules, screens, screenings } from '#infrastructure/database/schema.js'
 import type { Stage } from '#domain/entities/stage.js'
 import type { StageSchedule } from '#domain/entities/stage-schedule.js'
 import type {
@@ -15,17 +8,8 @@ import type {
   StageRepository,
 } from '#domain/interfaces/repositories/stage-repository.js'
 import { jstDateUtcRange } from '#lib/jst-date-range.js'
+import { remainingSeats } from './remaining-seats.js'
 import { screeningThumbnail } from './screening-thumbnail.js'
-
-const reservedSeats = alias(reservationSeats, 'reserved_seats')
-const seatReservations = alias(reservations, 'seat_reservations')
-
-const remainingSeats = (now: Date) => sql<number>`${screens.totalSeats} - COALESCE((
-  SELECT COUNT(*) FROM ${reservedSeats}
-  JOIN ${seatReservations} ON ${seatReservations.id} = ${reservedSeats.reservationId}
-  WHERE ${reservedSeats.scheduleId} = ${schedules.id}
-    AND (${seatReservations.status} = 'confirmed' OR (${seatReservations.status} = 'pending' AND ${seatReservations.expiresAt} > ${now.getTime()}))
-), 0)`
 
 const toStage = (row: {
   id: number

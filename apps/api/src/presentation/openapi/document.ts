@@ -1,5 +1,6 @@
 import { ErrorCode } from '#domain/errors/appError.js'
-import { anyData, apiRoutes, ref } from './routes.js'
+import { anyData, ref } from './route-definition.js'
+import { apiRoutes } from './routes.js'
 import { dtoComponents } from './schemas.js'
 
 type JsonObject = Record<string, unknown>

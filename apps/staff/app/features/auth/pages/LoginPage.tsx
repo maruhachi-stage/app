@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { FiEye, FiEyeOff } from 'react-icons/fi'
 import { useNavigate } from 'react-router'
-import { AdminHeader } from '~/components/ui/AdminHeader'
+import { AppHeader } from '~/components/ui/AppHeader'
 import { useStaffAuth } from '~/features/auth/hooks/useStaffAuth'
 import { useStaffLogin } from '~/features/auth/hooks/useStaffLogin'
 
@@ -42,7 +42,7 @@ export function LoginPage() {
 
     return (
         <div className="admin-layout">
-            <AdminHeader />
+            <AppHeader />
             <main className="admin-layout__main max-w-[940px]">
                 <section className="mx-auto w-full max-w-[500px] py-10 sm:py-16">
                     <h1 className="text-center text-3xl font-medium sm:text-4xl">管理者ログイン</h1>

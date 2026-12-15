@@ -19,5 +19,6 @@ pnpm-debug.log*
 **/wrangler.generated.toml
 .idea/
 .claude
+.playwright-mcp/
 /sql/
 doc

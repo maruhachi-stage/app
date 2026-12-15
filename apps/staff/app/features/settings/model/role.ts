@@ -1,0 +1,86 @@
+/** 設定画面の型と業務ルール（項目は Issue #82 の表に合わせる）。 */
+
+export const PERMISSION_FEATURES = [
+    { key: 'works', label: 'ステージ' },
+    { key: 'users', label: '会員' },
+    { key: 'reservations', label: '予約' },
+    { key: 'screenSchedules', label: 'スケジュール' },
+    { key: 'merchandise', label: '物販' },
+    { key: 'sales', label: '売上' },
+    { key: 'pricing', label: '料金' },
+    { key: 'roles', label: '設定' },
+] as const
+
+export type PermissionFeature = (typeof PERMISSION_FEATURES)[number]['key']
+
+export const PERMISSION_ACTIONS = [
+    { key: 'view', label: '閲覧' },
+    { key: 'edit', label: '編集' },
+] as const
+
+export type PermissionAction = (typeof PERMISSION_ACTIONS)[number]['key']
+
+export type FeaturePermission = Record<PermissionAction, boolean>
+export type PermissionMatrix = Record<PermissionFeature, FeaturePermission>
+
+export type Role = {
+    id: string
+    name: string
+    description: string
+    permissions: PermissionMatrix
+}
+
+export type AdminAccountStatus = 'active' | 'invited' | 'disabled'
+
+export type AdminAccount = {
+    id: string
+    email: string
+    roleId: string
+    lastLoginAt: string | null
+    status: AdminAccountStatus
+}
+
+export const ADMIN_ACCOUNT_STATUS_LABELS: Record<AdminAccountStatus, string> = {
+    active: '有効',
+    invited: '招待中',
+    disabled: '無効',
+}
+
+/**
+ * 権限を1つ切り替える。閲覧できない機能は編集もできないため、
+ * 閲覧を外すと編集も外れ、編集を付けると閲覧も付く。
+ */
+export function togglePermission(
+    matrix: PermissionMatrix,
+    feature: PermissionFeature,
+    action: PermissionAction,
+): PermissionMatrix {
+    const current = matrix[feature]
+    const enabled = !current[action]
+    const next: FeaturePermission =
+        action === 'view'
+            ? { view: enabled, edit: enabled ? current.edit : false }
+            : { view: enabled ? true : current.view, edit: enabled }
+    return { ...matrix, [feature]: next }
+}
+
+export function isSameMatrix(a: PermissionMatrix, b: PermissionMatrix): boolean {
+    return PERMISSION_FEATURES.every(({ key }) =>
+        PERMISSION_ACTIONS.every((action) => a[key][action.key] === b[key][action.key]),
+    )
+}
+
+/** ロールごとの人数。無効化したアカウントは数えない。 */
+export function countAccountsByRole(accounts: readonly AdminAccount[], roleId: string): number {
+    return accounts.filter((account) => account.roleId === roleId && account.status !== 'disabled')
+        .length
+}
+
+const normalize = (value: string) => value.replace(/\s+/g, '').toLowerCase()
+
+/** メールアドレスの部分一致で絞り込む。 */
+export function filterAccounts(accounts: readonly AdminAccount[], query: string): AdminAccount[] {
+    const keyword = normalize(query)
+    if (!keyword) return [...accounts]
+    return accounts.filter((account) => normalize(account.email).includes(keyword))
+}

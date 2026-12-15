@@ -11,6 +11,11 @@
   "dev": {
     "port": 3080,
   },
+  // ローカル開発では OTP を固定する（メールは送らず、毎回 111111 でログインできる）。
+  // 本番の設定は scripts/prepare-wrangler.mjs が別に生成するため、この値は使われない。
+  "vars": {
+    "FIXED_OTP_CODE": "111111",
+  },
   "d1_databases": [
     {
       "binding": "DB",

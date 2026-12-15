@@ -45,17 +45,17 @@ export default tseslint.config(
     {
         files: [
             'app/features/auth/pages/LoginPage.tsx',
-            'app/features/contents/pages/ContentsPage.tsx',
-            'app/features/inventory/pages/InventoryPage.tsx',
+            'app/features/members/pages/MembersPage.tsx',
             'app/features/pricing/hooks/usePricingSettings.ts',
             'app/features/pricing/pages/PricingPage.tsx',
+            'app/features/products/pages/ProductsPage.tsx',
             'app/features/reservations/pages/ReservationsPage.tsx',
-            'app/features/roles/components/AdminAccountTable.tsx',
-            'app/features/roles/hooks/useRoleSettings.ts',
-            'app/features/roles/pages/RolesPage.tsx',
             'app/features/sales/pages/SalesPage.tsx',
             'app/features/schedules/pages/SchedulesPage.tsx',
-            'app/features/users/pages/UsersPage.tsx',
+            'app/features/settings/components/AdminAccountTable.tsx',
+            'app/features/settings/hooks/useSettings.ts',
+            'app/features/settings/pages/SettingsPage.tsx',
+            'app/features/stages/pages/StagesPage.tsx',
         ],
         rules: {
             'max-lines-per-function': [

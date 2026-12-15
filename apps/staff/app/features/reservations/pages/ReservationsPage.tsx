@@ -19,7 +19,7 @@ export function ReservationsPage({ reservations }: ReservationsPageProps) {
     return (
         <div className="space-y-5">
             <PageHeader
-                title="予約管理"
+                title="予約"
                 description="予約状況の検索・確認を行います"
                 action={<button className="secondary-button">CSV出力</button>}
             />

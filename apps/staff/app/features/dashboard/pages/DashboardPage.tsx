@@ -40,7 +40,7 @@ export function DashboardPage() {
                     スクリーンごとの座席レイアウトを確認できます。編集機能はまだ提供していません。
                 </p>
                 <Link
-                    to="/seat-layouts"
+                    to="/screens"
                     className="mt-4 inline-flex h-10 items-center rounded-lg bg-admin-accent px-4 text-sm font-black text-admin-accent-foreground hover:bg-admin-accent-hover"
                 >
                     座席レイアウトを開く

@@ -213,16 +213,17 @@ Access のログイン画面と、サイト内の利用者向けログインは�
 
 各Environmentの Variables:
 
-| Variable                   | 用途                                              |
-| -------------------------- | ------------------------------------------------- |
-| `API_SERVICE_NAME`         | API Worker の基底名（`maruhachi-stage-api`）      |
-| `PREVIEW_API_SERVICE_NAME` | preview の Pages が接続する development Worker 名 |
-| `USER_PAGES_PROJECT`       | 公開サイトのPagesプロジェクト名                   |
-| `STAFF_PAGES_PROJECT`      | 管理画面のPagesプロジェクト名                     |
-| `D1_DATABASE_NAME`         | production / development ごとのD1名               |
-| `D1_DATABASE_ID`           | production / development ごとのD1 ID              |
-| `R2_BUCKET_NAME`           | 全環境で共有するR2バケット名                      |
-| `RESEND_FROM_EMAIL`        | Resendで認証済みの送信元                          |
+| Variable                   | 用途                                                                                            |
+| -------------------------- | ----------------------------------------------------------------------------------------------- |
+| `API_SERVICE_NAME`         | API Worker 名（production: `maruhachi-stage-api` / development: `maruhachi-stage-api-develop`） |
+| `PREVIEW_API_SERVICE_NAME` | preview の Pages が接続する development Worker 名（`maruhachi-stage-api-develop`）              |
+| `USER_PAGES_PROJECT`       | 公開サイトのPagesプロジェクト名                                                                 |
+| `STAFF_PAGES_PROJECT`      | 管理画面のPagesプロジェクト名                                                                   |
+| `D1_DATABASE_NAME`         | production / development ごとのD1名                                                             |
+| `D1_DATABASE_ID`           | production / development ごとのD1 ID                                                            |
+| `R2_BUCKET_NAME`           | 全環境で共有するR2バケット名                                                                    |
+| `RESEND_FROM_EMAIL`        | Resendで認証済みの送信元                                                                        |
+| `FIXED_OTP_CODE`           | 任意。OTP を固定する（development は `111111`。production は未設定でランダム）                  |
 
 各Environmentの Secrets:
 
@@ -232,11 +233,11 @@ Access のログイン画面と、サイト内の利用者向けログインは�
 | `CLOUDFLARE_ACCOUNT_ID` | 対象の Cloudflare アカウント          |
 | `RESEND_API_KEY`        | OTP と予約メールの送信                |
 
-Cloudflare API Token はアカウント単位の最小権限で作成します。`RESEND_API_KEY` はコードやロックファイルに保存しません。API Worker は1つだけなので、production と development は同じ Worker 名にデプロイされ、最後にデプロイした環境の D1 / R2 がバインドされます（両方を同時に並べて見ることはできません）。API の直接 URL は出さず、Pages の `/api/*` から利用します。
+Cloudflare API Token はアカウント単位の最小権限で作成します。`RESEND_API_KEY` はコードやロックファイルに保存しません。API Worker は production と development で別々にデプロイします（production: `maruhachi-stage-api` / development: `maruhachi-stage-api-develop`）。Pages のサービスバインディングは環境ごとの `API_SERVICE_NAME` から生成されるため、Worker を分けたあとは Pages も再デプロイしてバインディングを更新します。API の直接 URL は出さず、Pages の `/api/*` から利用します。
 
 `main` は production、`develop` は development として保護し、PR を経由してのみ更新します。デプロイ対象は変更されたディレクトリに従います。
 
-- `apps/api` の変更は API Worker を更新します。Worker は `maruhachi-stage-api` の**1つだけ**で、Wrangler environment は使いません。production / development のどちらをデプロイしても同じ Worker 名にデプロイされ、その環境の D1 / R2 / vars / cron が設定として入ります（最後にデプロイした環境が有効）。`workers_dev = false` で直接 URL は出さず、Pages の `/api/*` から利用します。preview と development は同じ Worker を参照します。D1 migration/seed、Resend secret もデプロイした環境へ適用します。
+- `apps/api` の変更は API Worker を更新します。Worker 名は環境ごとの `API_SERVICE_NAME`（production: `maruhachi-stage-api` / development: `maruhachi-stage-api-develop`）で、Wrangler environment は使いません。デプロイした環境の D1 / R2 / vars / cron が設定として入ります。`workers_dev = false` で直接 URL は出さず、Pages の `/api/*` から利用します。preview の Pages は `PREVIEW_API_SERVICE_NAME` で development Worker を参照します。D1 migration/seed、Resend secret もデプロイした環境へ適用します。
 - `apps/user` の変更は公開サイトだけを Pages の環境にデプロイします。
 - `apps/staff` の変更は管理画面だけを Pages の環境にデプロイします。
 - `package-lock.json`、`scripts/`、Workflow などの共通ファイルの変更は、影響する3アプリすべてを検証し、Pages と API の両方をデプロイ対象にします。

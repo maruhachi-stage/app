@@ -1,20 +1,13 @@
-import visibilityIcon from '@material-symbols/svg-400/outlined/visibility.svg?raw'
-import visibilityOffIcon from '@material-symbols/svg-400/outlined/visibility_off.svg?raw'
-import { Button } from 'material/react'
-import { useState } from 'react'
-import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router'
+import { OtpLoginForm, PasswordLoginForm } from '~/features/auth/components/LoginForms'
 import { useStaffAuth } from '~/features/auth/hooks/useStaffAuth'
 import { useStaffLogin } from '~/features/auth/hooks/useStaffLogin'
 import { AppCard } from '~/features/shared/components/AppCard'
-import { TextField } from '~/features/shared/components/FormFields'
-import { iconMarkup } from '~/features/shared/model/icon-markup'
 import { PageHeader } from '~/features/shared/components/PageHeader'
 
 export function LoginPage() {
     const navigate = useNavigate()
     const { setAuthenticatedStaff } = useStaffAuth()
-    const [passwordVisible, setPasswordVisible] = useState(false)
     const {
         step,
         userId,
@@ -32,13 +25,7 @@ export function LoginPage() {
         resetPasswordStep,
     } = useStaffLogin()
 
-    async function handlePasswordSubmit(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault()
-        await submitPassword()
-    }
-
-    async function handleOtpSubmit(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault()
+    async function handleOtpSubmit() {
         const authenticatedStaff = await submitOtp()
         if (!authenticatedStaff) return
         setAuthenticatedStaff(authenticatedStaff)
@@ -48,115 +35,45 @@ export function LoginPage() {
     return (
         <div className="grid min-h-dvh place-items-center bg-admin-canvas px-4 py-10">
             <main className="w-full max-w-[420px]">
-                <div className="mb-4 flex flex-col items-center text-center">
-                    <img
-                        src="/brand/logo-mark-white.png"
-                        alt=""
-                        className="size-24 object-contain"
+                <AppCard className="rounded-m3-xl p-8 [--mtrl-sys-shape-corner-medium:28px]">
+                    <div className="mb-4 flex flex-col items-center text-center">
+                        <img
+                            src="/brand/logo-mark-white.png"
+                            alt=""
+                            className="size-20 object-contain"
+                        />
+                        <p className="mt-1 text-lg font-black tracking-wide">まるはちステージ</p>
+                    </div>
+                    <PageHeader
+                        align="center"
+                        title="管理ログイン"
+                        description={
+                            step === 'password'
+                                ? 'ユーザーIDとパスワードを入力してください。'
+                                : 'メールで受け取った6桁の認証コードを入力してください。'
+                        }
                     />
-                    <p className="mt-1 text-lg font-black tracking-wide">まるはちステージ</p>
-                </div>
-                <PageHeader
-                    align="center"
-                    title="管理ログイン"
-                    description={
-                        step === 'password'
-                            ? 'ユーザーIDとパスワードを入力してください。'
-                            : 'メールで受け取った6桁の認証コードを入力してください。'
-                    }
-                />
-                <AppCard>
                     {step === 'password' ? (
-                        <form className="grid gap-5" onSubmit={handlePasswordSubmit}>
-                            <TextField
-                                label="ユーザーID"
-                                value={userId}
-                                onChange={setUserId}
-                                required
-                                autoComplete="username"
-                            />
-                            <TextField
-                                label="パスワード"
-                                type={passwordVisible ? 'text' : 'password'}
-                                value={password}
-                                onChange={setPassword}
-                                required
-                                autoComplete="current-password"
-                                trailingIcon={iconMarkup(
-                                    passwordVisible ? visibilityOffIcon : visibilityIcon,
-                                )}
-                                trailingIconLabel={
-                                    passwordVisible ? 'パスワードを隠す' : 'パスワードを表示する'
-                                }
-                                onTrailing={() => setPasswordVisible((value) => !value)}
-                            />
-                            <button type="submit" hidden disabled={submitting} />
-                            <div className="mt-2">
-                                <Button
-                                    type="submit"
-                                    variant="filled"
-                                    size="l"
-                                    className="w-full justify-center"
-                                    disabled={submitting}
-                                >
-                                    {submitting ? '確認中…' : 'ログイン'}
-                                </Button>
-                            </div>
-                        </form>
+                        <PasswordLoginForm
+                            userId={userId}
+                            onUserIdChange={setUserId}
+                            password={password}
+                            onPasswordChange={setPassword}
+                            submitting={submitting}
+                            error={error}
+                            onSubmit={submitPassword}
+                        />
                     ) : (
-                        <form className="grid gap-5" onSubmit={handleOtpSubmit}>
-                            <TextField
-                                label="認証コード"
-                                value={code}
-                                onChange={(value) => setCode(value.replace(/\D/g, ''))}
-                                required
-                                inputMode="numeric"
-                                autoComplete="one-time-code"
-                                pattern="[0-9]{6}"
-                                maxLength={6}
-                            />
-                            <button type="submit" hidden disabled={submitting} />
-                            <div className="mt-2">
-                                <Button
-                                    type="submit"
-                                    variant="filled"
-                                    size="l"
-                                    className="w-full justify-center"
-                                    disabled={submitting}
-                                >
-                                    {submitting ? '確認中…' : 'ログイン'}
-                                </Button>
-                            </div>
-                            <div className="grid gap-2">
-                                <Button
-                                    type="button"
-                                    variant="tonal"
-                                    className="w-full justify-center"
-                                    disabled={submitting}
-                                    onClick={() => void resendCode()}
-                                >
-                                    認証コードを再送
-                                </Button>
-                                <Button
-                                    type="button"
-                                    variant="text"
-                                    className="w-full justify-center"
-                                    onClick={resetPasswordStep}
-                                >
-                                    別のユーザーIDでログイン
-                                </Button>
-                            </div>
-                        </form>
-                    )}
-                    {message && (
-                        <p role="status" className="mt-4 text-sm font-bold text-admin-success">
-                            {message}
-                        </p>
-                    )}
-                    {error && (
-                        <p role="alert" className="mt-4 text-sm font-bold text-admin-danger">
-                            {error}
-                        </p>
+                        <OtpLoginForm
+                            code={code}
+                            onCodeChange={(value) => setCode(value.replace(/\D/g, ''))}
+                            submitting={submitting}
+                            error={error}
+                            message={message}
+                            onSubmit={handleOtpSubmit}
+                            onResend={() => void resendCode()}
+                            onReset={resetPasswordStep}
+                        />
                     )}
                 </AppCard>
             </main>

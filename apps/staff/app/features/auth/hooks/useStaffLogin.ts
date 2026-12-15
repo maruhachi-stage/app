@@ -82,7 +82,14 @@ export function useStaffLogin() {
 }
 
 function toMessage(cause: unknown): string {
-    return cause instanceof ApiError
-        ? cause.message
-        : '通信に失敗しました。時間をおいて再度お試しください。'
+    if (!(cause instanceof ApiError)) {
+        return '通信に失敗しました。時間をおいて再度お試しください。'
+    }
+    if (cause.code === 'UNAUTHORIZED') return 'ユーザーIDまたはパスワードが正しくありません'
+    if (cause.code === 'OTP_INVALID') return '認証コードが正しくありません'
+    if (cause.code === 'OTP_ATTEMPTS_EXCEEDED') {
+        return '試行回数が上限に達しました。時間をおいて再度お試しください'
+    }
+    if (cause.status === 400) return '入力内容を確認してください'
+    return cause.message
 }

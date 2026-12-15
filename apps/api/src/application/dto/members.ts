@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 export const createMemberRequestSchema = z.object({
-  email: z.string().email().max(254),
+  email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
   name: z.string().max(100).optional(),
 })
 

@@ -14,7 +14,7 @@
 
 import { and, asc, eq, gt, lt } from 'drizzle-orm'
 import type { Database } from '#infrastructure/database/database.js'
-import { schedules, screenings, screens } from '#infrastructure/database/schema.js'
+import { performances, screens, stages as stageTable } from '#infrastructure/database/schema.js'
 import { jstDateUtcRange } from '#lib/jst-date-range.js'
 
 // ─── 定数 ──────────────────────────────────────────────────────────────────
@@ -61,14 +61,14 @@ function jstMinToUtcDate(baseDate: Date, jstMin: number): Date {
 function findBooked(db: Database, screenId: number, jstDateStr: string) {
   const { start, end } = jstDateUtcRange(jstDateStr)
   return db
-    .select({ type: screenings.type, startsAt: schedules.startsAt, endsAt: schedules.endsAt })
-    .from(schedules)
-    .innerJoin(screenings, eq(schedules.screeningId, screenings.id))
+    .select({ type: stageTable.kind, startsAt: performances.startsAt, endsAt: performances.endsAt })
+    .from(performances)
+    .innerJoin(stageTable, eq(performances.stageId, stageTable.id))
     .where(
       and(
-        eq(schedules.screenId, screenId),
-        lt(schedules.startsAt, end),
-        gt(schedules.endsAt, start),
+        eq(performances.screenId, screenId),
+        lt(performances.startsAt, end),
+        gt(performances.endsAt, start),
       ),
     )
 }
@@ -127,8 +127,8 @@ async function seedMovieSchedules(
         continue
       }
 
-      await db.insert(schedules).values({
-        screeningId: movie.id,
+      await db.insert(performances).values({
+        stageId: movie.id,
         screenId: screen.id,
         startsAt,
         endsAt,
@@ -179,9 +179,9 @@ async function seedStageSchedules(
     const startsAt = jstMinToUtcDate(targetDate, startMin)
     const endsAt = jstMinToUtcDate(targetDate, endMin)
     const booked = await findBooked(db, screen.id, jstDateStr)
-    if (!booked.some((slot) => slot.type === 'stage') && !findConflict(booked, startsAt, endsAt)) {
-      await db.insert(schedules).values({
-        screeningId: stage.id,
+    if (!booked.some((slot) => slot.type === 'play') && !findConflict(booked, startsAt, endsAt)) {
+      await db.insert(performances).values({
+        stageId: stage.id,
         screenId: screen.id,
         startsAt,
         endsAt,
@@ -232,8 +232,8 @@ async function seedEventSchedules(
     return 0
   }
 
-  await db.insert(schedules).values({
-    screeningId: event.id,
+  await db.insert(performances).values({
+    stageId: event.id,
     screenId: screen.id,
     startsAt,
     endsAt,
@@ -248,10 +248,10 @@ export async function seedSchedules(db: Database): Promise<void> {
   try {
     // now_showing の上映アイテムを種別ごとに取得
     const allRows = await db
-      .select({ id: screenings.id, type: screenings.type, durationMin: screenings.durationMin })
-      .from(screenings)
-      .where(eq(screenings.status, 'now_showing'))
-      .orderBy(asc(screenings.id))
+      .select({ id: stageTable.id, type: stageTable.kind, durationMin: stageTable.durationMin })
+      .from(stageTable)
+      .where(eq(stageTable.status, 'now_showing'))
+      .orderBy(asc(stageTable.id))
     if (allRows.length === 0) {
       console.log('[seedSchedules] now_showingの上映アイテムがないためスキップ')
       return
@@ -261,7 +261,7 @@ export async function seedSchedules(db: Database): Promise<void> {
       .filter((r) => r.type === 'movie')
       .map((r) => ({ id: r.id, duration_min: r.durationMin }))
     const stages = allRows
-      .filter((r) => r.type === 'stage')
+      .filter((r) => r.type === 'play')
       .map((r) => ({ id: r.id, duration_min: r.durationMin }))
     const events = allRows
       .filter((r) => r.type === 'event')

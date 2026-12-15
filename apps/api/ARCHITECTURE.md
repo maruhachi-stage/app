@@ -109,8 +109,8 @@ DI → Application / Infrastructure
 ### Cloudflare固有の制約
 
 - `db`は`createContainer(env)`でリクエストごとの`env.DB`から生成し、各Repositoryはconstructorで受け取る（モジュールスコープのDB接続を持たない）。
-- D1には対話型transactionがないため、Reservationの確定とPOS会計は`db.batch()`（原子的）と一意制約で直列化する。座席は`reservation_seats(schedule_id, seat_id)`の一意制約で二重予約を拒否する。
-- セッションはD1の`sessions`テーブルへ保存する。isolateのメモリはリクエストをまたいで保証されない。
+- D1には対話型transactionがないため、Reservationの確定は`db.batch()`（原子的）と一意制約で直列化する。座席は`reservation_seats(performance_id, seat_id)`の、`released_at`が null の行だけに効く一意制約で二重予約を拒否する。キャンセルや期限切れの席は行を消さず`released_at`を記録して履歴に残す。
+- 会員のセッションはD1の`member_sessions`テーブルへ、トークンのハッシュとして保存する（スタッフの`staff_sessions`と同じ形）。isolateのメモリはリクエストをまたいで保証されない。
 - 画像は非公開のR2バケットへ置き、Workerの`GET /images/*`だけが配信する。R2の公開URLは使わない。
 - APIが返す画像URLは`/images/<filename>`の相対パスとする。フロントは同一オリジンのまま配信でき、ローカル（MiniflareのR2）と本番（R2）で同じコードが動く。
 - スケジュールの自動生成は`src/worker.ts`の`scheduled`ハンドラ（Cron Triggers、15:00 UTC = 0:00 JST）から実行する。

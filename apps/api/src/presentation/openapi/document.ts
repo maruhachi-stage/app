@@ -81,8 +81,6 @@ export const openApiDocument = {
     { name: 'Stages', description: '舞台・イベント' },
     { name: 'Reservations', description: '予約' },
     { name: 'Screens', description: 'スクリーン' },
-    { name: 'Products', description: '商品' },
-    { name: 'POS', description: 'POS' },
     { name: 'Staff', description: 'スタッフ認証・スタッフ画面' },
     { name: 'Config', description: '設定' },
   ],

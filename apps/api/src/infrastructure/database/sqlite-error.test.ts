@@ -10,7 +10,7 @@ const scheduleId = 9001
 
 const seat = (reservationId: number, seatId: number) => ({
   reservationId,
-  scheduleId,
+  performanceId: scheduleId,
   seatId,
   ticketType: 'general' as const,
   price: 0,
@@ -28,7 +28,7 @@ async function confirmedReservation(id: number, code: string) {
   await db.insert(reservations).values({
     id,
     reservationCode: code,
-    scheduleId,
+    performanceId: scheduleId,
     status: 'confirmed',
     totalPrice: 0,
   })

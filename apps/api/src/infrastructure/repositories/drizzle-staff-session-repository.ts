@@ -1,7 +1,7 @@
 import { and, eq, gt, isNull } from 'drizzle-orm'
 import type { Database } from '#infrastructure/database/database.js'
 import { staffAccounts, staffSessions } from '#infrastructure/database/schema.js'
-import type { StaffSessionContext } from '#domain/entities/staff-account.js'
+import { getStaffRoleId, type StaffSessionContext } from '#domain/entities/staff-account.js'
 import type { StaffSessionRepository } from '#domain/interfaces/repositories/staff-session-repository.js'
 
 export class DrizzleStaffSessionRepository implements StaffSessionRepository {
@@ -21,8 +21,8 @@ export class DrizzleStaffSessionRepository implements StaffSessionRepository {
     const [row] = await this.db
       .select({
         id: staffAccounts.id,
-        roleId: staffAccounts.roleId,
-        userId: staffAccounts.userId,
+        role: staffAccounts.role,
+        loginId: staffAccounts.loginId,
         sessionId: staffSessions.id,
       })
       .from(staffSessions)
@@ -37,7 +37,7 @@ export class DrizzleStaffSessionRepository implements StaffSessionRepository {
       )
       .limit(1)
     if (!row) return null
-    return { staffId: row.id, roleId: row.roleId, userId: row.userId }
+    return { staffId: row.id, roleId: getStaffRoleId(row.role), userId: row.loginId }
   }
 
   async revokeByTokenHash(tokenHash: string, revokedAt: Date): Promise<void> {

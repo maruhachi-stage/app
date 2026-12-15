@@ -23,8 +23,6 @@ import { MovieController } from '#presentation/controllers/movie-controller.js'
 import { StageController } from '#presentation/controllers/stage-controller.js'
 import { ScreenController } from '#presentation/controllers/screen-controller.js'
 import { ConfigController } from '#presentation/controllers/config-controller.js'
-import { ProductController } from '#presentation/controllers/product-controller.js'
-import { PosController } from '#presentation/controllers/pos-controller.js'
 import { StaffAuthController } from '#presentation/controllers/staff-auth-controller.js'
 import { StaffOverviewController } from '#presentation/controllers/staff-overview-controller.js'
 import { StaffAuthService } from '#application/services/staff-auth-service.js'
@@ -41,10 +39,6 @@ import { PlaintextPasswordHasher } from '#infrastructure/adapters/plaintext-pass
 import { SecureTokenGenerator } from '#infrastructure/adapters/secure-token-generator.js'
 import { STAFF_SESSION_CONFIG } from '#lib/constants.js'
 import { ConfigService } from '#application/services/config-service.js'
-import { DrizzleProductRepository } from '#infrastructure/repositories/drizzle-product-repository.js'
-import { DrizzlePosRepository } from '#infrastructure/repositories/drizzle-pos-repository.js'
-import { ProductService } from '#application/services/product-service.js'
-import { PosService } from '#application/services/pos-service.js'
 import { DrizzleReservationRepository } from '#infrastructure/repositories/drizzle-reservation-repository.js'
 import { ReservationService } from '#application/services/reservation-service.js'
 import { ReservationController } from '#presentation/controllers/reservation-controller.js'
@@ -94,7 +88,7 @@ export function createContainer(env: Env) {
     staffAuthService,
     /** Same transport instance the controllers use, so flows never rebuild it. */
     emailSender,
-    sessionManager: new DrizzleSessionManager(db),
+    sessionManager: new DrizzleSessionManager(db, new SecureTokenGenerator()),
     imageStorage: new R2ImageStorage(env.IMAGES),
     movieController: new MovieController(new MovieService(new DrizzleMovieRepository(db))),
     stageController: new StageController(new StageQueryService(new DrizzleStageRepository(db))),
@@ -128,8 +122,6 @@ export function createContainer(env: Env) {
       new StaffStageService(new DrizzleStaffStageRepository(db)),
     ),
     configController: new ConfigController(new ConfigService()),
-    productController: new ProductController(new ProductService(new DrizzleProductRepository(db))),
-    posController: new PosController(new PosService(new DrizzlePosRepository(db))),
     reservationController: new ReservationController(
       new ReservationService(new DrizzleReservationRepository(db)),
       checkRateLimit,

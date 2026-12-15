@@ -17,5 +17,5 @@ const startsAt = Date.UTC(2027, 0, 2, 1, 0, 0)
 const endsAt = startsAt + 2 * 60 * 60 * 1000
 
 await env.DB.exec(
-  `INSERT INTO schedules (id, screening_id, screen_id, starts_at, ends_at, is_public) VALUES (${scheduleId}, 1, 1, ${startsAt}, ${endsAt}, 1)`,
+  `INSERT INTO performances (id, stage_id, screen_id, starts_at, ends_at, is_public) VALUES (${scheduleId}, 1, 1, ${startsAt}, ${endsAt}, 1)`,
 )

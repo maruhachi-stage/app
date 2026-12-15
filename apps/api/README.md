@@ -30,7 +30,7 @@ npm run dev
 - `npm run db:seed:dev-staff`: ローカルD1にだけ開発用スタッフ（`admin` / `password`、管理者）を作成・リセット。`d1/seed.sql` には含めない（seed は本番にも投入されるため）
 - `npm run db:bootstrap-staff`: 初期スタッフアカウントのINSERT文を出力
 
-スタッフのパスワードは、本番を含むすべての環境で `staff_accounts.password_hash` に平文で保存します（開発中のログインを楽にするため）。ログインIDは `user_id` です。変更前に作ったアカウントはハッシュのままで、これまでのパスワードでログインできます。
+スタッフのパスワードは、本番を含むすべての環境で `staff_accounts.password_hash` に平文で保存します（開発中のログインを楽にするため）。ログインIDは `login_id` です。変更前に作ったアカウントはハッシュのままで、これまでのパスワードでログインできます。
 
 - `npm run db:check`: migration journalを確認
 

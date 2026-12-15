@@ -6,13 +6,14 @@ import {
   images,
   reservationSeats,
   reservations,
-  schedules,
+  performances,
   screenSeatLayouts,
-  screenings,
+  stages,
   screens,
   seats,
 } from '#infrastructure/database/schema.js'
 import { AppError } from '#domain/errors/appError.js'
+import { apiStageType } from './stage-columns.js'
 import type {
   ReservationRepository,
   ReservationDetail,
@@ -49,16 +50,16 @@ export class DrizzleReservationRepository implements ReservationRepository {
   async findPublicSchedule(id: number) {
     const [row] = await this.db
       .select({
-        screenId: schedules.screenId,
-        title: screenings.title,
-        startsAt: schedules.startsAt,
-        endsAt: schedules.endsAt,
+        screenId: performances.screenId,
+        title: stages.title,
+        startsAt: performances.startsAt,
+        endsAt: performances.endsAt,
         screenName: screens.name,
       })
-      .from(schedules)
-      .innerJoin(screenings, eq(screenings.id, schedules.screeningId))
-      .innerJoin(screens, eq(screens.id, schedules.screenId))
-      .where(and(eq(schedules.id, id), eq(schedules.isPublic, true)))
+      .from(performances)
+      .innerJoin(stages, eq(stages.id, performances.stageId))
+      .innerJoin(screens, eq(screens.id, performances.screenId))
+      .where(and(eq(performances.id, id), eq(performances.isPublic, true)))
     return row
       ? {
           screenId: row.screenId,
@@ -110,7 +111,7 @@ export class DrizzleReservationRepository implements ReservationRepository {
       .from(seats)
       .leftJoin(
         reservationSeats,
-        and(eq(reservationSeats.scheduleId, scheduleId), eq(reservationSeats.seatId, seats.id)),
+        and(eq(reservationSeats.performanceId, scheduleId), eq(reservationSeats.seatId, seats.id)),
       )
       .leftJoin(
         reservations,
@@ -169,18 +170,18 @@ export class DrizzleReservationRepository implements ReservationRepository {
         bookingType: reservations.bookingType,
         customerEmail: reservations.customerEmail,
         totalPrice: reservations.totalPrice,
-        screeningTitle: screenings.title,
+        screeningTitle: stages.title,
         thumbnailUrl: images.storageKey,
-        screeningType: screenings.type,
-        startsAt: schedules.startsAt,
-        endsAt: schedules.endsAt,
+        screeningType: apiStageType,
+        startsAt: performances.startsAt,
+        endsAt: performances.endsAt,
         screenName: screens.name,
       })
       .from(reservations)
-      .innerJoin(schedules, eq(schedules.id, reservations.scheduleId))
-      .innerJoin(screenings, eq(screenings.id, schedules.screeningId))
-      .innerJoin(screens, eq(screens.id, schedules.screenId))
-      .leftJoin(images, eq(images.id, screenings.posterImageId))
+      .innerJoin(performances, eq(performances.id, reservations.performanceId))
+      .innerJoin(stages, eq(stages.id, performances.stageId))
+      .innerJoin(screens, eq(screens.id, performances.screenId))
+      .leftJoin(images, eq(images.id, stages.posterImageId))
       .where(eq(reservations.reservationCode, code))
     if (!row) return null
     const seatRows = await this.db
@@ -219,10 +220,10 @@ export class DrizzleReservationRepository implements ReservationRepository {
         bookingType: reservations.bookingType,
         customerEmail: reservations.customerEmail,
         status: reservations.status,
-        startsAt: schedules.startsAt,
+        startsAt: performances.startsAt,
       })
       .from(reservations)
-      .innerJoin(schedules, eq(schedules.id, reservations.scheduleId))
+      .innerJoin(performances, eq(performances.id, reservations.performanceId))
       .where(eq(reservations.reservationCode, code))
     return row
       ? {
@@ -239,7 +240,7 @@ export class DrizzleReservationRepository implements ReservationRepository {
 
   async cancel(id: number) {
     // Releasing the seat rows keeps them bookable again, which the unique index
-    // on (schedule_id, seat_id) otherwise forbids.
+    // on (performance_id, seat_id) otherwise forbids.
     await this.db.batch([
       this.db.update(reservations).set({ status: 'cancelled' }).where(eq(reservations.id, id)),
       this.db.delete(reservationSeats).where(eq(reservationSeats.reservationId, id)),
@@ -254,7 +255,7 @@ export class DrizzleReservationRepository implements ReservationRepository {
       .insert(reservations)
       .values({
         reservationCode: code,
-        scheduleId,
+        performanceId: scheduleId,
         status: 'pending',
         expiresAt,
         totalPrice: 0,
@@ -268,7 +269,7 @@ export class DrizzleReservationRepository implements ReservationRepository {
         await this.db.insert(reservationSeats).values(
           ids.map((seatId) => ({
             reservationId: inserted.id,
-            scheduleId,
+            performanceId: scheduleId,
             seatId,
             ticketType: 'general' as const,
             price: 0,
@@ -301,7 +302,7 @@ export class DrizzleReservationRepository implements ReservationRepository {
     const seatRows = (reservationId: number) =>
       input.tickets.map((ticket) => ({
         reservationId,
-        scheduleId: input.scheduleId,
+        performanceId: input.scheduleId,
         seatId: ticket.seatId,
         ticketType: ticket.ticketType,
         price: ticketPrices[ticket.ticketType],
@@ -315,7 +316,7 @@ export class DrizzleReservationRepository implements ReservationRepository {
           and(
             eq(reservations.reservationCode, input.reservationCode),
             eq(reservations.status, 'pending'),
-            eq(reservations.scheduleId, input.scheduleId),
+            eq(reservations.performanceId, input.scheduleId),
             gt(reservations.expiresAt, now),
           ),
         )
@@ -356,7 +357,7 @@ export class DrizzleReservationRepository implements ReservationRepository {
       .insert(reservations)
       .values({
         reservationCode,
-        scheduleId: input.scheduleId,
+        performanceId: input.scheduleId,
         memberId: input.memberId,
         bookingType: input.bookingType,
         customerName: null,
@@ -403,14 +404,14 @@ export class DrizzleReservationRepository implements ReservationRepository {
       .delete(reservationSeats)
       .where(
         and(
-          eq(reservationSeats.scheduleId, scheduleId),
+          eq(reservationSeats.performanceId, scheduleId),
           inArray(reservationSeats.seatId, ids),
           inArray(reservationSeats.reservationId, inactiveReservations),
         ),
       )
 
     const conditions = [
-      eq(reservationSeats.scheduleId, scheduleId),
+      eq(reservationSeats.performanceId, scheduleId),
       inArray(reservationSeats.seatId, ids),
       or(
         eq(reservations.status, 'confirmed'),

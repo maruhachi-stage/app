@@ -1,7 +1,9 @@
 import { sql } from 'drizzle-orm'
 import {
   check,
+  foreignKey,
   index,
+  primaryKey,
   integer,
   real,
   sqliteTable,
@@ -15,8 +17,20 @@ const updatedTimestamp = (name: string) => timestamp(name).$onUpdateFn(() => new
 
 export const otpPurposeValues = ['login', 'register'] as const
 export const screenSizeValues = ['large', 'medium', 'small'] as const
-export const screeningTypeValues = ['movie', 'stage', 'event'] as const
-export const screeningStatusValues = ['now_showing', 'coming_soon'] as const
+export const stageKindValues = ['movie', 'play', 'event'] as const
+export const stageStatusValues = ['now_showing', 'coming_soon'] as const
+export const partyKindValues = ['person', 'organization'] as const
+export const stageCreditRoleValues = [
+  'director',
+  'playwright',
+  'screenwriter',
+  'cast',
+  'company',
+  'sponsor',
+  'organizer',
+  'other',
+] as const
+export const movieRatingValues = ['G', 'PG12', 'R15+', 'R18+'] as const
 export const reservationBookingTypeValues = ['member', 'guest'] as const
 export const reservationStatusValues = ['pending', 'confirmed', 'cancelled'] as const
 export const ticketTypeValues = ['general', 'university', 'highschool', 'child'] as const
@@ -186,17 +200,16 @@ export const images = sqliteTable(
   ],
 )
 
-export const screenings = sqliteTable(
-  'screenings',
+/** 作品（映画・演劇・イベント）の共通項目。種別ごとの項目は `*_details` に持つ。 */
+export const stages = sqliteTable(
+  'stages',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
-    type: text('type', { enum: screeningTypeValues }).notNull(),
+    kind: text('kind', { enum: stageKindValues }).notNull(),
     title: text('title').notNull(),
     description: text('description').notNull(),
     durationMin: integer('duration_min').notNull(),
-    status: text('status', { enum: screeningStatusValues }).notNull(),
-    playwright: text('playwright'),
-    director: text('director'),
+    status: text('status', { enum: stageStatusValues }).notNull(),
     posterImageId: integer('poster_image_id').references(() => images.id, {
       onDelete: 'set null',
     }),
@@ -204,19 +217,152 @@ export const screenings = sqliteTable(
     updatedAt: updatedTimestamp('updated_at'),
   },
   (table) => [
-    index('idx_screenings_title').on(table.title),
-    index('idx_screenings_type').on(table.type),
-    index('idx_screenings_status').on(table.status),
+    /** 種別ごとの詳細テーブルが (id, kind) で参照し、種別の食い違いを防ぐ。 */
+    uniqueIndex('uq_stages_id_kind').on(table.id, table.kind),
+    index('idx_stages_title').on(table.title),
+    index('idx_stages_kind').on(table.kind),
+    index('idx_stages_status').on(table.status),
   ],
 )
 
-export const schedules = sqliteTable(
-  'schedules',
+export const movieDetails = sqliteTable(
+  'movie_details',
+  {
+    stageId: integer('stage_id').primaryKey(),
+    kind: text('kind', { enum: ['movie'] })
+      .notNull()
+      .default('movie'),
+    originalTitle: text('original_title'),
+    rating: text('rating', { enum: movieRatingValues }),
+    releaseDate: integer('release_date', { mode: 'timestamp_ms' }),
+    country: text('country'),
+    productionYear: integer('production_year'),
+    distributor: text('distributor'),
+    genre: text('genre'),
+    format: text('format'),
+    audio: text('audio'),
+    copyright: text('copyright'),
+    trailerUrl: text('trailer_url'),
+    officialUrl: text('official_url'),
+    createdAt: timestamp('created_at'),
+    updatedAt: updatedTimestamp('updated_at'),
+  },
+  (table) => [
+    foreignKey({
+      name: 'fk_movie_details_stage',
+      columns: [table.stageId, table.kind],
+      foreignColumns: [stages.id, stages.kind],
+    }).onDelete('cascade'),
+    check('ck_movie_details_kind', sql`${table.kind} = 'movie'`),
+    check(
+      'ck_movie_details_rating',
+      sql`${table.rating} IS NULL OR ${table.rating} IN ('G', 'PG12', 'R15+', 'R18+')`,
+    ),
+  ],
+)
+
+export const playDetails = sqliteTable(
+  'play_details',
+  {
+    stageId: integer('stage_id').primaryKey(),
+    kind: text('kind', { enum: ['play'] })
+      .notNull()
+      .default('play'),
+    genre: text('genre'),
+    actCount: integer('act_count'),
+    intermissionMin: integer('intermission_min'),
+    minAge: integer('min_age'),
+    hasLateEntry: integer('has_late_entry', { mode: 'boolean' }),
+    language: text('language'),
+    officialUrl: text('official_url'),
+    createdAt: timestamp('created_at'),
+    updatedAt: updatedTimestamp('updated_at'),
+  },
+  (table) => [
+    foreignKey({
+      name: 'fk_play_details_stage',
+      columns: [table.stageId, table.kind],
+      foreignColumns: [stages.id, stages.kind],
+    }).onDelete('cascade'),
+    check('ck_play_details_kind', sql`${table.kind} = 'play'`),
+  ],
+)
+
+export const eventDetails = sqliteTable(
+  'event_details',
+  {
+    stageId: integer('stage_id').primaryKey(),
+    kind: text('kind', { enum: ['event'] })
+      .notNull()
+      .default('event'),
+    eventType: text('event_type'),
+    isLiveStreaming: integer('is_live_streaming', { mode: 'boolean' }).notNull().default(false),
+    minAge: integer('min_age'),
+    admissionNote: text('admission_note'),
+    officialUrl: text('official_url'),
+    createdAt: timestamp('created_at'),
+    updatedAt: updatedTimestamp('updated_at'),
+  },
+  (table) => [
+    foreignKey({
+      name: 'fk_event_details_stage',
+      columns: [table.stageId, table.kind],
+      foreignColumns: [stages.id, stages.kind],
+    }).onDelete('cascade'),
+    check('ck_event_details_kind', sql`${table.kind} = 'event'`),
+  ],
+)
+
+/** 作品に関わる人や団体。同じ人・団体を複数の作品から参照する。 */
+export const parties = sqliteTable(
+  'parties',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
-    screeningId: integer('screening_id')
+    kind: text('kind', { enum: partyKindValues }).notNull(),
+    name: text('name').notNull(),
+    nameKana: text('name_kana'),
+    imageId: integer('image_id').references(() => images.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at'),
+    updatedAt: updatedTimestamp('updated_at'),
+  },
+  (table) => [
+    index('idx_parties_name').on(table.name),
+    check('ck_parties_kind', sql`${table.kind} IN ('person', 'organization')`),
+  ],
+)
+
+/** 監督・出演・脚本・劇団・後援・主催など、作品と関係者の結びつき。 */
+export const stageCredits = sqliteTable(
+  'stage_credits',
+  {
+    stageId: integer('stage_id')
       .notNull()
-      .references(() => screenings.id, { onDelete: 'restrict' }),
+      .references(() => stages.id, { onDelete: 'cascade' }),
+    partyId: integer('party_id')
+      .notNull()
+      .references(() => parties.id, { onDelete: 'restrict' }),
+    role: text('role', { enum: stageCreditRoleValues }).notNull(),
+    characterName: text('character_name'),
+    displayOrder: integer('display_order').notNull().default(0),
+  },
+  (table) => [
+    primaryKey({ columns: [table.stageId, table.partyId, table.role] }),
+    index('idx_stage_credits_party').on(table.partyId),
+    check(
+      'ck_stage_credits_role',
+      sql`${table.role} IN ('director', 'playwright', 'screenwriter', 'cast', 'company', 'sponsor', 'organizer', 'other')`,
+    ),
+  ],
+)
+
+/** 公演回。作品をどのスクリーンでいつ上映・上演するか。 */
+export const performances = sqliteTable(
+  'performances',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    stageId: integer('stage_id')
+      .notNull()
+      .references(() => stages.id, { onDelete: 'restrict' }),
     screenId: integer('screen_id')
       .notNull()
       .references(() => screens.id, { onDelete: 'restrict' }),
@@ -226,7 +372,10 @@ export const schedules = sqliteTable(
     createdAt: timestamp('created_at'),
     updatedAt: updatedTimestamp('updated_at'),
   },
-  (table) => [index('idx_schedules_starts_at').on(table.startsAt)],
+  (table) => [
+    index('idx_performances_starts_at').on(table.startsAt),
+    index('idx_performances_screen_starts').on(table.screenId, table.startsAt),
+  ],
 )
 
 export const screenSeatLayouts = sqliteTable(
@@ -277,9 +426,9 @@ export const reservations = sqliteTable(
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
     reservationCode: text('reservation_code').notNull(),
-    scheduleId: integer('schedule_id')
+    performanceId: integer('performance_id')
       .notNull()
-      .references(() => schedules.id, { onDelete: 'restrict' }),
+      .references(() => performances.id, { onDelete: 'restrict' }),
     memberId: integer('member_id').references(() => members.id, { onDelete: 'restrict' }),
     bookingType: text('booking_type', { enum: reservationBookingTypeValues })
       .notNull()
@@ -295,6 +444,7 @@ export const reservations = sqliteTable(
   (table) => [
     uniqueIndex('uq_reservation_code').on(table.reservationCode),
     index('idx_reservations_member').on(table.memberId, table.createdAt),
+    index('idx_reservations_performance').on(table.performanceId),
   ],
 )
 
@@ -305,9 +455,9 @@ export const reservationSeats = sqliteTable(
     reservationId: integer('reservation_id')
       .notNull()
       .references(() => reservations.id, { onDelete: 'cascade' }),
-    scheduleId: integer('schedule_id')
+    performanceId: integer('performance_id')
       .notNull()
-      .references(() => schedules.id, { onDelete: 'restrict' }),
+      .references(() => performances.id, { onDelete: 'restrict' }),
     seatId: integer('seat_id')
       .notNull()
       .references(() => seats.id, { onDelete: 'restrict' }),
@@ -315,5 +465,5 @@ export const reservationSeats = sqliteTable(
     price: integer('price').notNull(),
     createdAt: timestamp('created_at'),
   },
-  (table) => [uniqueIndex('uq_rs_schedule_seat').on(table.scheduleId, table.seatId)],
+  (table) => [uniqueIndex('uq_rs_performance_seat').on(table.performanceId, table.seatId)],
 )

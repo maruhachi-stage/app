@@ -14,7 +14,7 @@
 
 import { and, asc, eq, gte, lt } from 'drizzle-orm'
 import type { Database } from '#infrastructure/database/database.js'
-import { schedules, screenings, screens } from '#infrastructure/database/schema.js'
+import { performances, screens, stages as stageTable } from '#infrastructure/database/schema.js'
 import { jstDateUtcRange } from '#lib/jst-date-range.js'
 
 // ─── 定数 ──────────────────────────────────────────────────────────────────
@@ -60,14 +60,14 @@ function jstMinToUtcDate(baseDate: Date, jstMin: number): Date {
 async function hasSchedule(db: Database, screenId: number, jstDateStr: string): Promise<boolean> {
   const { start, end } = jstDateUtcRange(jstDateStr)
   const [schedule] = await db
-    .select({ id: schedules.id })
-    .from(schedules)
+    .select({ id: performances.id })
+    .from(performances)
     .where(
       and(
-        eq(schedules.screenId, screenId),
-        eq(schedules.isPublic, true),
-        gte(schedules.startsAt, start),
-        lt(schedules.startsAt, end),
+        eq(performances.screenId, screenId),
+        eq(performances.isPublic, true),
+        gte(performances.startsAt, start),
+        lt(performances.startsAt, end),
       ),
     )
     .limit(1)
@@ -110,8 +110,8 @@ async function seedMovieSchedules(
       const endMin = curMin + movie.duration_min
       if (endMin > HOUR_END * 60) break
 
-      await db.insert(schedules).values({
-        screeningId: movie.id,
+      await db.insert(performances).values({
+        stageId: movie.id,
         screenId: screen.id,
         startsAt: jstMinToUtcDate(targetDate, curMin),
         endsAt: jstMinToUtcDate(targetDate, endMin),
@@ -161,22 +161,22 @@ async function seedStageSchedules(
   if (endMin <= HOUR_END * 60) {
     // この時間帯にスケジュールが既にあるか確認（映画と別チェック）
     const [existingStageSchedule] = await db
-      .select({ id: schedules.id })
-      .from(schedules)
-      .innerJoin(screenings, eq(schedules.screeningId, screenings.id))
+      .select({ id: performances.id })
+      .from(performances)
+      .innerJoin(stageTable, eq(performances.stageId, stageTable.id))
       .where(
         and(
-          eq(schedules.screenId, screen.id),
-          eq(schedules.isPublic, true),
-          eq(screenings.type, 'stage'),
-          gte(schedules.startsAt, jstDateUtcRange(jstDateStr).start),
-          lt(schedules.startsAt, jstDateUtcRange(jstDateStr).end),
+          eq(performances.screenId, screen.id),
+          eq(performances.isPublic, true),
+          eq(stageTable.kind, 'play'),
+          gte(performances.startsAt, jstDateUtcRange(jstDateStr).start),
+          lt(performances.startsAt, jstDateUtcRange(jstDateStr).end),
         ),
       )
       .limit(1)
     if (existingStageSchedule === undefined) {
-      await db.insert(schedules).values({
-        screeningId: stage.id,
+      await db.insert(performances).values({
+        stageId: stage.id,
         screenId: screen.id,
         startsAt: jstMinToUtcDate(targetDate, startMin),
         endsAt: jstMinToUtcDate(targetDate, endMin),
@@ -222,23 +222,23 @@ async function seedEventSchedules(
   if (endMin > HOUR_END * 60) return 0
 
   const [existingEventSchedule] = await db
-    .select({ id: schedules.id })
-    .from(schedules)
-    .innerJoin(screenings, eq(schedules.screeningId, screenings.id))
+    .select({ id: performances.id })
+    .from(performances)
+    .innerJoin(stageTable, eq(performances.stageId, stageTable.id))
     .where(
       and(
-        eq(schedules.screenId, screen.id),
-        eq(schedules.isPublic, true),
-        eq(screenings.type, 'event'),
-        gte(schedules.startsAt, jstDateUtcRange(jstDateStr).start),
-        lt(schedules.startsAt, jstDateUtcRange(jstDateStr).end),
+        eq(performances.screenId, screen.id),
+        eq(performances.isPublic, true),
+        eq(stageTable.kind, 'event'),
+        gte(performances.startsAt, jstDateUtcRange(jstDateStr).start),
+        lt(performances.startsAt, jstDateUtcRange(jstDateStr).end),
       ),
     )
     .limit(1)
   if (existingEventSchedule !== undefined) return 0
 
-  await db.insert(schedules).values({
-    screeningId: event.id,
+  await db.insert(performances).values({
+    stageId: event.id,
     screenId: screen.id,
     startsAt: jstMinToUtcDate(targetDate, startMin),
     endsAt: jstMinToUtcDate(targetDate, endMin),
@@ -253,10 +253,10 @@ export async function seedSchedules(db: Database): Promise<void> {
   try {
     // now_showing の上映アイテムを種別ごとに取得
     const allRows = await db
-      .select({ id: screenings.id, type: screenings.type, durationMin: screenings.durationMin })
-      .from(screenings)
-      .where(eq(screenings.status, 'now_showing'))
-      .orderBy(asc(screenings.id))
+      .select({ id: stageTable.id, type: stageTable.kind, durationMin: stageTable.durationMin })
+      .from(stageTable)
+      .where(eq(stageTable.status, 'now_showing'))
+      .orderBy(asc(stageTable.id))
     if (allRows.length === 0) {
       console.log('[seedSchedules] now_showingの上映アイテムがないためスキップ')
       return
@@ -266,7 +266,7 @@ export async function seedSchedules(db: Database): Promise<void> {
       .filter((r) => r.type === 'movie')
       .map((r) => ({ id: r.id, duration_min: r.durationMin }))
     const stages = allRows
-      .filter((r) => r.type === 'stage')
+      .filter((r) => r.type === 'play')
       .map((r) => ({ id: r.id, duration_min: r.durationMin }))
     const events = allRows
       .filter((r) => r.type === 'event')

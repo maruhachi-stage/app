@@ -29,7 +29,7 @@ const statusTone: Record<StageStatus, 'success' | 'warning' | 'default'> = {
 
 /**
  * 種別ごとの詳細項目。配給・キャスト・劇団などは DB にまだ無いため「—」を出す
- * （登録・編集を作るときに API と一緒に足す）。
+ * （編集できるのは監督・脚本・演出だけ。ほかの項目は DB に足すときに一緒に対応する）。
  */
 function infoRows(stage: Stage): { label: string; value: string }[] {
     const value = (text: string | null) => text || EMPTY_VALUE

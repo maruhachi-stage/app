@@ -8,7 +8,6 @@ import { ApiError } from '~/lib/api-client'
 function saveErrorMessage(cause: unknown): string {
     if (cause instanceof ApiError) {
         if (cause.status === 403) return 'この作品を編集する権限がありません'
-        if (cause.status === 404) return '作品が見つかりません。一覧から開き直してください'
         if (cause.status === 400) return '入力内容を確認してください'
     }
     return '保存に失敗しました。時間をおいてもう一度お試しください'
@@ -153,16 +152,16 @@ function StageFields({ stage, status }: { stage: Stage; status: StageUpdate['sta
 function CreditFields({ stage }: { stage: Stage }) {
     if (stage.type === 'event') return null
     const director = (
-        <TextInput name="director" label={stage.type === 'movie' ? '監督' : '演出'}>
-            {stage.director}
-        </TextInput>
+        <TextInput
+            name="director"
+            label={stage.type === 'movie' ? '監督' : '演出'}
+            value={stage.director}
+        />
     )
     if (stage.type === 'movie') return director
     return (
         <div className="grid gap-4 sm:grid-cols-2">
-            <TextInput name="playwright" label="脚本">
-                {stage.playwright}
-            </TextInput>
+            <TextInput name="playwright" label="脚本" value={stage.playwright} />
             {director}
         </div>
     )
@@ -171,15 +170,16 @@ function CreditFields({ stage }: { stage: Stage }) {
 function TextInput({
     name,
     label,
-    children,
+    value,
 }: {
     name: string
     label: string
-    children: string | null
+    /** 初期値。未登録なら空欄 */
+    value: string | null
 }) {
     return (
         <Field label={label}>
-            <input name={name} defaultValue={children ?? ''} maxLength={100} className="input" />
+            <input name={name} defaultValue={value ?? ''} maxLength={100} className="input" />
         </Field>
     )
 }

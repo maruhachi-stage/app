@@ -4,10 +4,11 @@ import { useNavigate, useParams } from 'react-router'
 import { ErrorMessage, LoadingMessage } from '~/components/ui/AsyncState'
 import { useStaffAuth } from '~/features/auth/hooks/useStaffAuth'
 import { can, STAFF_PERMISSIONS } from '~/features/auth/model/staff'
-import { updateStage } from '~/features/stages/api/get-stages'
+import { deletePoster, updateStage, uploadPoster } from '~/features/stages/api/get-stages'
 import { StageEditDialog } from '~/features/stages/components/StageEditDialog'
 import { useStageDetail } from '~/features/stages/hooks/useStageDetail'
 import { parseStageCode, type StageUpdate } from '~/features/stages/model/stage-detail'
+import type { PosterChange } from '~/features/stages/model/stage-edit'
 import { StageDetailPage } from '~/features/stages/pages/StageDetailPage'
 
 const TITLE_SUFFIX = 'マルハチステージ'
@@ -35,8 +36,10 @@ function StageDetailContent({ code }: { code: string }) {
 
     const editable = can(staff, STAFF_PERMISSIONS.contentWrite)
 
-    async function save(stageId: number, input: StageUpdate) {
+    async function save(stageId: number, input: StageUpdate, poster: PosterChange) {
         await updateStage(stageId, input)
+        if (poster.kind === 'replace') await uploadPoster(stageId, poster.file)
+        if (poster.kind === 'remove') await deletePoster(stageId)
         setEditing(false)
         await refresh()
     }
@@ -56,7 +59,7 @@ function StageDetailContent({ code }: { code: string }) {
                     stage={detail.stage}
                     status={detail.registeredStatus}
                     onClose={() => setEditing(false)}
-                    onSave={(input) => save(detail.stage.id, input)}
+                    onSave={(input, poster) => save(detail.stage.id, input, poster)}
                 />
             )}
         </>

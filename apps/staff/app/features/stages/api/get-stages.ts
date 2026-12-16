@@ -46,6 +46,20 @@ export async function updateStage(stageId: number, input: StageUpdate): Promise<
     })
 }
 
+/** ポスターの差し替え。本文は画像ファイルそのもの。 */
+export async function uploadPoster(stageId: number, file: File): Promise<void> {
+    await apiRequest(`${staffApiPaths.stages}/${stageId}/poster`, {
+        method: 'PUT',
+        headers: { 'Content-Type': file.type },
+        body: file,
+    })
+}
+
+/** ポスターを外す。 */
+export async function deletePoster(stageId: number): Promise<void> {
+    await apiRequest(`${staffApiPaths.stages}/${stageId}/poster`, { method: 'DELETE' })
+}
+
 function toStage(response: StageResponse): Stage {
     return {
         id: response.id,

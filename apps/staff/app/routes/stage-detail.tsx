@@ -58,6 +58,7 @@ function StageDetailContent({ code }: { code: string }) {
                 <StageEditDialog
                     stage={detail.stage}
                     status={detail.registeredStatus}
+                    tagSuggestions={detail.tagSuggestions}
                     onClose={() => setEditing(false)}
                     onSave={(input, poster) => save(detail.stage.id, input, poster)}
                 />

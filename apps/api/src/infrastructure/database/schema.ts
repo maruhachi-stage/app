@@ -372,6 +372,22 @@ export const stageCredits = sqliteTable(
   ],
 )
 
+/** スタッフが作品に付ける自由入力のタグ（管理画面の整理用）。 */
+export const stageTags = sqliteTable(
+  'stage_tags',
+  {
+    stageId: integer('stage_id')
+      .notNull()
+      .references(() => stages.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    displayOrder: integer('display_order').notNull().default(0),
+  },
+  (table) => [
+    primaryKey({ columns: [table.stageId, table.name] }),
+    index('idx_stage_tags_name').on(table.name),
+  ],
+)
+
 /** 公演回。作品をどのスクリーンでいつ上映・上演するか。 */
 export const performances = sqliteTable(
   'performances',

@@ -7,6 +7,7 @@ import {
   performances,
   screens,
   stageCredits,
+  stageTags,
   stages,
 } from '#infrastructure/database/schema.js'
 import type {
@@ -19,15 +20,16 @@ import type { StaffStageRepository } from '#domain/interfaces/repositories/staff
 import { remainingSeats, screenTotalSeats } from './remaining-seats.js'
 import { apiStageType, stageCreditName, stagePoster } from './stage-columns.js'
 
-type StaffStageRow = Omit<StaffStage, 'firstStartsAt' | 'lastEndsAt'> & {
+type StaffStageRow = Omit<StaffStage, 'firstStartsAt' | 'lastEndsAt' | 'tags'> & {
   firstStartsAt: number | null
   lastEndsAt: number | null
 }
 
 const toDate = (value: number | null) => (value === null ? null : new Date(Number(value)))
 
-const toStaffStage = (row: StaffStageRow): StaffStage => ({
+const toStaffStage = (row: StaffStageRow, tags: Map<number, string[]>): StaffStage => ({
   ...row,
+  tags: tags.get(row.id) ?? [],
   firstStartsAt: toDate(row.firstStartsAt),
   lastEndsAt: toDate(row.lastEndsAt),
 })
@@ -37,16 +39,29 @@ export class DrizzleStaffStageRepository implements StaffStageRepository {
 
   async findAll(): Promise<StaffStage[]> {
     const rows = await this.selectStages().orderBy(desc(stages.createdAt), desc(stages.id))
-    return rows.map(toStaffStage)
+    const tags = await this.findTags()
+    return rows.map((row) => toStaffStage(row, tags))
   }
 
   async findById(stageId: number): Promise<StaffStage | null> {
     const [row] = await this.selectStages().where(eq(stages.id, stageId))
-    return row ? toStaffStage(row) : null
+    return row ? toStaffStage(row, await this.findTags(stageId)) : null
+  }
+
+  /** 作品ごとのタグを付けた順に。作品を指定しなければすべて。 */
+  private async findTags(stageId?: number): Promise<Map<number, string[]>> {
+    const rows = await this.db
+      .select({ stageId: stageTags.stageId, name: stageTags.name })
+      .from(stageTags)
+      .where(stageId === undefined ? undefined : eq(stageTags.stageId, stageId))
+      .orderBy(asc(stageTags.stageId), asc(stageTags.displayOrder))
+    const tags = new Map<number, string[]>()
+    for (const row of rows) tags.set(row.stageId, [...(tags.get(row.stageId) ?? []), row.name])
+    return tags
   }
 
   async update(stageId: number, input: StaffStageUpdate): Promise<boolean> {
-    const { playwright, director, ...columns } = input
+    const { playwright, director, tags, ...columns } = input
     const rows = await this.db
       .update(stages)
       .set(columns)
@@ -71,6 +86,15 @@ export class DrizzleStaffStageRepository implements StaffStageRepository {
         const partyId = await this.findOrCreatePerson(name)
         statements.push(this.db.insert(stageCredits).values({ stageId, partyId, role }))
       }
+    }
+    // タグは付け直す。並びは入力の順
+    statements.push(this.db.delete(stageTags).where(eq(stageTags.stageId, stageId)))
+    if (tags.length > 0) {
+      statements.push(
+        this.db
+          .insert(stageTags)
+          .values(tags.map((name, displayOrder) => ({ stageId, name, displayOrder }))),
+      )
     }
     await this.db.batch(statements as [BatchItem<'sqlite'>, ...BatchItem<'sqlite'>[]])
     return true

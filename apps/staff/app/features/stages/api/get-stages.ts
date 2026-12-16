@@ -71,6 +71,7 @@ function toStage(response: StageResponse): Stage {
         status: response.status,
         playwright: response.playwright,
         director: response.director,
+        tags: response.tags,
         startDate: response.startDate,
         endDate: response.endDate,
     }

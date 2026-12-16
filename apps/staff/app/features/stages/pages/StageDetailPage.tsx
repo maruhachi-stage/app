@@ -89,6 +89,9 @@ function StageHero({ stage, code }: { stage: Stage; code: string }) {
                     <StatusBadge tone={statusTone[stage.status]}>
                         {STAGE_STATUS_LABEL[stage.status]}
                     </StatusBadge>
+                    {stage.tags.map((tag) => (
+                        <StatusBadge key={tag}>{tag}</StatusBadge>
+                    ))}
                 </div>
                 <dl className="grid max-w-md grid-cols-[5rem_1fr] gap-y-2 text-sm">
                     <dt className="font-bold text-admin-muted-foreground">公開期間</dt>

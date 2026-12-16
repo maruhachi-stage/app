@@ -61,6 +61,7 @@ describe('StaffStageService', () => {
       status: 'coming_soon',
       playwright: '',
       director: '',
+      tags: [],
     })
 
     const detail = await service().get(1, new Date('2026-12-11T00:00:00Z'))
@@ -83,20 +84,47 @@ describe('StaffStageService', () => {
       status: before.registeredStatus,
       playwright: '新しい脚本',
       director: '新しい演出',
+      tags: [],
     })
     const after = await service().get(25)
     expect(after.stage).toMatchObject({ playwright: '新しい脚本', director: '新しい演出' })
   })
+})
 
+describe('StaffStageService のタグ', () => {
+  it('タグを付けた順に保存し、重複はまとめ、付け直すと前のタグは消える', async () => {
+    const base = await service().get(26)
+    const input = {
+      title: base.stage.title,
+      description: base.stage.description,
+      durationMin: base.stage.durationMin,
+      status: base.registeredStatus,
+      playwright: base.stage.playwright,
+      director: base.stage.director,
+    }
+    expect(base.stage.tags).toEqual([])
+
+    await service().update(26, { ...input, tags: ['家族向け', 'SF', '家族向け'] })
+    expect((await service().get(26)).stage.tags).toEqual(['家族向け', 'SF'])
+    const listed = (await service().list()).items.find((stage) => stage.id === 26)
+    expect(listed?.tags).toEqual(['家族向け', 'SF'])
+
+    await service().update(26, { ...input, tags: ['ミュージカル'] })
+    expect((await service().get(26)).stage.tags).toEqual(['ミュージカル'])
+  })
+})
+
+describe('StaffStageService の該当なし', () => {
   it('存在しない作品の更新は NOT_FOUND', async () => {
     const input = {
       title: 'x',
       description: '',
       durationMin: 1,
-      status: 'now_showing',
+      status: 'now_showing' as const,
       playwright: null,
       director: null,
-    } as const
+      tags: [],
+    }
     await expect(service().update(999_999, input)).rejects.toBeInstanceOf(AppError)
   })
 

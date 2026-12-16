@@ -20,6 +20,8 @@ export type Stage = {
     playwright: string | null
     /** 監督（映画）・演出（演劇） */
     director: string | null
+    /** スタッフが付けたタグ（管理画面だけで使う） */
+    tags: string[]
     /** 公開期間（YYYY-MM-DD）。上映が1件も無ければ null */
     startDate: string | null
     endDate: string | null

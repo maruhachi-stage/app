@@ -29,6 +29,7 @@ import { StaffAuthService } from '#application/services/staff-auth-service.js'
 import { StaffOverviewService } from '#application/services/staff-overview-service.js'
 import { StaffStageController } from '#presentation/controllers/staff-stage-controller.js'
 import { StaffStageService } from '#application/services/staff-stage-service.js'
+import { StaffStagePosterService } from '#application/services/staff-stage-poster-service.js'
 import { DrizzleStaffStageRepository } from '#infrastructure/repositories/drizzle-staff-stage-repository.js'
 import { DrizzleStaffAccountRepository } from '#infrastructure/repositories/drizzle-staff-account-repository.js'
 import { DrizzleStaffOtpChallengeRepository } from '#infrastructure/repositories/drizzle-staff-otp-challenge-repository.js'
@@ -84,12 +85,15 @@ export function createContainer(env: Env) {
     STAFF_SESSION_CONFIG,
   )
 
+  const imageStorage = new R2ImageStorage(env.IMAGES)
+  const staffStageRepository = new DrizzleStaffStageRepository(db)
+
   return {
     staffAuthService,
     /** Same transport instance the controllers use, so flows never rebuild it. */
     emailSender,
     sessionManager: new DrizzleSessionManager(db, new SecureTokenGenerator()),
-    imageStorage: new R2ImageStorage(env.IMAGES),
+    imageStorage,
     movieController: new MovieController(new MovieService(new DrizzleMovieRepository(db))),
     stageController: new StageController(new StageQueryService(new DrizzleStageRepository(db))),
     screenController: new ScreenController(new ScreenQueryService(new DrizzleScreenRepository(db))),
@@ -119,7 +123,8 @@ export function createContainer(env: Env) {
       new StaffOverviewService(new DrizzleStaffScreenRepository(db)),
     ),
     staffStageController: new StaffStageController(
-      new StaffStageService(new DrizzleStaffStageRepository(db)),
+      new StaffStageService(staffStageRepository),
+      new StaffStagePosterService(staffStageRepository, imageStorage),
     ),
     configController: new ConfigController(new ConfigService()),
     reservationController: new ReservationController(

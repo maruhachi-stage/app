@@ -29,6 +29,7 @@ import {
   staffStageDetailSchema,
   staffStageListSchema,
   staffStageUpdateRequestSchema,
+  staffStagePosterResponseSchema,
   staffStageUpdateResponseSchema,
 } from '#application/dto/staff-stage-dto.js'
 
@@ -59,6 +60,7 @@ const responseSchemas = {
   StaffStageList: staffStageListSchema,
   StaffStageDetail: staffStageDetailSchema,
   StaffStageUpdateResponse: staffStageUpdateResponseSchema,
+  StaffStagePosterResponse: staffStagePosterResponseSchema,
   StaffAccountsResponse: staffAccountsResponseSchema,
   StaffCreateAccountResponse: staffCreateAccountResponseSchema,
   StaffUpdateAccountResponse: staffUpdateAccountResponseSchema,

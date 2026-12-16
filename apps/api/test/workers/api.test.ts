@@ -122,6 +122,15 @@ describe('stage API', () => {
     expect(res.status).toBe(401)
   })
 
+  it('requires a staff session to replace a poster', async () => {
+    const res = await SELF.fetch(`${ORIGIN}/api/v1/staff/stages/1/poster`, {
+      method: 'PUT',
+      headers: { 'content-type': 'image/png', origin: ORIGIN },
+      body: new Uint8Array([0x89, 0x50, 0x4e, 0x47]),
+    })
+    expect(res.status).toBe(401)
+  })
+
   it('requires a staff session for the staff stage list', async () => {
     const res = await SELF.fetch(`${ORIGIN}/api/v1/staff/stages`)
     expect(res.status).toBe(401)

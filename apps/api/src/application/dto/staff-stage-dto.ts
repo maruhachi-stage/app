@@ -12,6 +12,8 @@ export const staffStageSchema = z.object({
   status: z.enum(['now_showing', 'coming_soon', 'ended']),
   playwright: z.string().nullable(),
   director: z.string().nullable(),
+  /** スタッフが付けたタグ（付けた順） */
+  tags: z.array(z.string()),
   /** 公開期間（最初と最後の上映日、日本時間）。上映が無ければ null */
   startDate: jstDate.nullable(),
   endDate: jstDate.nullable(),
@@ -45,6 +47,8 @@ export const staffStageUpdateRequestSchema = z.object({
   status: z.enum(['now_showing', 'coming_soon']),
   playwright: z.string().trim().max(100).nullable(),
   director: z.string().trim().max(100).nullable(),
+  /** 同じ名前は1つにまとめる */
+  tags: z.array(z.string().trim().min(1).max(20)).max(10),
 })
 
 export const staffStageUpdateResponseSchema = z.object({ updated: z.literal(true) })

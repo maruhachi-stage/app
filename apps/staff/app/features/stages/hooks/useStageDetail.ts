@@ -2,12 +2,13 @@ import { useCallback, useEffect, useState } from 'react'
 import { getStageDetail, getStages } from '~/features/stages/api/get-stages'
 import type { Stage } from '~/features/stages/model/stage'
 import type { StageDetail } from '~/features/stages/model/stage-detail'
+import { tagSuggestions } from '~/features/stages/model/stage-edit'
 import { ApiError } from '~/lib/api-client'
 
 /** 関連作品に並べる件数。 */
 const RELATED_LIMIT = 8
 
-type StageDetailState = StageDetail & { related: Stage[] }
+type StageDetailState = StageDetail & { related: Stage[]; tagSuggestions: string[] }
 
 /**
  * 作品の詳細と関連作品の取得。作品が無いとき（404）は `notFound` を立て、
@@ -24,7 +25,11 @@ export function useStageDetail(stageId: number | null) {
         if (stageId === null) return Promise.resolve()
         return Promise.all([getStageDetail(stageId), getStages()])
             .then(([found, stages]) =>
-                setDetail({ ...found, related: relatedStages(found.stage, stages) }),
+                setDetail({
+                    ...found,
+                    related: relatedStages(found.stage, stages),
+                    tagSuggestions: tagSuggestions(stages),
+                }),
             )
             .catch((cause) => {
                 if (cause instanceof ApiError && cause.status === 404) setNotFound(true)

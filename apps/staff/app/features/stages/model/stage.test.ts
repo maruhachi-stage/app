@@ -12,6 +12,7 @@ const stage = (id: number, overrides: Partial<Stage> = {}): Stage => ({
     status: 'now_showing',
     playwright: null,
     director: null,
+    tags: [],
     startDate: null,
     endDate: null,
     ...overrides,

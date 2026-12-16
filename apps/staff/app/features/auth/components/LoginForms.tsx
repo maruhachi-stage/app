@@ -71,7 +71,6 @@ export function PasswordLoginForm({
                 onTrailing={() => setPasswordVisible((value) => !value)}
             />
             <LoginFeedback id={LOGIN_FEEDBACK_ID} error={error} />
-            <button type="submit" hidden disabled={submitting} />
             <LoginButton type="submit" loading={submitting}>
                 ログイン
             </LoginButton>
@@ -127,7 +126,6 @@ export function OtpLoginForm({
                 describedBy={error ? LOGIN_FEEDBACK_ID : undefined}
             />
             <LoginFeedback id={LOGIN_FEEDBACK_ID} error={error} message={message} />
-            <button type="submit" hidden disabled={submitting} />
             <LoginButton type="submit" loading={submitting}>
                 ログイン
             </LoginButton>

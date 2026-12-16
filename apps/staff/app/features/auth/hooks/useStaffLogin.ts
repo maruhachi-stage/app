@@ -25,7 +25,7 @@ export function useStaffLogin() {
             setPassword('')
             setStep('otp')
         } catch (cause) {
-            setError(toMessage(cause))
+            setError(toMessage(cause, 'password'))
         } finally {
             setSubmitting(false)
         }
@@ -42,7 +42,7 @@ export function useStaffLogin() {
         try {
             return await verifyOtp(code)
         } catch (cause) {
-            setError(toMessage(cause))
+            setError(toMessage(cause, 'otp'))
             return null
         } finally {
             setSubmitting(false)
@@ -56,7 +56,7 @@ export function useStaffLogin() {
             await resendOtp()
             setMessage('認証コードを再送しました。メールをご確認ください。')
         } catch (cause) {
-            setError(toMessage(cause))
+            setError(toMessage(cause, 'otp'))
         } finally {
             setSubmitting(false)
         }
@@ -98,11 +98,16 @@ function validateOtpInput(code: string): string | null {
     return /^\d{6}$/.test(code) ? null : '6桁の認証コードを入力してください'
 }
 
-function toMessage(cause: unknown): string {
+function toMessage(cause: unknown, step: StaffLoginStep): string {
     if (!(cause instanceof ApiError)) {
         return '通信に失敗しました。時間をおいて再度お試しください。'
     }
-    if (cause.code === 'UNAUTHORIZED') return 'ユーザーIDまたはパスワードが正しくありません'
+    if (cause.code === 'UNAUTHORIZED') {
+        // API は認証コードの期限切れ・無効なアカウントでも UNAUTHORIZED を返すため、画面ごとに文言を分ける。
+        return step === 'otp'
+            ? '認証の有効期限が切れました。最初からやり直してください'
+            : 'ユーザーIDまたはパスワードが正しくありません'
+    }
     if (cause.code === 'OTP_INVALID') return '認証コードが正しくありません'
     if (cause.code === 'OTP_ATTEMPTS_EXCEEDED') {
         return '試行回数が上限に達しました。時間をおいて再度お試しください'

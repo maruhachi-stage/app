@@ -444,6 +444,11 @@ body {
     opacity: 0.5;
 }
 
+/* 送信中はスピナーを薄くしない。 */
+.login-morph-button[aria-busy='true'] {
+    opacity: 1;
+}
+
 .login-morph-button m-loading-indicator {
     --mtrl-loading-indicator-size: 24px;
     --mtrl-sys-color-primary: var(--mtrl-sys-color-on-primary);

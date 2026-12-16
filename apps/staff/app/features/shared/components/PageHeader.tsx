@@ -8,22 +8,13 @@ export function PageHeader({
     title,
     description,
     actions,
-    align = 'start',
 }: {
     title: string
     description?: string
     actions?: ReactNode
-    align?: 'start' | 'center'
 }) {
-    const centered = align === 'center'
     return (
-        <header
-            className={`mb-5 flex flex-col gap-3 ${
-                centered
-                    ? 'items-center text-center'
-                    : 'sm:flex-row sm:items-end sm:justify-between'
-            }`}
-        >
+        <header className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
                 <h1 className="text-2xl font-black tracking-tight">{title}</h1>
                 {description && (

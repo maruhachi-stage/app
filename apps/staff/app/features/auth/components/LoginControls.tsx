@@ -144,7 +144,6 @@ export function LoginFeedback({
         <div
             id={id}
             role={isError ? 'alert' : 'status'}
-            aria-live="polite"
             className={`login-feedback ${content ? 'is-open' : ''}`}
         >
             <div className="min-h-0 overflow-hidden">

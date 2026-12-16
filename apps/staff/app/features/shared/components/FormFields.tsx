@@ -11,7 +11,6 @@ type TextFieldProps = {
     label?: string
     value: string
     onChange: (value: string) => void
-    variant?: 'filled' | 'outlined'
     type?: string
     placeholder?: string
     required?: boolean
@@ -36,7 +35,6 @@ export function TextField({
     label,
     value,
     onChange,
-    variant = 'filled',
     type,
     placeholder,
     required,
@@ -58,7 +56,6 @@ export function TextField({
     return (
         <MaterialTextField
             className={className}
-            variant={variant}
             label={label}
             value={value}
             type={type}

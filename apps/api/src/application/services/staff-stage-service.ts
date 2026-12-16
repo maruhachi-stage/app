@@ -5,7 +5,10 @@ import type {
 } from '#application/dto/staff-stage-dto.js'
 import { resolveStaffStageStatus, type StaffStage } from '#domain/entities/staff-stage.js'
 import { AppError } from '#domain/errors/appError.js'
-import type { StaffStageRepository } from '#domain/interfaces/repositories/staff-stage-repository.js'
+import type {
+  StaffStageRepository,
+  CreateStageInput,
+} from '#domain/interfaces/repositories/staff-stage-repository.js'
 import { imageUrl } from '#lib/format.js'
 
 /** 詳細に並べる「これからの上映」の件数。 */
@@ -32,6 +35,36 @@ export class StaffStageService {
         endsAt: schedule.endsAt.toISOString(),
       })),
     }
+  }
+
+
+  async create(input: CreateStageInput): Promise<{ id: number }> {
+    if (!input.title.trim()) {
+      throw new AppError('VALIDATION_ERROR', 'タイトルを入力してください')
+    }
+
+    if (
+      !Number.isInteger(input.durationMin) ||
+      input.durationMin <= 0
+    ) {
+      throw new AppError('VALIDATION_ERROR', '時間は1分以上で入力してください')
+    }
+
+    if (!['movie', 'stage', 'event'].includes(input.type)) {
+      throw new AppError('VALIDATION_ERROR', '種別が正しくありません')
+    }
+
+    if (!['now_showing', 'coming_soon'].includes(input.status)) {
+      throw new AppError('VALIDATION_ERROR', '状態が正しくありません')
+    }
+
+    const id = await this.stages.create({
+      ...input,
+      title: input.title.trim(),
+      description: input.description ?? '',
+    })
+
+    return { id }
   }
 }
 

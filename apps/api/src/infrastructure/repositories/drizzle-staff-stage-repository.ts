@@ -2,7 +2,10 @@ import { and, asc, desc, eq, gte, sql } from 'drizzle-orm'
 import type { Database } from '#infrastructure/database/database.js'
 import { schedules, screens, screenings } from '#infrastructure/database/schema.js'
 import type { StaffStage, StaffStageSchedule } from '#domain/entities/staff-stage.js'
-import type { StaffStageRepository } from '#domain/interfaces/repositories/staff-stage-repository.js'
+import type {
+  StaffStageRepository,
+  CreateStageInput,
+} from '#domain/interfaces/repositories/staff-stage-repository.js'
 import { remainingSeats } from './remaining-seats.js'
 import { screeningThumbnail } from './screening-thumbnail.js'
 
@@ -78,5 +81,22 @@ export class DrizzleStaffStageRepository implements StaffStageRepository {
       .leftJoin(schedules, eq(schedules.screeningId, screenings.id))
       .groupBy(screenings.id)
       .$dynamic()
+  }
+
+
+
+  async create(input: CreateStageInput): Promise<number> {
+    const [created] = await this.db
+      .insert(screenings)
+      .values({
+        title: input.title,
+        type: input.type,
+        status: input.status,
+        durationMin: input.durationMin,
+        description: input.description,
+      })
+      .returning({ id: screenings.id })
+
+    return created.id
   }
 }

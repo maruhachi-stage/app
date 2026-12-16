@@ -18,5 +18,7 @@ export default [
         route('pricing', 'routes/pricing.tsx'),
         route('settings', 'routes/settings.tsx'),
         route('members', 'routes/members.tsx'),
+
+        route('stages/new', 'routes/stagecreate.tsx'),
     ]),
 ] satisfies RouteConfig

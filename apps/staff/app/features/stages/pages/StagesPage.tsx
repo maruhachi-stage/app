@@ -124,9 +124,15 @@ export function StagesPage({ items }: StagesPageProps) {
                 title="ステージ"
                 description="上映・公演する作品情報を管理します"
                 action={
-                    <Link to="/pricing" className="secondary-button">
+                    <div className="flex gap-3">
+                        <Link to="/stages/new" className="secondary-button">
+                        追加
+                        </Link>
+
+                        <Link to="/pricing" className="secondary-button">
                         料金
-                    </Link>
+                        </Link>
+                    </div>
                 }
             />
 

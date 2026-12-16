@@ -36,6 +36,24 @@ export const staffStageDetailSchema = z.object({
   upcomingSchedules: z.array(staffStageScheduleSchema),
 })
 
+
+/** 新規作品登録用の入力チェック */
+export const createStaffStageRequestSchema = z.object({
+  title: z.string().trim().min(1).max(200),
+
+  type: z.enum(['movie', 'stage', 'event']),
+
+  status: z.enum(['now_showing', 'coming_soon']),
+
+  durationMin: z.number().int().min(1),
+
+  description: z.string().default(''),
+})
+
+/** 新規作品登録用の型 */
+export type CreateStaffStageRequestDTO =
+  z.infer<typeof createStaffStageRequestSchema>
+
 export type StaffStageDTO = z.infer<typeof staffStageSchema>
 export type StaffStageListResponseDTO = z.infer<typeof staffStageListSchema>
 export type StaffStageScheduleDTO = z.infer<typeof staffStageScheduleSchema>

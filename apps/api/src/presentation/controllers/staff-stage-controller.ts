@@ -19,4 +19,15 @@ export class StaffStageController {
       ),
       200,
     )
+
+  create = async (c: Context<AppEnv>) => {
+    const input = await c.req.json()
+
+    const result = await this.staffStageService.create(input)
+
+    return c.json(
+      successResponse(result, c.get('requestId')),
+      201,
+    )
+  }
 }

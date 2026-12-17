@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ApiError } from '~/lib/api-client'
 import { login, resendOtp, verifyOtp } from '~/features/auth/api/staff-auth'
+import { loginErrorMessage, type LoginPhase } from '~/features/auth/model/staff-login-error'
 import type { AuthenticatedStaff } from '~/features/auth/model/staff'
 
 export type StaffLoginStep = 'password' | 'otp'
@@ -18,17 +19,11 @@ export function useStaffLogin() {
         setMessage('')
         const validationError = validatePasswordInput(userId, password)
         if (validationError) return setError(validationError)
-        setSubmitting(true)
-        setError('')
-        try {
+        await run('password', async () => {
             await login(userId, password)
             setPassword('')
             setStep('otp')
-        } catch (cause) {
-            setError(toMessage(cause, 'password'))
-        } finally {
-            setSubmitting(false)
-        }
+        })
     }
 
     async function submitOtp(): Promise<AuthenticatedStaff | null> {
@@ -37,28 +32,40 @@ export function useStaffLogin() {
             setError(validationError)
             return null
         }
+        let authenticated: AuthenticatedStaff | null = null
+        await run('otp', async () => {
+            authenticated = await verifyOtp(code)
+        })
+        return authenticated
+    }
+
+    async function resendCode(): Promise<void> {
+        await run('resend', async () => {
+            await resendOtp()
+            setMessage('認証コードを再送しました。メールをご確認ください。')
+        })
+    }
+
+    /** 送信中フラグとエラーの初期化をまとめて扱う。 */
+    async function run(phase: LoginPhase, action: () => Promise<void>): Promise<void> {
         setSubmitting(true)
         setError('')
         try {
-            return await verifyOtp(code)
+            await action()
         } catch (cause) {
-            setError(toMessage(cause, 'otp'))
-            return null
+            fail(phase, cause)
         } finally {
             setSubmitting(false)
         }
     }
 
-    async function resendCode(): Promise<void> {
-        setSubmitting(true)
-        setError('')
-        try {
-            await resendOtp()
-            setMessage('認証コードを再送しました。メールをご確認ください。')
-        } catch (cause) {
-            setError(toMessage(cause, 'otp'))
-        } finally {
-            setSubmitting(false)
+    /** チャレンジが失効していると OTP 画面からは先に進めないため、パスワード入力へ戻す。 */
+    function fail(phase: LoginPhase, cause: unknown): void {
+        setError(loginErrorMessage(cause, phase))
+        if (phase !== 'password' && cause instanceof ApiError && cause.code === 'UNAUTHORIZED') {
+            setStep('password')
+            setCode('')
+            setMessage('')
         }
     }
 
@@ -96,22 +103,4 @@ function validatePasswordInput(userId: string, password: string): string | null 
 
 function validateOtpInput(code: string): string | null {
     return /^\d{6}$/.test(code) ? null : '6桁の認証コードを入力してください'
-}
-
-function toMessage(cause: unknown, step: StaffLoginStep): string {
-    if (!(cause instanceof ApiError)) {
-        return '通信に失敗しました。時間をおいて再度お試しください。'
-    }
-    if (cause.code === 'UNAUTHORIZED') {
-        // API は認証コードの期限切れ・無効なアカウントでも UNAUTHORIZED を返すため、画面ごとに文言を分ける。
-        return step === 'otp'
-            ? '認証の有効期限が切れました。最初からやり直してください'
-            : 'ユーザーIDまたはパスワードが正しくありません'
-    }
-    if (cause.code === 'OTP_INVALID') return '認証コードが正しくありません'
-    if (cause.code === 'OTP_ATTEMPTS_EXCEEDED') {
-        return '試行回数が上限に達しました。時間をおいて再度お試しください'
-    }
-    if (cause.status === 400) return '入力内容を確認してください'
-    return cause.message
 }

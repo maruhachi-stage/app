@@ -6,6 +6,7 @@ import {
     type StageFieldsProps,
 } from '~/features/stages/components/StageEditFields'
 import { StagePosterField } from '~/features/stages/components/StagePosterField'
+import { StageTagsField } from '~/features/stages/components/StageTagsField'
 import type { StageUpdate } from '~/features/stages/model/stage-detail'
 import type { PosterChange } from '~/features/stages/model/stage-edit'
 import { ApiError } from '~/lib/api-client'
@@ -21,20 +22,44 @@ function saveErrorMessage(cause: unknown): string {
     return '保存に失敗しました。時間をおいてもう一度お試しください'
 }
 
+/** 入力欄の値を API に送る形にする。 */
+function toStageUpdate(
+    stage: Stage,
+    values: Omit<StageUpdate, 'durationMin' | 'playwright' | 'director'> & {
+        durationMin: string
+        playwright: string
+        director: string
+    },
+): StageUpdate {
+    return {
+        title: values.title.trim(),
+        description: values.description.trim(),
+        durationMin: Number(values.durationMin),
+        status: values.status,
+        // 種別に無い欄はフォームに出さないので、登録済みの値をそのまま送る
+        playwright: stage.type === 'event' ? stage.playwright : values.playwright || null,
+        director: stage.type === 'event' ? stage.director : values.director || null,
+        tags: values.tags,
+    }
+}
+
 /** 作品の基本情報の編集。保存に失敗したら入力を残したままエラーを出す。 */
 export function StageEditDialog({
     stage,
     status,
+    tagSuggestions,
     onClose,
     onSave,
 }: {
     stage: Stage
     status: StageUpdate['status']
+    tagSuggestions: readonly string[]
     onClose: () => void
     onSave: (input: StageUpdate, poster: PosterChange) => Promise<void>
 }) {
     const [saving, setSaving] = useState(false)
     const [poster, setPoster] = useState<PosterChange>({ kind: 'keep' })
+    const [tags, setTags] = useState(stage.tags)
     const [error, setError] = useState('')
     const [title, setTitle] = useState(stage.title)
     const [description, setDescription] = useState(stage.description)
@@ -51,18 +76,8 @@ export function StageEditDialog({
         setSaving(true)
         setError('')
         try {
-            await onSave(
-                {
-                    title: title.trim(),
-                    description: description.trim(),
-                    durationMin: Number(durationMin),
-                    status: statusValue,
-                    // 種別に無い欄はフォームに出さないので、登録済みの値をそのまま送る
-                    playwright: stage.type === 'event' ? stage.playwright : playwright || null,
-                    director: stage.type === 'event' ? stage.director : director || null,
-                },
-                poster,
-            )
+            const values = { title, description, durationMin, playwright, director, tags }
+            await onSave(toStageUpdate(stage, { ...values, status: statusValue }), poster)
         } catch (cause) {
             setError(saveErrorMessage(cause))
             setSaving(false)
@@ -95,8 +110,13 @@ export function StageEditDialog({
             headline={`${STAGE_TYPE_LABEL[stage.type]}情報の編集`}
             saving={saving}
             error={error}
-            poster={poster}
-            onPosterChange={setPoster}
+            extras={{
+                poster,
+                onPosterChange: setPoster,
+                tags,
+                onTagsChange: setTags,
+                tagSuggestions,
+            }}
             onClose={close}
             onSubmit={(event) => {
                 event.preventDefault()
@@ -107,12 +127,20 @@ export function StageEditDialog({
     )
 }
 
+/** 基本情報の入力欄とは別に持つ、ポスターとタグ。 */
+type StageEditExtras = {
+    poster: PosterChange
+    onPosterChange: (value: PosterChange) => void
+    tags: string[]
+    onTagsChange: (value: string[]) => void
+    tagSuggestions: readonly string[]
+}
+
 type StageEditViewProps = StageFieldsProps & {
     headline: string
     saving: boolean
     error: string
-    poster: PosterChange
-    onPosterChange: (value: PosterChange) => void
+    extras: StageEditExtras
     onClose: () => void
     onSubmit: (event: FormEvent<HTMLFormElement>) => void
     onSave: () => void
@@ -122,8 +150,7 @@ function StageEditView({
     headline,
     saving,
     error,
-    poster,
-    onPosterChange,
+    extras,
     onClose,
     onSubmit,
     onSave,
@@ -141,11 +168,17 @@ function StageEditView({
                 <StagePosterField
                     currentUrl={fields.stage.thumbnailUrl}
                     title={fields.stage.title}
-                    value={poster}
+                    value={extras.poster}
                     disabled={saving}
-                    onChange={onPosterChange}
+                    onChange={extras.onPosterChange}
                 />
                 <StageEditFields {...fields} />
+                <StageTagsField
+                    tags={extras.tags}
+                    suggestions={extras.tagSuggestions}
+                    disabled={saving}
+                    onChange={extras.onTagsChange}
+                />
                 <p className="text-xs text-admin-muted-foreground">
                     上映時間を変えても、登録済みの上映の時刻は変わりません。
                 </p>

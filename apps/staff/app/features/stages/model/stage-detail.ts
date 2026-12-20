@@ -36,6 +36,7 @@ export type StageUpdate = {
     status: Exclude<Stage['status'], 'ended'>
     playwright: string | null
     director: string | null
+    tags: string[]
 }
 
 export type StageDetail = {

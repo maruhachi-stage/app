@@ -42,6 +42,7 @@ export class StaffStageService {
       ...input,
       playwright: input.playwright || null,
       director: input.director || null,
+      tags: [...new Set(input.tags)],
     })
     if (!updated) throw new AppError('NOT_FOUND', 'Stage not found')
   }
@@ -58,6 +59,7 @@ export function toStaffStageDTO(stage: StaffStage, now: Date): StaffStageDTO {
     status: resolveStaffStageStatus(stage, now),
     playwright: stage.playwright,
     director: stage.director,
+    tags: stage.tags,
     startDate: stage.firstStartsAt ? toJstDate(stage.firstStartsAt) : null,
     endDate: stage.lastEndsAt ? toJstDate(stage.lastEndsAt) : null,
   }

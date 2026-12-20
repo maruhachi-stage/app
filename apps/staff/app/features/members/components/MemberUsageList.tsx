@@ -14,13 +14,7 @@ export function MemberUsageList({ member }: { member: Member }) {
     ]
 
     return (
-        <List
-            className="mt-2"
-            variant="segmented"
-            tone="surface-container"
-            aria-label="利用状況"
-            selection="none"
-        >
+        <List variant="segmented" tone="surface-container" aria-label="利用状況" selection="none">
             {rows.map((row) => (
                 <ListItem
                     key={row.label}

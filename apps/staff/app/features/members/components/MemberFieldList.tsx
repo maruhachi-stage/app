@@ -27,7 +27,6 @@ export function MemberFieldList({
     return (
         <List
             ref={listRef}
-            className="mt-2"
             variant="segmented"
             tone="surface-container"
             aria-label="基本情報"

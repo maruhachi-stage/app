@@ -91,46 +91,48 @@ export function MembersPage() {
 
     return (
         <>
-            <PageHeader title="会員" description="会員情報を確認できます" />
-            <div className="mb-5 max-w-xl">
-                <SearchField
-                    value={keyword}
-                    onChange={(value) => {
-                        setKeyword(value)
-                        search(value)
-                        setPage(1)
-                    }}
-                    placeholder="ユーザー名で検索"
-                    ariaLabel="ユーザー名で検索"
-                />
-            </div>
+            <div className="mx-auto w-full max-w-5xl">
+                <PageHeader title="会員" description="会員情報を確認できます" />
+                <div className="mb-5 max-w-xl">
+                    <SearchField
+                        value={keyword}
+                        onChange={(value) => {
+                            setKeyword(value)
+                            search(value)
+                            setPage(1)
+                        }}
+                        placeholder="ユーザー名で検索"
+                        ariaLabel="ユーザー名で検索"
+                    />
+                </div>
 
-            {loading ? (
-                <LoadingMessage />
-            ) : error ? (
-                <ErrorMessage message={error} onRetry={reload} />
-            ) : (
-                <DataTable
-                    columns={columns}
-                    rows={pageRows}
-                    rowKey={(member) => member.id}
-                    label="会員一覧"
-                    emptyText="該当するユーザーがいません"
-                    onRowClick={openDetail}
-                    footer={
-                        <TablePagination
-                            page={currentPage}
-                            pageSize={pageSize}
-                            total={members.length}
-                            onPageChange={setPage}
-                            onPageSizeChange={(size) => {
-                                setPageSize(size)
-                                setPage(1)
-                            }}
-                        />
-                    }
-                />
-            )}
+                {loading ? (
+                    <LoadingMessage />
+                ) : error ? (
+                    <ErrorMessage message={error} onRetry={reload} />
+                ) : (
+                    <DataTable
+                        columns={columns}
+                        rows={pageRows}
+                        rowKey={(member) => member.id}
+                        label="会員一覧"
+                        emptyText="該当するユーザーがいません"
+                        onRowClick={openDetail}
+                        footer={
+                            <TablePagination
+                                page={currentPage}
+                                pageSize={pageSize}
+                                total={members.length}
+                                onPageChange={setPage}
+                                onPageSizeChange={(size) => {
+                                    setPageSize(size)
+                                    setPage(1)
+                                }}
+                            />
+                        }
+                    />
+                )}
+            </div>
 
             <MemberDeleteDialog
                 member={deleting}

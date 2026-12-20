@@ -20,7 +20,7 @@ export function MemberDetailPage({
     const navigate = useNavigate()
 
     return (
-        <div className="max-w-2xl space-y-6">
+        <div className="mx-auto max-w-2xl space-y-6">
             <Button
                 variant="text"
                 icon={iconMarkup(arrowBackIcon)}

@@ -13,14 +13,37 @@ type PageSizeControlProps = {
     onChange: (size: number) => void
 }
 
+/** メニューが持つ、選択中の項目を指定するための API。 */
+type SelectableMenu = {
+    setSelected?: (value: string) => void
+}
+
+/**
+ * 要素が内部に持つメニューを取り出す。SplitButton はメニューを symbol キーで
+ * 保持しており、外から参照する手段がほかにないため、API を持つものを探す。
+ */
+function innerMenu(element: HTMLElement | null): SelectableMenu | undefined {
+    const api = (element as { component?: Record<symbol, unknown> } | null)?.component
+    if (!api) return undefined
+    for (const key of Object.getOwnPropertySymbols(api)) {
+        const candidate = api[key] as SelectableMenu | undefined
+        if (typeof candidate?.setSelected === 'function') return candidate
+    }
+    return undefined
+}
+
 /** 1ページの行数。Split button のメニューから選ぶ。 */
 function PageSizeControl({ pageSize, options, onChange }: PageSizeControlProps) {
+    const buttonRef = useRef<ComponentRef<typeof SplitButton>>(null)
+
     return (
         <SplitButton
+            ref={buttonRef}
             label={String(pageSize)}
             trailingLabel="Rows per page"
             variant="tonal"
             size="s"
+            onOpen={() => innerMenu(buttonRef.current)?.setSelected?.(String(pageSize))}
             onSelect={(event) => {
                 const next = event.detail.value
                 if (next) onChange(Number(next))
@@ -31,11 +54,6 @@ function PageSizeControl({ pageSize, options, onChange }: PageSizeControlProps) 
             ))}
         </SplitButton>
     )
-}
-
-/** メニュー要素が持つ、選択中の項目を指定するための API。 */
-type SelectableMenuElement = HTMLElement & {
-    component?: { setSelected?: (value: string) => void }
 }
 
 type PageMenuProps = {
@@ -57,7 +75,7 @@ function PageMenu({ anchor, open, page, totalPages, onClose, onSelect }: PageMen
 
     useEffect(() => {
         if (!open) return
-        const menu = menuRef.current as SelectableMenuElement | null
+        const menu = menuRef.current as { component?: SelectableMenu } | null
         menu?.component?.setSelected?.(String(page))
     }, [open, page])
 
@@ -67,7 +85,6 @@ function PageMenu({ anchor, open, page, totalPages, onClose, onSelect }: PageMen
             anchor={anchor ?? undefined}
             open={open}
             position="bottom"
-            variant="baseline"
             max-height="min(60vh, 20rem)"
             aria-label="ページを選ぶ"
             onClose={onClose}

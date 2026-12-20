@@ -97,6 +97,7 @@ export function SearchField({
         <MaterialSearchWrapper>
             <Search
                 className={className}
+                variant="divided"
                 value={value}
                 placeholder={placeholder}
                 ariaLabel={ariaLabel}

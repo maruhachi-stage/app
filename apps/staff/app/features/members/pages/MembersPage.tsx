@@ -1,6 +1,5 @@
 import { Button } from 'material/react'
 import { useMemo, useState } from 'react'
-import type { FormEvent } from 'react'
 import { ErrorMessage, LoadingMessage } from '~/components/ui/AsyncState'
 import { MemberDetailDialog } from '~/features/members/components/MemberDetailDialog'
 import type { Member } from '~/features/members/model/member'
@@ -8,17 +7,21 @@ import { useMembers } from '~/features/members/hooks/useMembers'
 import { DataTable, type DataColumn } from '~/features/shared/components/DataTable'
 import { SearchField } from '~/features/shared/components/FormFields'
 import { PageHeader } from '~/features/shared/components/PageHeader'
+import { TablePagination } from '~/features/shared/components/TablePagination'
 import { formatDate } from '~/features/shared/lib/format'
 
+const DEFAULT_PAGE_SIZE = 10
+
 export function MembersPage() {
-    const { members, total, loading, error, reload, query, search } = useMembers()
+    const { members, loading, error, reload, search } = useMembers()
     const [keyword, setKeyword] = useState('')
     const [selected, setSelected] = useState<Member | null>(null)
+    const [page, setPage] = useState(1)
+    const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
 
-    function handleSearch(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault()
-        search(keyword)
-    }
+    const totalPages = Math.max(1, Math.ceil(members.length / pageSize))
+    const currentPage = Math.min(page, totalPages)
+    const pageRows = members.slice((currentPage - 1) * pageSize, currentPage * pageSize)
 
     const columns = useMemo<DataColumn<Member>[]>(
         () => [
@@ -52,7 +55,14 @@ export function MembersPage() {
                 align: 'end',
                 width: '96px',
                 render: (member) => (
-                    <Button variant="text" size="s" onClick={() => setSelected(member)}>
+                    <Button
+                        variant="text"
+                        size="s"
+                        onClick={(event) => {
+                            event.stopPropagation()
+                            setSelected(member)
+                        }}
+                    >
                         詳細
                     </Button>
                 ),
@@ -64,39 +74,44 @@ export function MembersPage() {
     return (
         <>
             <PageHeader title="会員" description="会員情報を確認できます" />
-            <form
-                role="search"
-                onSubmit={handleSearch}
-                className="mb-5 flex max-w-xl items-center gap-2"
-            >
+            <div className="mb-5 max-w-xl">
                 <SearchField
                     value={keyword}
-                    onChange={setKeyword}
+                    onChange={(value) => {
+                        setKeyword(value)
+                        search(value)
+                        setPage(1)
+                    }}
                     placeholder="ユーザー名で検索"
                     ariaLabel="ユーザー名で検索"
                 />
-                <Button type="submit" variant="filled">
-                    検索
-                </Button>
-            </form>
+            </div>
 
             {loading ? (
                 <LoadingMessage />
             ) : error ? (
                 <ErrorMessage message={error} onRetry={reload} />
             ) : (
-                <>
-                    <p className="mb-2 text-xs text-admin-muted-foreground">
-                        {query ? `「${query}」の検索結果 ${members.length}件` : `全${total}件`}
-                    </p>
-                    <DataTable
-                        columns={columns}
-                        rows={members}
-                        rowKey={(member) => member.id}
-                        label="会員一覧"
-                        emptyText="該当するユーザーがいません"
-                    />
-                </>
+                <DataTable
+                    columns={columns}
+                    rows={pageRows}
+                    rowKey={(member) => member.id}
+                    label="会員一覧"
+                    emptyText="該当するユーザーがいません"
+                    onRowClick={(member) => setSelected(member)}
+                    footer={
+                        <TablePagination
+                            page={currentPage}
+                            pageSize={pageSize}
+                            total={members.length}
+                            onPageChange={setPage}
+                            onPageSizeChange={(size) => {
+                                setPageSize(size)
+                                setPage(1)
+                            }}
+                        />
+                    }
+                />
             )}
 
             {selected && <MemberDetailDialog member={selected} onClose={() => setSelected(null)} />}

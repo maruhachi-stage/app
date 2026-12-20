@@ -205,9 +205,8 @@ export function DataTable<T>({
                 ))
             )}
             {footer && (
-                <div className={FRAME}>
-                    <div className={`p-2 ${CONTENT_BG}`}>{footer}</div>
-                </div>
+                /* ページ送りのメニューが切れないよう、footer は overflow を掛けない */
+                <div className={`rounded-m3-lg p-2 ${CONTENT_BG}`}>{footer}</div>
             )}
         </div>
     )

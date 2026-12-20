@@ -34,6 +34,15 @@ export function useMembers() {
         await fetchMembers()
     }, [fetchMembers])
 
+    // 保存・削除は会員一覧 API（#83）ができるまで画面の state だけで反映する
+    const updateMember = useCallback((member: Member) => {
+        setMembers((current) => current.map((row) => (row.id === member.id ? member : row)))
+    }, [])
+
+    const removeMember = useCallback((id: string) => {
+        setMembers((current) => current.filter((row) => row.id !== id))
+    }, [])
+
     const results = useMemo(() => filterMembersByName(members, query), [members, query])
 
     return {
@@ -44,5 +53,7 @@ export function useMembers() {
         reload,
         query,
         search: setQuery,
+        updateMember,
+        removeMember,
     }
 }

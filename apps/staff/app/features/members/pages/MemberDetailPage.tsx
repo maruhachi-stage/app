@@ -1,11 +1,10 @@
 import arrowBackIcon from '@material-symbols/svg-400/outlined/arrow_back.svg?raw'
-import { Button } from 'material/react'
+import { Button, List, ListItem } from 'material/react'
 import { useNavigate } from 'react-router'
 import { MemberFieldList } from '~/features/members/components/MemberFieldList'
 import { MemberUsageList } from '~/features/members/components/MemberUsageList'
 import { MEMBER_STATUS_LABELS, type Member } from '~/features/members/model/member'
 import type { MemberFieldKey } from '~/features/members/model/member-field'
-import { AppCard } from '~/features/shared/components/AppCard'
 import { StatusBadge } from '~/features/shared/components/StatusBadge'
 import { iconMarkup } from '~/features/shared/model/icon-markup'
 
@@ -41,27 +40,36 @@ export function MemberDetailPage({
             <p className="text-sm font-bold text-admin-muted-foreground">会員番号 {member.id}</p>
 
             <div className="grid items-start gap-6 lg:grid-cols-2">
-                <AppCard>
+                <section>
                     <h2 className="text-lg font-black">基本情報</h2>
                     <p className="mt-1 text-xs font-bold text-admin-muted-foreground">
                         行を選ぶとその項目だけ編集できます
                     </p>
                     <MemberFieldList member={member} onEdit={onEditField} />
-                </AppCard>
+                </section>
 
                 <div className="space-y-6">
-                    <AppCard>
+                    <section>
                         <h2 className="text-lg font-black">利用状況</h2>
                         <MemberUsageList member={member} />
-                    </AppCard>
+                    </section>
 
-                    <AppCard>
+                    <section>
                         <h2 className="text-lg font-black">予約履歴</h2>
-                        <p className="mt-3 text-sm font-bold text-admin-muted-foreground">
-                            予約と会員を紐づける
-                            API（予約への会員IDの追加）ができたら、ここに履歴を並べます。
-                        </p>
-                    </AppCard>
+                        <List
+                            className="mt-2"
+                            variant="segmented"
+                            tone="surface-container"
+                            aria-label="予約履歴"
+                            selection="none"
+                        >
+                            <ListItem
+                                value="empty"
+                                headline="予約履歴はまだありません"
+                                supportingText="会員と予約を紐づけたら、ここに履歴が並びます"
+                            />
+                        </List>
+                    </section>
                 </div>
             </div>
         </div>

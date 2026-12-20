@@ -27,7 +27,9 @@ export function MemberFieldList({
     return (
         <List
             ref={listRef}
-            className="mt-2 [--mtrl-list-item-container-color:transparent]"
+            className="mt-2"
+            variant="segmented"
+            tone="surface-container"
             aria-label="基本情報"
             onActivate={(event) => {
                 const field = findMemberField(String(event.detail.value))

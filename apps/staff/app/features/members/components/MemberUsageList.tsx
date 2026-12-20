@@ -15,7 +15,9 @@ export function MemberUsageList({ member }: { member: Member }) {
 
     return (
         <List
-            className="mt-2 [--mtrl-list-item-container-color:transparent]"
+            className="mt-2"
+            variant="segmented"
+            tone="surface-container"
             aria-label="利用状況"
             selection="none"
         >

@@ -36,13 +36,6 @@ export type MemberStatusFilter = 'all' | MemberStatus
 /** 一覧の並び替え。 */
 export type MemberSort = 'id' | 'name' | 'registered' | 'status'
 
-export const MEMBER_SORT_LABELS: Record<MemberSort, string> = {
-    id: '会員番号順',
-    name: '名前順',
-    registered: '登録日順',
-    status: '状態順',
-}
-
 /** 列ごとの既定の向き。登録日は新しい順に見たいので降順にする。 */
 export const MEMBER_SORT_DIRECTIONS: Record<MemberSort, 'asc' | 'desc'> = {
     id: 'asc',

@@ -1,12 +1,105 @@
+import editIcon from '@material-symbols/svg-400/outlined/edit.svg?raw'
 import { Button, Dialog } from 'material/react'
-import type { ReactNode } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
+import { MemberEditFields } from '~/features/members/components/MemberEditFields'
 import { MEMBER_STATUS_LABELS, type Member } from '~/features/members/model/member'
+import {
+    applyEditValues,
+    toEditValues,
+    validateMemberEdit,
+    type MemberEditValues,
+} from '~/features/members/model/member-edit'
 import { formatDate } from '~/features/shared/lib/format'
+import { iconMarkup } from '~/features/shared/model/icon-markup'
 
-/** Figma に詳細画面が無いため補完したダイアログ。表示のみで編集はできない。 */
-export function MemberDetailDialog({ member, onClose }: { member: Member; onClose: () => void }) {
+/**
+ * 会員の詳細と編集。一覧メニューの「編集」は、この詳細画面を編集状態で開く
+ * だけの入り口なので、編集の処理はここに1つだけ置く。
+ */
+export function MemberDetailDialog({
+    member,
+    startEditing = false,
+    onClose,
+    onSave,
+}: {
+    member: Member
+    startEditing?: boolean
+    onClose: () => void
+    onSave: (member: Member) => void
+}) {
+    const [current, setCurrent] = useState(member)
+    const [editing, setEditing] = useState(startEditing)
+    const [values, setValues] = useState<MemberEditValues>(() => toEditValues(member))
+    const [error, setError] = useState('')
+
+    function startEdit() {
+        setValues(toEditValues(current))
+        setError('')
+        setEditing(true)
+    }
+
+    function cancelEdit() {
+        setError('')
+        setEditing(false)
+    }
+
+    function save() {
+        const invalid = validateMemberEdit(values)
+        if (invalid) return setError(invalid)
+        const updated = applyEditValues(current, values)
+        setCurrent(updated)
+        setEditing(false)
+        onSave(updated)
+    }
+
+    function submit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault()
+        save()
+    }
+
     return (
-        <Dialog open headline="ユーザー詳細" onClose={onClose}>
+        <Dialog open headline={editing ? 'ユーザー情報の編集' : 'ユーザー詳細'} onClose={onClose}>
+            {editing ? (
+                <form onSubmit={submit} className="grid gap-4">
+                    <MemberEditFields values={values} onChange={setValues} />
+                    {error && (
+                        <p role="alert" className="text-sm font-bold text-admin-danger">
+                            {error}
+                        </p>
+                    )}
+                    {/* 入力欄で Enter を押したときの送信先。M3 のボタンは既定の送信ボタンにならない */}
+                    <button type="submit" hidden />
+                </form>
+            ) : (
+                <MemberDetailBody member={current} onEdit={startEdit} />
+            )}
+            {editing ? (
+                <>
+                    <Button slot="actions" variant="text" onClick={cancelEdit}>
+                        キャンセル
+                    </Button>
+                    <Button slot="actions" variant="filled" onClick={save}>
+                        保存
+                    </Button>
+                </>
+            ) : (
+                <Button slot="actions" variant="text" onClick={onClose}>
+                    閉じる
+                </Button>
+            )}
+        </Dialog>
+    )
+}
+
+/** 詳細表示。上に編集への入り口を置く。 */
+function MemberDetailBody({ member, onEdit }: { member: Member; onEdit: () => void }) {
+    return (
+        <div className="grid gap-4">
+            <div className="flex justify-end">
+                <Button variant="tonal" size="s" icon={iconMarkup(editIcon)} onClick={onEdit}>
+                    編集
+                </Button>
+            </div>
             <dl className="grid grid-cols-[8rem_1fr] gap-x-4 gap-y-3 text-sm">
                 <Item label="ユーザーID">{member.id}</Item>
                 <Item label="ユーザー名">
@@ -22,10 +115,7 @@ export function MemberDetailDialog({ member, onClose }: { member: Member; onClos
                 <Item label="予約回数">{member.reservationCount}回</Item>
                 <Item label="状態">{MEMBER_STATUS_LABELS[member.status]}</Item>
             </dl>
-            <Button slot="actions" variant="text" onClick={onClose}>
-                閉じる
-            </Button>
-        </Dialog>
+        </div>
     )
 }
 

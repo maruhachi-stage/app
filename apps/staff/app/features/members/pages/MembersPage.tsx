@@ -139,11 +139,6 @@ export function MembersPage() {
                         setStatus(value)
                         resetPage()
                     }}
-                    sort={sort}
-                    onSortChange={(value) => {
-                        setSort(value)
-                        resetPage()
-                    }}
                     activeCount={status === 'all' ? 0 : 1}
                     onClear={() => {
                         setStatus('all')

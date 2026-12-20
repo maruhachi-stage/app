@@ -1,7 +1,7 @@
 import filterList from '@material-symbols/svg-400/outlined/filter_list.svg?raw'
 import { Badge, ButtonGroup, ButtonGroupItem } from 'material/react'
 import { MemberFilterPanel } from '~/features/members/components/MemberFilterPanel'
-import type { MemberSort, MemberStatusFilter } from '~/features/members/model/member'
+import type { MemberStatusFilter } from '~/features/members/model/member'
 import { SearchField } from '~/features/shared/components/FormFields'
 import { useFilterPanel } from '~/features/shared/hooks/useFilterPanel'
 import { iconMarkup } from '~/features/shared/model/icon-markup'
@@ -11,23 +11,19 @@ type MemberFiltersProps = {
     onQueryChange: (value: string) => void
     status: MemberStatusFilter
     onStatusChange: (value: MemberStatusFilter) => void
-    sort: MemberSort
-    onSortChange: (value: MemberSort) => void
     activeCount: number
     onClear: () => void
 }
 
 /**
- * 検索とフィルター。絞り込みと並び替えはフィルターボタンの
- * フローティングメニューにまとめ、適用中の数だけボタンに出す。
+ * 検索とフィルター。絞り込みはフィルターボタンのフローティングメニューに
+ * まとめ、適用中の数だけボタンに出す。並び替えは列ヘッダーのボタンで行う。
  */
 export function MemberFilters({
     query,
     onQueryChange,
     status,
     onStatusChange,
-    sort,
-    onSortChange,
     activeCount,
     onClear,
 }: MemberFiltersProps) {
@@ -72,8 +68,6 @@ export function MemberFilters({
                     open={open}
                     status={status}
                     onStatusChange={onStatusChange}
-                    sort={sort}
-                    onSortChange={onSortChange}
                     onClear={onClear}
                     clearDisabled={activeCount === 0}
                 />

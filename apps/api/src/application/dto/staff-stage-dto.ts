@@ -49,6 +49,9 @@ export const staffStageUpdateRequestSchema = z.object({
 
 export const staffStageUpdateResponseSchema = z.object({ updated: z.literal(true) })
 
+export const staffStagePosterResponseSchema = z.object({ thumbnailUrl: z.string().nullable() })
+
+export type StaffStagePosterResponseDTO = z.infer<typeof staffStagePosterResponseSchema>
 export type StaffStageUpdateRequestDTO = z.infer<typeof staffStageUpdateRequestSchema>
 export type StaffStageDTO = z.infer<typeof staffStageSchema>
 export type StaffStageListResponseDTO = z.infer<typeof staffStageListSchema>

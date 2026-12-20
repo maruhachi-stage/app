@@ -2,6 +2,7 @@ import { and, asc, desc, eq, gte, sql } from 'drizzle-orm'
 import type { Database } from '#infrastructure/database/database.js'
 import type { BatchItem } from 'drizzle-orm/batch'
 import {
+  images,
   parties,
   performances,
   screens,
@@ -10,6 +11,7 @@ import {
 } from '#infrastructure/database/schema.js'
 import type {
   StaffStage,
+  StaffStagePoster,
   StaffStageSchedule,
   StaffStageUpdate,
 } from '#domain/entities/staff-stage.js'
@@ -91,6 +93,37 @@ export class DrizzleStaffStageRepository implements StaffStageRepository {
       .get()
     if (!created) throw new Error('Failed to create party')
     return created.id
+  }
+
+  async findPoster(stageId: number): Promise<StaffStagePoster | null> {
+    const row = await this.db
+      .select({ imageId: images.id, storageKey: images.storageKey })
+      .from(stages)
+      .innerJoin(images, eq(images.id, stages.posterImageId))
+      .where(eq(stages.id, stageId))
+      .get()
+    return row ?? null
+  }
+
+  async setPoster(stageId: number, storageKey: string): Promise<void> {
+    // 画像の登録と付け替えを1つの batch にし、どちらかだけが残らないようにする
+    await this.db.batch([
+      this.db.insert(images).values({ kind: 'dynamic', storageKey }),
+      this.db
+        .update(stages)
+        .set({
+          posterImageId: sql`(SELECT id FROM images WHERE storage_key = ${storageKey})`,
+        })
+        .where(eq(stages.id, stageId)),
+    ])
+  }
+
+  async clearPoster(stageId: number): Promise<void> {
+    await this.db.update(stages).set({ posterImageId: null }).where(eq(stages.id, stageId))
+  }
+
+  async deleteImage(imageId: number): Promise<void> {
+    await this.db.delete(images).where(eq(images.id, imageId))
   }
 
   async findUpcomingSchedules(

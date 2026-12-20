@@ -27,6 +27,13 @@ export type StaffStageUpdate = Pick<
   'title' | 'description' | 'durationMin' | 'status' | 'playwright' | 'director'
 >
 
+/** 作品のポスターとして参照している画像。 */
+export type StaffStagePoster = {
+  imageId: number
+  /** R2 のオブジェクトキー */
+  storageKey: string
+}
+
 export type StaffStageSchedule = {
   scheduleId: number
   screenName: string

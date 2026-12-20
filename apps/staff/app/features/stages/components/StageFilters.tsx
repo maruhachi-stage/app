@@ -1,9 +1,9 @@
-import { Search } from 'material/react'
 import { StageFilterPanel } from '~/features/stages/components/StageFilterPanel'
 import { StageToolbar } from '~/features/stages/components/StageToolbar'
-import { useFilterPanel } from '~/features/stages/hooks/useFilterPanel'
 import type { StageSort, StageStatus, StageType } from '~/features/stages/model/stage'
 import type { StageView } from '~/features/stages/model/stage-view'
+import { SearchField } from '~/features/shared/components/FormFields'
+import { useFilterPanel } from '~/features/shared/hooks/useFilterPanel'
 
 type StageFiltersProps = {
     query: string
@@ -39,14 +39,12 @@ export function StageFilters({
 
     return (
         <section className="flex items-center gap-2">
-            <div className="min-w-0 flex-1">
-                <Search
-                    value={query}
-                    placeholder="タイトルで検索"
-                    fullWidth
-                    onInput={(event) => onQueryChange(event.detail.value)}
-                />
-            </div>
+            <SearchField
+                value={query}
+                onChange={onQueryChange}
+                placeholder="タイトルで検索"
+                ariaLabel="タイトルで検索"
+            />
             <div ref={rootRef} className="relative flex-none">
                 <StageToolbar
                     activeCount={activeCount}

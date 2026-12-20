@@ -1,11 +1,10 @@
-import checkIcon from '@material-symbols/svg-400/outlined/check.svg?raw'
 import chevronLeft from '@material-symbols/svg-400/outlined/chevron_left.svg?raw'
 import chevronRight from '@material-symbols/svg-400/outlined/chevron_right.svg?raw'
 import firstPage from '@material-symbols/svg-400/outlined/first_page.svg?raw'
 import lastPage from '@material-symbols/svg-400/outlined/last_page.svg?raw'
 import unfoldMore from '@material-symbols/svg-400/outlined/unfold_more.svg?raw'
 import { ButtonGroup, ButtonGroupItem, Menu, MenuItem, SplitButton } from 'material/react'
-import { useState } from 'react'
+import { useEffect, useRef, useState, type ComponentRef } from 'react'
 import { iconMarkup } from '~/features/shared/model/icon-markup'
 
 type PageSizeControlProps = {
@@ -14,14 +13,37 @@ type PageSizeControlProps = {
     onChange: (size: number) => void
 }
 
+/** メニューが持つ、選択中の項目を指定するための API。 */
+type SelectableMenu = {
+    setSelected?: (value: string) => void
+}
+
+/**
+ * 要素が内部に持つメニューを取り出す。SplitButton はメニューを symbol キーで
+ * 保持しており、外から参照する手段がほかにないため、API を持つものを探す。
+ */
+function innerMenu(element: HTMLElement | null): SelectableMenu | undefined {
+    const api = (element as { component?: Record<symbol, unknown> } | null)?.component
+    if (!api) return undefined
+    for (const key of Object.getOwnPropertySymbols(api)) {
+        const candidate = api[key] as SelectableMenu | undefined
+        if (typeof candidate?.setSelected === 'function') return candidate
+    }
+    return undefined
+}
+
 /** 1ページの行数。Split button のメニューから選ぶ。 */
 function PageSizeControl({ pageSize, options, onChange }: PageSizeControlProps) {
+    const buttonRef = useRef<ComponentRef<typeof SplitButton>>(null)
+
     return (
         <SplitButton
+            ref={buttonRef}
             label={String(pageSize)}
             trailingLabel="Rows per page"
             variant="tonal"
             size="s"
+            onOpen={() => innerMenu(buttonRef.current)?.setSelected?.(String(pageSize))}
             onSelect={(event) => {
                 const next = event.detail.value
                 if (next) onChange(Number(next))
@@ -43,15 +65,27 @@ type PageMenuProps = {
     onSelect: (page: number) => void
 }
 
-/** ページ番号の一覧。現在ページにチェックを付ける。 */
+/**
+ * ページ番号の一覧。選択中のページは Menu が右端のチェックで示す。
+ * Menu 側に選択を宣言する属性がないため、開いたときに API で現在ページを渡す。
+ */
 function PageMenu({ anchor, open, page, totalPages, onClose, onSelect }: PageMenuProps) {
+    const menuRef = useRef<ComponentRef<typeof Menu>>(null)
     const pages = Array.from({ length: totalPages }, (_, index) => index + 1)
+
+    useEffect(() => {
+        if (!open) return
+        const menu = menuRef.current as { component?: SelectableMenu } | null
+        menu?.component?.setSelected?.(String(page))
+    }, [open, page])
 
     return (
         <Menu
+            ref={menuRef}
             anchor={anchor ?? undefined}
             open={open}
             position="bottom"
+            max-height="min(60vh, 20rem)"
             aria-label="ページを選ぶ"
             onClose={onClose}
             onSelect={(event) => {
@@ -61,12 +95,7 @@ function PageMenu({ anchor, open, page, totalPages, onClose, onSelect }: PageMen
             }}
         >
             {pages.map((value) => (
-                <MenuItem
-                    key={value}
-                    value={String(value)}
-                    label={String(value)}
-                    icon={value === page ? iconMarkup(checkIcon) : undefined}
-                />
+                <MenuItem key={value} value={String(value)} label={String(value)} />
             ))}
         </Menu>
     )

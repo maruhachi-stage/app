@@ -5,7 +5,6 @@ import { useSyncedScrollers } from '~/features/shared/hooks/useSyncedScrollers'
 import { groupRows } from '~/features/shared/model/data-table'
 
 export type DataSortDirection = 'asc' | 'desc'
-
 export type DataColumn<T> = {
     key: string
     header: string
@@ -88,16 +87,19 @@ function DataTableRow<T>({
     row,
     gridTemplate,
     dense,
+    onRowClick,
 }: {
     columns: readonly DataColumn<T>[]
     row: T
     gridTemplate: string
     dense?: boolean
+    onRowClick?: (row: T) => void
 }) {
     return (
         <div
             role="row"
-            className={`grid items-center ${dense ? 'gap-2 px-3 py-2.5' : 'gap-4 px-4 py-3.5'} text-sm transition-colors hover:bg-[color:var(--mtrl-sys-color-surface-container-high)] ${CONTENT_BG}`}
+            onClick={onRowClick ? () => onRowClick(row) : undefined}
+            className={`grid items-center ${dense ? 'gap-2 px-3 py-2.5' : 'gap-4 px-4 py-3.5'} text-sm transition-colors hover:bg-[color:var(--mtrl-sys-color-surface-container-high)] ${onRowClick ? 'cursor-pointer' : ''} ${CONTENT_BG}`}
             style={{ gridTemplateColumns: gridTemplate }}
         >
             {columns.map((column) => (
@@ -117,12 +119,12 @@ type DataTableProps<T> = {
     columns: readonly DataColumn<T>[]
     rows: readonly T[]
     rowKey: (row: T) => string | number
-    /** 連続する同じ値を1グループとして区切る。 */
-    groupKey?: (row: T) => string
     /** 表の最小幅。列が多い画面で文字が潰れるのを防ぐ。 */
     minWidthClass?: string
     /** 列が多い表向けに余白と列間を詰める。 */
     dense?: boolean
+    /** 行クリック時の処理。ポインター操作向け（キーボード用のボタンはセル側に置く）。 */
+    onRowClick?: (row: T) => void
     label?: string
     sortKey?: string
     sortDirection?: DataSortDirection
@@ -131,17 +133,14 @@ type DataTableProps<T> = {
     footer?: ReactNode
 }
 
-/**
- * ヘッダー・行グループ・footer を「固定の角丸枠」＋「中身の横スクロール」に
- * 分けたデータテーブル。枠の角丸は残り、中身だけが横スクロールする。
- */
+/** ヘッダー・行・footer を固定の角丸枠と横スクロールに分けたデータテーブル。 */
 export function DataTable<T>({
     columns,
     rows,
     rowKey,
-    groupKey,
     minWidthClass = DEFAULT_MIN_WIDTH,
     dense = false,
+    onRowClick,
     label = '一覧',
     sortKey,
     sortDirection = 'asc',
@@ -151,7 +150,7 @@ export function DataTable<T>({
 }: DataTableProps<T>) {
     const { register, sync } = useSyncedScrollers()
     const gridTemplate = columns.map((column) => column.width ?? 'minmax(0, 1fr)').join(' ')
-    const groups = groupRows(rows, groupKey)
+    const groups = groupRows(rows)
 
     return (
         <div className="space-y-2" role="table" aria-label={label}>
@@ -197,6 +196,7 @@ export function DataTable<T>({
                                         row={row}
                                         gridTemplate={gridTemplate}
                                         dense={dense}
+                                        onRowClick={onRowClick}
                                     />
                                 ))}
                             </div>

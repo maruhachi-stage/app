@@ -1,7 +1,10 @@
+import deleteIcon from '@material-symbols/svg-400/outlined/delete.svg?raw'
+import infoIcon from '@material-symbols/svg-400/outlined/info.svg?raw'
 import moreVertIcon from '@material-symbols/svg-400/outlined/more_vert.svg?raw'
 import { IconButton, Menu, MenuItem } from 'material/react'
-import { useState } from 'react'
+import { useRef, useState, type ComponentRef } from 'react'
 import { useNavigate } from 'react-router'
+import { useMenuDangerStyle } from '~/features/shared/hooks/useMenuDangerStyle'
 import { iconMarkup } from '~/features/shared/model/icon-markup'
 import { stageDetailPath } from '~/features/stages/model/stage-detail'
 import type { Stage } from '~/features/stages/model/stage'
@@ -10,6 +13,8 @@ import type { Stage } from '~/features/stages/model/stage'
 export function StageRowMenu({ stage, onDelete }: { stage: Stage; onDelete: () => void }) {
     const [open, setOpen] = useState(false)
     const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+    const menuRef = useRef<ComponentRef<typeof Menu>>(null)
+    useMenuDangerStyle(menuRef)
     const navigate = useNavigate()
 
     return (
@@ -22,6 +27,7 @@ export function StageRowMenu({ stage, onDelete }: { stage: Stage; onDelete: () =
                 />
             </span>
             <Menu
+                ref={menuRef}
                 anchor={anchor ?? undefined}
                 open={open}
                 position="bottom-end"
@@ -33,8 +39,9 @@ export function StageRowMenu({ stage, onDelete }: { stage: Stage; onDelete: () =
                     setOpen(false)
                 }}
             >
-                <MenuItem value="detail" label="詳細" />
-                <MenuItem value="delete" label="削除" />
+                <MenuItem value="detail" label="詳細" icon={iconMarkup(infoIcon)} />
+                <MenuItem divider />
+                <MenuItem value="delete" label="削除" icon={iconMarkup(deleteIcon)} />
             </Menu>
         </>
     )

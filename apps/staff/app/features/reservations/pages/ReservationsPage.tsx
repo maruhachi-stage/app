@@ -7,6 +7,9 @@ import { FilterChips } from '~/features/shared/components/FilterControls'
 import { SearchField, SelectField, TextField } from '~/features/shared/components/FormFields'
 import { PageHeader } from '~/features/shared/components/PageHeader'
 import { StatusBadge } from '~/features/shared/components/StatusBadge'
+import { TablePagination } from '~/features/shared/components/TablePagination'
+
+const DEFAULT_PAGE_SIZE = 10
 
 type ReservationsPageProps = { reservations: readonly Reservation[] }
 
@@ -15,6 +18,8 @@ export function ReservationsPage({ reservations }: ReservationsPageProps) {
     const [date, setDate] = useState('2026-12-01')
     const [work, setWork] = useState('all')
     const [status, setStatus] = useState('すべて')
+    const [page, setPage] = useState(1)
+    const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
     const rows = useMemo(
         () =>
             reservations.filter(
@@ -24,6 +29,9 @@ export function ReservationsPage({ reservations }: ReservationsPageProps) {
             ),
         [reservations, query, status],
     )
+    const totalPages = Math.max(1, Math.ceil(rows.length / pageSize))
+    const currentPage = Math.min(page, totalPages)
+    const pageRows = rows.slice((currentPage - 1) * pageSize, currentPage * pageSize)
 
     const columns = useMemo<DataColumn<Reservation>[]>(
         () => [
@@ -110,13 +118,19 @@ export function ReservationsPage({ reservations }: ReservationsPageProps) {
                         type="date"
                         label="日付"
                         value={date}
-                        onChange={setDate}
+                        onChange={(value) => {
+                            setDate(value)
+                            setPage(1)
+                        }}
                         ariaLabel="日付"
                     />
                     <SelectField
                         label="作品"
                         value={work}
-                        onChange={setWork}
+                        onChange={(value) => {
+                            setWork(value)
+                            setPage(1)
+                        }}
                         ariaLabel="作品"
                         options={[
                             { value: 'all', label: 'すべての作品' },
@@ -126,7 +140,10 @@ export function ReservationsPage({ reservations }: ReservationsPageProps) {
                     />
                     <SearchField
                         value={query}
-                        onChange={setQuery}
+                        onChange={(value) => {
+                            setQuery(value)
+                            setPage(1)
+                        }}
                         placeholder="予約番号・電話番号"
                         ariaLabel="予約番号・電話番号で検索"
                     />
@@ -137,18 +154,33 @@ export function ReservationsPage({ reservations }: ReservationsPageProps) {
                         value: x,
                         label: x,
                     }))}
-                    onChange={setStatus}
+                    onChange={(value) => {
+                        setStatus(value)
+                        setPage(1)
+                    }}
                     ariaLabel="ステータスで絞り込む"
                 />
             </AppCard>
             <DataTable
                 columns={columns}
-                rows={rows}
+                rows={pageRows}
                 rowKey={(x) => x.id}
                 dense
                 minWidthClass="min-w-[1088px]"
                 label="予約一覧"
                 emptyText="該当する予約がありません"
+                footer={
+                    <TablePagination
+                        page={currentPage}
+                        pageSize={pageSize}
+                        total={rows.length}
+                        onPageChange={setPage}
+                        onPageSizeChange={(size) => {
+                            setPageSize(size)
+                            setPage(1)
+                        }}
+                    />
+                }
             />
         </div>
     )

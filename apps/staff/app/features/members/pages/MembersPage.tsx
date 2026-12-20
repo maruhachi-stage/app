@@ -1,105 +1,191 @@
-import { Button } from 'material/react'
-import { useMemo, useState } from 'react'
-import type { FormEvent } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { ErrorMessage, LoadingMessage } from '~/components/ui/AsyncState'
-import { MemberDetailDialog } from '~/features/members/components/MemberDetailDialog'
-import type { Member } from '~/features/members/model/member'
+import { MemberDeleteDialog } from '~/features/members/components/MemberDeleteDialog'
+import { MemberFilters } from '~/features/members/components/MemberFilters'
+import { MemberRowMenu } from '~/features/members/components/MemberRowMenu'
 import { useMembers } from '~/features/members/hooks/useMembers'
+import {
+    MEMBER_SORT_DIRECTIONS,
+    MEMBER_STATUS_LABELS,
+    type Member,
+    type MemberSort,
+} from '~/features/members/model/member'
 import { DataTable, type DataColumn } from '~/features/shared/components/DataTable'
-import { SearchField } from '~/features/shared/components/FormFields'
+import { Feedback } from '~/features/shared/components/Feedback'
 import { PageHeader } from '~/features/shared/components/PageHeader'
+import { StatusBadge } from '~/features/shared/components/StatusBadge'
+import { TablePagination } from '~/features/shared/components/TablePagination'
 import { formatDate } from '~/features/shared/lib/format'
 
-export function MembersPage() {
-    const { members, total, loading, error, reload, query, search } = useMembers()
-    const [keyword, setKeyword] = useState('')
-    const [selected, setSelected] = useState<Member | null>(null)
+const DEFAULT_PAGE_SIZE = 10
 
-    function handleSearch(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault()
-        search(keyword)
+/** 一覧の列。行末はメニューにして、詳細と削除を選べるようにする。 */
+function memberColumns(handlers: {
+    onDetail: (member: Member) => void
+    onDelete: (member: Member) => void
+}): DataColumn<Member>[] {
+    return [
+        {
+            key: 'id',
+            header: 'ユーザーID',
+            sortKey: 'id',
+            width: '120px',
+            render: (member) => member.id,
+        },
+        {
+            key: 'name',
+            header: 'ユーザー名',
+            sortKey: 'name',
+            width: 'minmax(0, 1fr)',
+            render: (member) => <span className="font-bold">{member.name}</span>,
+        },
+        {
+            key: 'email',
+            header: 'メールアドレス',
+            width: 'minmax(0, 1.5fr)',
+            render: (member) => member.email,
+        },
+        {
+            key: 'status',
+            header: '状態',
+            sortKey: 'status',
+            width: '96px',
+            render: (member) => (
+                <StatusBadge tone={member.status === 'active' ? 'success' : 'danger'}>
+                    {MEMBER_STATUS_LABELS[member.status]}
+                </StatusBadge>
+            ),
+        },
+        {
+            key: 'registeredAt',
+            header: '登録日',
+            sortKey: 'registered',
+            width: '140px',
+            render: (member) => formatDate(member.registeredAt),
+        },
+        {
+            key: 'actions',
+            header: '',
+            align: 'end',
+            width: '56px',
+            render: (member) => (
+                <MemberRowMenu
+                    onDetail={() => handlers.onDetail(member)}
+                    onDelete={() => handlers.onDelete(member)}
+                />
+            ),
+        },
+    ]
+}
+
+export function MembersPage() {
+    const navigate = useNavigate()
+    const {
+        members,
+        loading,
+        error,
+        reload,
+        query,
+        search,
+        status,
+        setStatus,
+        sort,
+        setSort,
+        removeMember,
+    } = useMembers()
+    const [deleting, setDeleting] = useState<Member | null>(null)
+    const [notice, setNotice] = useState<string | null>(null)
+    const [page, setPage] = useState(1)
+    const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
+
+    const totalPages = Math.max(1, Math.ceil(members.length / pageSize))
+    const currentPage = Math.min(page, totalPages)
+    const pageRows = members.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+
+    const openDetail = useCallback(
+        (member: Member) => navigate(`/members/${member.id}`),
+        [navigate],
+    )
+    const openDelete = useCallback((member: Member) => setDeleting(member), [])
+    const columns = useMemo(
+        () => memberColumns({ onDetail: openDetail, onDelete: openDelete }),
+        [openDetail, openDelete],
+    )
+
+    function resetPage() {
+        setPage(1)
     }
 
-    const columns = useMemo<DataColumn<Member>[]>(
-        () => [
-            {
-                key: 'id',
-                header: 'ユーザーID',
-                width: '120px',
-                render: (member) => member.id,
-            },
-            {
-                key: 'name',
-                header: 'ユーザー名',
-                width: 'minmax(0, 1fr)',
-                render: (member) => <span className="font-bold">{member.name}</span>,
-            },
-            {
-                key: 'email',
-                header: 'メールアドレス',
-                width: 'minmax(0, 1.5fr)',
-                render: (member) => member.email,
-            },
-            {
-                key: 'registeredAt',
-                header: '登録日',
-                width: '140px',
-                render: (member) => formatDate(member.registeredAt),
-            },
-            {
-                key: 'actions',
-                header: '',
-                align: 'end',
-                width: '96px',
-                render: (member) => (
-                    <Button variant="text" size="s" onClick={() => setSelected(member)}>
-                        詳細
-                    </Button>
-                ),
-            },
-        ],
-        [],
-    )
+    async function confirmDelete() {
+        if (!deleting) return
+        await removeMember(deleting.id)
+        setNotice(`「${deleting.name}」を削除しました。`)
+        setDeleting(null)
+    }
 
     return (
         <>
-            <PageHeader title="会員" description="会員情報を確認できます" />
-            <form
-                role="search"
-                onSubmit={handleSearch}
-                className="mb-5 flex max-w-xl items-center gap-2"
-            >
-                <SearchField
-                    value={keyword}
-                    onChange={setKeyword}
-                    placeholder="ユーザー名で検索"
-                    ariaLabel="ユーザー名で検索"
+            <div className="mx-auto w-full max-w-5xl">
+                <PageHeader title="会員" description="会員情報を確認できます" />
+                <MemberFilters
+                    query={query}
+                    onQueryChange={(value) => {
+                        search(value)
+                        resetPage()
+                    }}
+                    status={status}
+                    onStatusChange={(value) => {
+                        setStatus(value)
+                        resetPage()
+                    }}
+                    activeCount={status === 'all' ? 0 : 1}
+                    onClear={() => {
+                        setStatus('all')
+                        resetPage()
+                    }}
                 />
-                <Button type="submit" variant="filled">
-                    検索
-                </Button>
-            </form>
 
-            {loading ? (
-                <LoadingMessage />
-            ) : error ? (
-                <ErrorMessage message={error} onRetry={reload} />
-            ) : (
-                <>
-                    <p className="mb-2 text-xs text-admin-muted-foreground">
-                        {query ? `「${query}」の検索結果 ${members.length}件` : `全${total}件`}
-                    </p>
+                {loading ? (
+                    <LoadingMessage />
+                ) : error ? (
+                    <ErrorMessage message={error} onRetry={reload} />
+                ) : (
                     <DataTable
                         columns={columns}
-                        rows={members}
+                        rows={pageRows}
                         rowKey={(member) => member.id}
                         label="会員一覧"
                         emptyText="該当するユーザーがいません"
+                        onRowClick={openDetail}
+                        sortKey={sort}
+                        sortDirection={MEMBER_SORT_DIRECTIONS[sort]}
+                        onSortChange={(key) => {
+                            setSort(key as MemberSort)
+                            resetPage()
+                        }}
+                        footer={
+                            <TablePagination
+                                page={currentPage}
+                                pageSize={pageSize}
+                                total={members.length}
+                                onPageChange={setPage}
+                                onPageSizeChange={(size) => {
+                                    setPageSize(size)
+                                    resetPage()
+                                }}
+                            />
+                        }
                     />
-                </>
-            )}
+                )}
+            </div>
 
-            {selected && <MemberDetailDialog member={selected} onClose={() => setSelected(null)} />}
+            <MemberDeleteDialog
+                member={deleting}
+                onCancel={() => setDeleting(null)}
+                onConfirm={() => void confirmDelete()}
+            />
+            <Feedback message={notice} onClose={() => setNotice(null)} />
         </>
     )
 }

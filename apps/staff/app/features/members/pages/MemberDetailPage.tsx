@@ -1,13 +1,12 @@
 import arrowBackIcon from '@material-symbols/svg-400/outlined/arrow_back.svg?raw'
 import { Button } from 'material/react'
-import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { MemberFieldList } from '~/features/members/components/MemberFieldList'
+import { MemberUsageList } from '~/features/members/components/MemberUsageList'
 import { MEMBER_STATUS_LABELS, type Member } from '~/features/members/model/member'
 import type { MemberFieldKey } from '~/features/members/model/member-field'
 import { AppCard } from '~/features/shared/components/AppCard'
 import { StatusBadge } from '~/features/shared/components/StatusBadge'
-import { formatDate } from '~/features/shared/lib/format'
 import { iconMarkup } from '~/features/shared/model/icon-markup'
 
 /** 会員詳細。基本情報は行ごとに編集でき、利用状況と予約履歴を並べる。 */
@@ -53,13 +52,7 @@ export function MemberDetailPage({
                 <div className="space-y-6">
                     <AppCard>
                         <h2 className="text-lg font-black">利用状況</h2>
-                        <dl className="mt-4 grid grid-cols-[8rem_1fr] gap-y-3 text-sm">
-                            <Row label="登録日">{formatDate(member.registeredAt)}</Row>
-                            <Row label="最終予約日">
-                                {member.lastReservedAt ? formatDate(member.lastReservedAt) : '—'}
-                            </Row>
-                            <Row label="予約回数">{member.reservationCount}回</Row>
-                        </dl>
+                        <MemberUsageList member={member} />
                     </AppCard>
 
                     <AppCard>
@@ -72,14 +65,5 @@ export function MemberDetailPage({
                 </div>
             </div>
         </div>
-    )
-}
-
-function Row({ label, children }: { label: string; children: ReactNode }) {
-    return (
-        <>
-            <dt className="font-bold text-admin-muted-foreground">{label}</dt>
-            <dd className="font-bold">{children}</dd>
-        </>
     )
 }

@@ -1,9 +1,9 @@
 import { Search } from 'material/react'
 import { StageFilterPanel } from '~/features/stages/components/StageFilterPanel'
 import { StageToolbar } from '~/features/stages/components/StageToolbar'
-import { useFilterPanel } from '~/features/stages/hooks/useFilterPanel'
 import type { StageSort, StageStatus, StageType } from '~/features/stages/model/stage'
 import type { StageView } from '~/features/stages/model/stage-view'
+import { useFilterPanel } from '~/features/shared/hooks/useFilterPanel'
 
 type StageFiltersProps = {
     query: string

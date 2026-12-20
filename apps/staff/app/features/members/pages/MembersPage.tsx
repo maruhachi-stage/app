@@ -2,13 +2,19 @@ import { useCallback, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ErrorMessage, LoadingMessage } from '~/components/ui/AsyncState'
 import { MemberDeleteDialog } from '~/features/members/components/MemberDeleteDialog'
+import { MemberFilters } from '~/features/members/components/MemberFilters'
 import { MemberRowMenu } from '~/features/members/components/MemberRowMenu'
 import { useMembers } from '~/features/members/hooks/useMembers'
-import type { Member } from '~/features/members/model/member'
+import {
+    MEMBER_SORT_DIRECTIONS,
+    MEMBER_STATUS_LABELS,
+    type Member,
+    type MemberSort,
+} from '~/features/members/model/member'
 import { DataTable, type DataColumn } from '~/features/shared/components/DataTable'
 import { Feedback } from '~/features/shared/components/Feedback'
-import { SearchField } from '~/features/shared/components/FormFields'
 import { PageHeader } from '~/features/shared/components/PageHeader'
+import { StatusBadge } from '~/features/shared/components/StatusBadge'
 import { TablePagination } from '~/features/shared/components/TablePagination'
 import { formatDate } from '~/features/shared/lib/format'
 
@@ -23,12 +29,14 @@ function memberColumns(handlers: {
         {
             key: 'id',
             header: 'ユーザーID',
+            sortKey: 'id',
             width: '120px',
             render: (member) => member.id,
         },
         {
             key: 'name',
             header: 'ユーザー名',
+            sortKey: 'name',
             width: 'minmax(0, 1fr)',
             render: (member) => <span className="font-bold">{member.name}</span>,
         },
@@ -39,8 +47,20 @@ function memberColumns(handlers: {
             render: (member) => member.email,
         },
         {
+            key: 'status',
+            header: '状態',
+            sortKey: 'status',
+            width: '96px',
+            render: (member) => (
+                <StatusBadge tone={member.status === 'active' ? 'success' : 'danger'}>
+                    {MEMBER_STATUS_LABELS[member.status]}
+                </StatusBadge>
+            ),
+        },
+        {
             key: 'registeredAt',
             header: '登録日',
+            sortKey: 'registered',
             width: '140px',
             render: (member) => formatDate(member.registeredAt),
         },
@@ -61,8 +81,19 @@ function memberColumns(handlers: {
 
 export function MembersPage() {
     const navigate = useNavigate()
-    const { members, loading, error, reload, search, removeMember } = useMembers()
-    const [keyword, setKeyword] = useState('')
+    const {
+        members,
+        loading,
+        error,
+        reload,
+        query,
+        search,
+        status,
+        setStatus,
+        sort,
+        setSort,
+        removeMember,
+    } = useMembers()
     const [deleting, setDeleting] = useState<Member | null>(null)
     const [notice, setNotice] = useState<string | null>(null)
     const [page, setPage] = useState(1)
@@ -82,6 +113,10 @@ export function MembersPage() {
         [openDetail, openDelete],
     )
 
+    function resetPage() {
+        setPage(1)
+    }
+
     async function confirmDelete() {
         if (!deleting) return
         await removeMember(deleting.id)
@@ -93,18 +128,28 @@ export function MembersPage() {
         <>
             <div className="mx-auto w-full max-w-5xl">
                 <PageHeader title="会員" description="会員情報を確認できます" />
-                <div className="mb-5 max-w-xl">
-                    <SearchField
-                        value={keyword}
-                        onChange={(value) => {
-                            setKeyword(value)
-                            search(value)
-                            setPage(1)
-                        }}
-                        placeholder="ユーザー名で検索"
-                        ariaLabel="ユーザー名で検索"
-                    />
-                </div>
+                <MemberFilters
+                    query={query}
+                    onQueryChange={(value) => {
+                        search(value)
+                        resetPage()
+                    }}
+                    status={status}
+                    onStatusChange={(value) => {
+                        setStatus(value)
+                        resetPage()
+                    }}
+                    sort={sort}
+                    onSortChange={(value) => {
+                        setSort(value)
+                        resetPage()
+                    }}
+                    activeCount={status === 'all' ? 0 : 1}
+                    onClear={() => {
+                        setStatus('all')
+                        resetPage()
+                    }}
+                />
 
                 {loading ? (
                     <LoadingMessage />
@@ -118,6 +163,12 @@ export function MembersPage() {
                         label="会員一覧"
                         emptyText="該当するユーザーがいません"
                         onRowClick={openDetail}
+                        sortKey={sort}
+                        sortDirection={MEMBER_SORT_DIRECTIONS[sort]}
+                        onSortChange={(key) => {
+                            setSort(key as MemberSort)
+                            resetPage()
+                        }}
                         footer={
                             <TablePagination
                                 page={currentPage}
@@ -126,7 +177,7 @@ export function MembersPage() {
                                 onPageChange={setPage}
                                 onPageSizeChange={(size) => {
                                     setPageSize(size)
-                                    setPage(1)
+                                    resetPage()
                                 }}
                             />
                         }

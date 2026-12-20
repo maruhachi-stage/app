@@ -1,3 +1,4 @@
+import { LoadingIndicator } from 'material/react'
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import { useStaffAuth } from '~/features/auth/hooks/useStaffAuth'
@@ -9,7 +10,7 @@ import { AppShell } from '~/features/shared/components/AppShell'
  */
 export default function StaffRoute() {
     const navigate = useNavigate()
-    const { staff, loading, refresh, logout } = useStaffAuth()
+    const { staff, refresh, logout } = useStaffAuth()
 
     useEffect(() => {
         void refresh().then((current) => {
@@ -22,10 +23,10 @@ export default function StaffRoute() {
         navigate('/login', { replace: true })
     }
 
-    if (loading || !staff) {
+    if (!staff) {
         return (
-            <div className="grid min-h-dvh place-items-center bg-admin-canvas text-sm font-bold text-admin-muted-foreground">
-                認証情報を確認しています…
+            <div className="grid min-h-dvh place-items-center bg-admin-canvas">
+                <LoadingIndicator size={32} aria-label="認証情報を確認中" />
             </div>
         )
     }

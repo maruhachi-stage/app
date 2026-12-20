@@ -194,6 +194,15 @@
     }
 }
 
+/*
+ * メニューはポップオーバーで表示され、置かれた場所の text-align を継承する。
+ * 行末セル（右寄せ）に置くとラベルが右端へ寄って左に空白ができるため、
+ * M3 の既定どおり先頭揃えに固定する。
+ */
+m-menu {
+    text-align: start;
+}
+
 html,
 body {
     @apply bg-admin-canvas text-admin-foreground antialiased;

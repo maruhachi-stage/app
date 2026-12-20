@@ -1,12 +1,11 @@
-import checkIcon from '@material-symbols/svg-400/outlined/check.svg?raw'
 import chevronLeft from '@material-symbols/svg-400/outlined/chevron_left.svg?raw'
 import chevronRight from '@material-symbols/svg-400/outlined/chevron_right.svg?raw'
 import firstPage from '@material-symbols/svg-400/outlined/first_page.svg?raw'
 import lastPage from '@material-symbols/svg-400/outlined/last_page.svg?raw'
 import unfoldMore from '@material-symbols/svg-400/outlined/unfold_more.svg?raw'
-import { ButtonGroup, ButtonGroupItem, MenuItem, SplitButton } from 'material/react'
+import { ButtonGroup, ButtonGroupItem, Menu, MenuItem, SplitButton } from 'material/react'
+import { useEffect, useRef, useState, type ComponentRef } from 'react'
 import { iconMarkup } from '~/features/shared/model/icon-markup'
-import { useFilterPanel } from '~/features/shared/hooks/useFilterPanel'
 
 type PageSizeControlProps = {
     pageSize: number
@@ -34,48 +33,54 @@ function PageSizeControl({ pageSize, options, onChange }: PageSizeControlProps) 
     )
 }
 
+/** メニュー要素が持つ、選択中の項目を指定するための API。 */
+type SelectableMenuElement = HTMLElement & {
+    component?: { setSelected?: (value: string) => void }
+}
+
 type PageMenuProps = {
+    anchor: HTMLElement | null
     open: boolean
     page: number
     totalPages: number
+    onClose: () => void
     onSelect: (page: number) => void
 }
 
 /**
- * ページ番号の一覧。数字は左、チェックは右に置き、チェックの枠は
- * 選択していない行でも同じ幅で確保して数字の位置が動かないようにする。
+ * ページ番号の一覧。選択中のページは Menu が右端のチェックで示す。
+ * Menu 側に選択を宣言する属性がないため、開いたときに API で現在ページを渡す。
  */
-function PageMenu({ open, page, totalPages, onSelect }: PageMenuProps) {
-    if (!open) return null
-
+function PageMenu({ anchor, open, page, totalPages, onClose, onSelect }: PageMenuProps) {
+    const menuRef = useRef<ComponentRef<typeof Menu>>(null)
     const pages = Array.from({ length: totalPages }, (_, index) => index + 1)
 
+    useEffect(() => {
+        if (!open) return
+        const menu = menuRef.current as SelectableMenuElement | null
+        menu?.component?.setSelected?.(String(page))
+    }, [open, page])
+
     return (
-        <div
-            role="listbox"
+        <Menu
+            ref={menuRef}
+            anchor={anchor ?? undefined}
+            open={open}
+            position="bottom"
+            variant="baseline"
+            max-height="min(60vh, 20rem)"
             aria-label="ページを選ぶ"
-            className="m3e-pop absolute right-0 bottom-full z-20 mb-2 max-h-64 w-fit min-w-28 overflow-y-auto rounded-m3-lg bg-[color:var(--mtrl-sys-color-surface-container-high)] p-1 shadow-2xl"
+            onClose={onClose}
+            onSelect={(event) => {
+                const next = Number(event.detail.value)
+                if (next > 0) onSelect(next)
+                onClose()
+            }}
         >
             {pages.map((value) => (
-                <button
-                    key={value}
-                    type="button"
-                    role="option"
-                    aria-selected={value === page}
-                    onClick={() => onSelect(value)}
-                    className="flex w-full items-center gap-6 rounded-m3-sm px-3 py-2 text-left text-sm font-bold transition-colors hover:bg-[color:var(--mtrl-sys-color-surface-container-highest)] focus-visible:bg-[color:var(--mtrl-sys-color-surface-container-highest)] focus-visible:outline-none"
-                >
-                    <span>{value}</span>
-                    <span
-                        aria-hidden
-                        className="inline-flex size-5 shrink-0 items-center justify-center [&_svg]:size-5 [&_svg]:fill-current"
-                        dangerouslySetInnerHTML={{
-                            __html: value === page ? iconMarkup(checkIcon) : '',
-                        }}
-                    />
-                </button>
+                <MenuItem key={value} value={String(value)} label={String(value)} />
             ))}
-        </div>
+        </Menu>
     )
 }
 
@@ -87,65 +92,67 @@ type PageNavProps = {
 
 /** 現在ページを挟んだ connected なページ送り。番号を押すとページを選べる。 */
 function PageNav({ page, totalPages, onPageChange }: PageNavProps) {
-    const { open, setOpen, rootRef } = useFilterPanel()
+    const [menuOpen, setMenuOpen] = useState(false)
+    const [anchor, setAnchor] = useState<HTMLElement | null>(null)
 
     return (
-        <div ref={rootRef} className="relative flex-none">
-            <ButtonGroup
-                kind="connected"
-                selection="none"
-                variant="tonal"
-                size="s"
-                shape="round"
-                aria-label="ページ送り"
-                onAction={(event) => {
-                    const index = event.detail.index
-                    if (index === 0) onPageChange(1)
-                    else if (index === 1) onPageChange(page - 1)
-                    else if (index === 2) setOpen((value) => !value)
-                    else if (index === 3) onPageChange(page + 1)
-                    else if (index === 4) onPageChange(totalPages)
-                }}
-            >
-                <ButtonGroupItem
-                    value="first"
-                    icon={iconMarkup(firstPage)}
-                    aria-label="最初へ"
-                    disabled={page === 1}
-                />
-                <ButtonGroupItem
-                    value="prev"
-                    icon={iconMarkup(chevronLeft)}
-                    aria-label="前へ"
-                    disabled={page === 1}
-                />
-                <ButtonGroupItem
-                    value="page"
-                    icon={iconMarkup(unfoldMore)}
-                    label={String(page)}
-                    aria-label={`${page}ページ目。ページを選ぶ`}
-                />
-                <ButtonGroupItem
-                    value="next"
-                    icon={iconMarkup(chevronRight)}
-                    aria-label="次へ"
-                    disabled={page === totalPages}
-                />
-                <ButtonGroupItem
-                    value="last"
-                    icon={iconMarkup(lastPage)}
-                    aria-label="最後へ"
-                    disabled={page === totalPages}
-                />
-            </ButtonGroup>
+        <div className="flex-none">
+            <div ref={setAnchor}>
+                <ButtonGroup
+                    kind="connected"
+                    selection="none"
+                    variant="tonal"
+                    size="s"
+                    shape="round"
+                    aria-label="ページ送り"
+                    onAction={(event) => {
+                        const index = event.detail.index
+                        if (index === 0) onPageChange(1)
+                        else if (index === 1) onPageChange(page - 1)
+                        else if (index === 2) setMenuOpen((value) => !value)
+                        else if (index === 3) onPageChange(page + 1)
+                        else if (index === 4) onPageChange(totalPages)
+                    }}
+                >
+                    <ButtonGroupItem
+                        value="first"
+                        icon={iconMarkup(firstPage)}
+                        aria-label="最初へ"
+                        disabled={page === 1}
+                    />
+                    <ButtonGroupItem
+                        value="prev"
+                        icon={iconMarkup(chevronLeft)}
+                        aria-label="前へ"
+                        disabled={page === 1}
+                    />
+                    <ButtonGroupItem
+                        value="page"
+                        icon={iconMarkup(unfoldMore)}
+                        label={String(page)}
+                        aria-label={`${page}ページ目。ページを選ぶ`}
+                    />
+                    <ButtonGroupItem
+                        value="next"
+                        icon={iconMarkup(chevronRight)}
+                        aria-label="次へ"
+                        disabled={page === totalPages}
+                    />
+                    <ButtonGroupItem
+                        value="last"
+                        icon={iconMarkup(lastPage)}
+                        aria-label="最後へ"
+                        disabled={page === totalPages}
+                    />
+                </ButtonGroup>
+            </div>
             <PageMenu
-                open={open}
+                anchor={anchor}
+                open={menuOpen}
                 page={page}
                 totalPages={totalPages}
-                onSelect={(next) => {
-                    onPageChange(next)
-                    setOpen(false)
-                }}
+                onClose={() => setMenuOpen(false)}
+                onSelect={(next) => onPageChange(next)}
             />
         </div>
     )

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { deleteMember } from '~/features/members/api/delete-member'
 import { getMembers } from '~/features/members/api/get-members'
 import { filterMembersByName, type Member } from '~/features/members/model/member'
 
@@ -34,14 +35,14 @@ export function useMembers() {
         await fetchMembers()
     }, [fetchMembers])
 
-    // 保存・削除は会員一覧 API（#83）ができるまで画面の state だけで反映する
-    const updateMember = useCallback((member: Member) => {
-        setMembers((current) => current.map((row) => (row.id === member.id ? member : row)))
-    }, [])
-
-    const removeMember = useCallback((id: string) => {
-        setMembers((current) => current.filter((row) => row.id !== id))
-    }, [])
+    // 削除は会員一覧 API（#83）ができるまで、ダミーのストアから消して取り直す
+    const removeMember = useCallback(
+        async (id: string) => {
+            await deleteMember(id)
+            await fetchMembers()
+        },
+        [fetchMembers],
+    )
 
     const results = useMemo(() => filterMembersByName(members, query), [members, query])
 
@@ -53,7 +54,6 @@ export function useMembers() {
         reload,
         query,
         search: setQuery,
-        updateMember,
         removeMember,
     }
 }

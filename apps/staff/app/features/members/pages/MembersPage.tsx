@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { ErrorMessage, LoadingMessage } from '~/components/ui/AsyncState'
 import { MemberDeleteDialog } from '~/features/members/components/MemberDeleteDialog'
-import { MemberDetailDialog } from '~/features/members/components/MemberDetailDialog'
 import { MemberRowMenu } from '~/features/members/components/MemberRowMenu'
 import { useMembers } from '~/features/members/hooks/useMembers'
 import type { Member } from '~/features/members/model/member'
@@ -14,10 +14,9 @@ import { formatDate } from '~/features/shared/lib/format'
 
 const DEFAULT_PAGE_SIZE = 10
 
-/** 一覧の列。行末はメニューにして、詳細・編集・削除を選べるようにする。 */
+/** 一覧の列。行末はメニューにして、詳細と削除を選べるようにする。 */
 function memberColumns(handlers: {
     onDetail: (member: Member) => void
-    onEdit: (member: Member) => void
     onDelete: (member: Member) => void
 }): DataColumn<Member>[] {
     return [
@@ -53,7 +52,6 @@ function memberColumns(handlers: {
             render: (member) => (
                 <MemberRowMenu
                     onDetail={() => handlers.onDetail(member)}
-                    onEdit={() => handlers.onEdit(member)}
                     onDelete={() => handlers.onDelete(member)}
                 />
             ),
@@ -62,10 +60,9 @@ function memberColumns(handlers: {
 }
 
 export function MembersPage() {
-    const { members, loading, error, reload, search, updateMember, removeMember } = useMembers()
+    const navigate = useNavigate()
+    const { members, loading, error, reload, search, removeMember } = useMembers()
     const [keyword, setKeyword] = useState('')
-    const [selected, setSelected] = useState<Member | null>(null)
-    const [startEditing, setStartEditing] = useState(false)
     const [deleting, setDeleting] = useState<Member | null>(null)
     const [notice, setNotice] = useState<string | null>(null)
     const [page, setPage] = useState(1)
@@ -75,23 +72,19 @@ export function MembersPage() {
     const currentPage = Math.min(page, totalPages)
     const pageRows = members.slice((currentPage - 1) * pageSize, currentPage * pageSize)
 
-    const openDetail = useCallback((member: Member) => {
-        setStartEditing(false)
-        setSelected(member)
-    }, [])
-    const openEdit = useCallback((member: Member) => {
-        setStartEditing(true)
-        setSelected(member)
-    }, [])
+    const openDetail = useCallback(
+        (member: Member) => navigate(`/members/${member.id}`),
+        [navigate],
+    )
     const openDelete = useCallback((member: Member) => setDeleting(member), [])
     const columns = useMemo(
-        () => memberColumns({ onDetail: openDetail, onEdit: openEdit, onDelete: openDelete }),
-        [openDetail, openEdit, openDelete],
+        () => memberColumns({ onDetail: openDetail, onDelete: openDelete }),
+        [openDetail, openDelete],
     )
 
-    function confirmDelete() {
+    async function confirmDelete() {
         if (!deleting) return
-        removeMember(deleting.id)
+        await removeMember(deleting.id)
         setNotice(`「${deleting.name}」を削除しました。`)
         setDeleting(null)
     }
@@ -139,21 +132,10 @@ export function MembersPage() {
                 />
             )}
 
-            {selected && (
-                <MemberDetailDialog
-                    member={selected}
-                    startEditing={startEditing}
-                    onClose={() => setSelected(null)}
-                    onSave={(updated) => {
-                        updateMember(updated)
-                        setNotice(`「${updated.name}」を保存しました。`)
-                    }}
-                />
-            )}
             <MemberDeleteDialog
                 member={deleting}
                 onCancel={() => setDeleting(null)}
-                onConfirm={confirmDelete}
+                onConfirm={() => void confirmDelete()}
             />
             <Feedback message={notice} onClose={() => setNotice(null)} />
         </>

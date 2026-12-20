@@ -57,8 +57,17 @@ export function MemberDetailDialog({
         save()
     }
 
+    const headline = editing ? 'ユーザー情報の編集' : 'ユーザー詳細'
+
     return (
-        <Dialog open headline={editing ? 'ユーザー情報の編集' : 'ユーザー詳細'} onClose={onClose}>
+        <Dialog
+            open
+            aria-label={headline}
+            headline={
+                editing ? headline : <MemberDetailHeadline title={headline} onEdit={startEdit} />
+            }
+            onClose={onClose}
+        >
             {editing ? (
                 <form onSubmit={submit} className="grid gap-4">
                     <MemberEditFields values={values} onChange={setValues} />
@@ -71,7 +80,7 @@ export function MemberDetailDialog({
                     <button type="submit" hidden />
                 </form>
             ) : (
-                <MemberDetailBody member={current} onEdit={startEdit} />
+                <MemberDetailBody member={current} />
             )}
             {editing ? (
                 <>
@@ -91,31 +100,35 @@ export function MemberDetailDialog({
     )
 }
 
-/** 詳細表示。上に編集への入り口を置く。 */
-function MemberDetailBody({ member, onEdit }: { member: Member; onEdit: () => void }) {
+/** 見出しと編集の入り口を同じ行に置く。 */
+function MemberDetailHeadline({ title, onEdit }: { title: string; onEdit: () => void }) {
     return (
-        <div className="grid gap-4">
-            <div className="flex justify-end">
-                <Button variant="tonal" size="s" icon={iconMarkup(editIcon)} onClick={onEdit}>
-                    編集
-                </Button>
-            </div>
-            <dl className="grid grid-cols-[8rem_1fr] gap-x-4 gap-y-3 text-sm">
-                <Item label="ユーザーID">{member.id}</Item>
-                <Item label="ユーザー名">
-                    {member.name}
-                    <span className="ml-2 text-xs text-admin-muted-foreground">{member.kana}</span>
-                </Item>
-                <Item label="メールアドレス">{member.email}</Item>
-                <Item label="電話番号">{member.phone}</Item>
-                <Item label="登録日">{formatDate(member.registeredAt)}</Item>
-                <Item label="最終予約日">
-                    {member.lastReservedAt ? formatDate(member.lastReservedAt) : '—'}
-                </Item>
-                <Item label="予約回数">{member.reservationCount}回</Item>
-                <Item label="状態">{MEMBER_STATUS_LABELS[member.status]}</Item>
-            </dl>
-        </div>
+        <span className="flex items-center justify-between gap-4">
+            <span>{title}</span>
+            <Button variant="tonal" size="s" icon={iconMarkup(editIcon)} onClick={onEdit}>
+                編集
+            </Button>
+        </span>
+    )
+}
+
+function MemberDetailBody({ member }: { member: Member }) {
+    return (
+        <dl className="grid grid-cols-[8rem_1fr] gap-x-4 gap-y-3 text-sm">
+            <Item label="ユーザーID">{member.id}</Item>
+            <Item label="ユーザー名">
+                {member.name}
+                <span className="ml-2 text-xs text-admin-muted-foreground">{member.kana}</span>
+            </Item>
+            <Item label="メールアドレス">{member.email}</Item>
+            <Item label="電話番号">{member.phone}</Item>
+            <Item label="登録日">{formatDate(member.registeredAt)}</Item>
+            <Item label="最終予約日">
+                {member.lastReservedAt ? formatDate(member.lastReservedAt) : '—'}
+            </Item>
+            <Item label="予約回数">{member.reservationCount}回</Item>
+            <Item label="状態">{MEMBER_STATUS_LABELS[member.status]}</Item>
+        </dl>
     )
 }
 

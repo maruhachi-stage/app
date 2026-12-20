@@ -7,8 +7,10 @@ import { FilterChips } from '~/features/shared/components/FilterControls'
 import { CheckboxField } from '~/features/shared/components/FormFields'
 import { PageHeader } from '~/features/shared/components/PageHeader'
 import { StatusBadge } from '~/features/shared/components/StatusBadge'
+import { TablePagination } from '~/features/shared/components/TablePagination'
 
 const DEFAULT_CATEGORIES = ['パンフレット', 'グッズ', 'アパレル', 'フード', 'ドリンク']
+const DEFAULT_PAGE_SIZE = 10
 
 type ProductsPageProps = {
     products: readonly Product[]
@@ -23,6 +25,8 @@ export function ProductsPage({
 }: ProductsPageProps) {
     const [category, setCategory] = useState('すべて')
     const [onlyLow, setOnlyLow] = useState(false)
+    const [page, setPage] = useState(1)
+    const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
     const categoryOptions = ['すべて', ...categories]
     const lowCount = products.filter((product) => product.status === '要発注').length
     const outCount = products.filter((product) => product.status === '在庫切れ').length
@@ -35,6 +39,9 @@ export function ProductsPage({
             ),
         [products, category, onlyLow],
     )
+    const totalPages = Math.max(1, Math.ceil(rows.length / pageSize))
+    const currentPage = Math.min(page, totalPages)
+    const pageRows = rows.slice((currentPage - 1) * pageSize, currentPage * pageSize)
 
     const columns = useMemo<DataColumn<Product>[]>(
         () => [
@@ -121,19 +128,40 @@ export function ProductsPage({
                 <FilterChips
                     value={category}
                     options={categoryOptions.map((x) => ({ value: x, label: x }))}
-                    onChange={setCategory}
+                    onChange={(value) => {
+                        setCategory(value)
+                        setPage(1)
+                    }}
                     ariaLabel="カテゴリで絞り込む"
                 />
-                <CheckboxField checked={onlyLow} onChange={setOnlyLow}>
+                <CheckboxField
+                    checked={onlyLow}
+                    onChange={(checked) => {
+                        setOnlyLow(checked)
+                        setPage(1)
+                    }}
+                >
                     要発注のみ表示
                 </CheckboxField>
             </AppCard>
             <DataTable
                 columns={columns}
-                rows={rows}
+                rows={pageRows}
                 rowKey={(x) => x.code}
                 label="商品一覧"
                 emptyText="該当する商品がありません"
+                footer={
+                    <TablePagination
+                        page={currentPage}
+                        pageSize={pageSize}
+                        total={rows.length}
+                        onPageChange={setPage}
+                        onPageSizeChange={(size) => {
+                            setPageSize(size)
+                            setPage(1)
+                        }}
+                    />
+                }
             />
         </div>
     )

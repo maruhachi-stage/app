@@ -21,6 +21,12 @@ export type StaffStage = {
   lastEndsAt: Date | null
 }
 
+/** スタッフが編集できる作品の項目。 */
+export type StaffStageUpdate = Pick<
+  StaffStage,
+  'title' | 'description' | 'durationMin' | 'status' | 'playwright' | 'director'
+>
+
 export type StaffStageSchedule = {
   scheduleId: number
   screenName: string

@@ -12,9 +12,9 @@
  *   イベント: 中スクリーン × 週末 に夜 1 公演 (18:00〜22:00)
  */
 
-import { and, asc, eq, gte, lt } from 'drizzle-orm'
+import { and, asc, eq, gt, lt } from 'drizzle-orm'
 import type { Database } from '#infrastructure/database/database.js'
-import { schedules, screenings, screens } from '#infrastructure/database/schema.js'
+import { performances, screens, stages as stageTable } from '#infrastructure/database/schema.js'
 import { jstDateUtcRange } from '#lib/jst-date-range.js'
 
 // ─── 定数 ──────────────────────────────────────────────────────────────────
@@ -57,21 +57,30 @@ function jstMinToUtcDate(baseDate: Date, jstMin: number): Date {
 
 // ─── 既存チェック ──────────────────────────────────────────────────────────
 
-async function hasSchedule(db: Database, screenId: number, jstDateStr: string): Promise<boolean> {
+/** 対象日のスクリーンに入っている上映。非公開の枠も部屋を使うので含める。 */
+function findBooked(db: Database, screenId: number, jstDateStr: string) {
   const { start, end } = jstDateUtcRange(jstDateStr)
-  const [schedule] = await db
-    .select({ id: schedules.id })
-    .from(schedules)
+  return db
+    .select({ type: stageTable.kind, startsAt: performances.startsAt, endsAt: performances.endsAt })
+    .from(performances)
+    .innerJoin(stageTable, eq(performances.stageId, stageTable.id))
     .where(
       and(
-        eq(schedules.screenId, screenId),
-        eq(schedules.isPublic, true),
-        gte(schedules.startsAt, start),
-        lt(schedules.startsAt, end),
+        eq(performances.screenId, screenId),
+        lt(performances.startsAt, end),
+        gt(performances.endsAt, start),
       ),
     )
-    .limit(1)
-  return schedule !== undefined
+}
+
+/** 前後の入れ替え時間を含めて重なる上映を返す。 */
+function findConflict(booked: { startsAt: Date; endsAt: Date }[], startsAt: Date, endsAt: Date) {
+  const interval = INTERVAL_MIN * 60 * 1000
+  return booked.find(
+    (slot) =>
+      startsAt.getTime() < slot.endsAt.getTime() + interval &&
+      slot.startsAt.getTime() < endsAt.getTime() + interval,
+  )
 }
 
 // ─── 映画スケジュール生成 ────────────────────────────────────────────────────
@@ -87,7 +96,8 @@ async function seedMovieSchedules(
   let inserted = 0
 
   for (const screen of screens) {
-    if (await hasSchedule(db, screen.id, jstDateStr)) continue
+    const booked = await findBooked(db, screen.id, jstDateStr)
+    if (booked.some((slot) => slot.type === 'movie')) continue
 
     const rand = makeRand(
       screen.id * 10007 + dayOffset * 997 + targetDate.getUTCMonth() * 31 + targetDate.getUTCDate(),
@@ -100,9 +110,7 @@ async function seedMovieSchedules(
     let curMin = HOUR_START * 60 + Math.floor(rand() * 5) * 15
     let prevMovieId = -1
 
-    for (let loop = 0; loop < 10; loop++) {
-      if (curMin >= HOUR_END * 60) break
-
+    while (curMin < HOUR_END * 60) {
       const candidates =
         shuffled.length > 1 ? shuffled.filter((m) => m.id !== prevMovieId) : shuffled
       const movie = candidates[Math.floor(rand() * candidates.length)]
@@ -110,11 +118,20 @@ async function seedMovieSchedules(
       const endMin = curMin + movie.duration_min
       if (endMin > HOUR_END * 60) break
 
-      await db.insert(schedules).values({
-        screeningId: movie.id,
+      const startsAt = jstMinToUtcDate(targetDate, curMin)
+      const endsAt = jstMinToUtcDate(targetDate, endMin)
+      const conflict = findConflict(booked, startsAt, endsAt)
+      if (conflict) {
+        // 先に入っている上映が終わったあとから、続きを埋める
+        curMin += Math.ceil((conflict.endsAt.getTime() - startsAt.getTime()) / 60000) + INTERVAL_MIN
+        continue
+      }
+
+      await db.insert(performances).values({
+        stageId: movie.id,
         screenId: screen.id,
-        startsAt: jstMinToUtcDate(targetDate, curMin),
-        endsAt: jstMinToUtcDate(targetDate, endMin),
+        startsAt,
+        endsAt,
         isPublic: true,
       })
       inserted++
@@ -159,27 +176,15 @@ async function seedStageSchedules(
   const endMin = startMin + stage.duration_min
 
   if (endMin <= HOUR_END * 60) {
-    // この時間帯にスケジュールが既にあるか確認（映画と別チェック）
-    const [existingStageSchedule] = await db
-      .select({ id: schedules.id })
-      .from(schedules)
-      .innerJoin(screenings, eq(schedules.screeningId, screenings.id))
-      .where(
-        and(
-          eq(schedules.screenId, screen.id),
-          eq(schedules.isPublic, true),
-          eq(screenings.type, 'stage'),
-          gte(schedules.startsAt, jstDateUtcRange(jstDateStr).start),
-          lt(schedules.startsAt, jstDateUtcRange(jstDateStr).end),
-        ),
-      )
-      .limit(1)
-    if (existingStageSchedule === undefined) {
-      await db.insert(schedules).values({
-        screeningId: stage.id,
+    const startsAt = jstMinToUtcDate(targetDate, startMin)
+    const endsAt = jstMinToUtcDate(targetDate, endMin)
+    const booked = await findBooked(db, screen.id, jstDateStr)
+    if (!booked.some((slot) => slot.type === 'play') && !findConflict(booked, startsAt, endsAt)) {
+      await db.insert(performances).values({
+        stageId: stage.id,
         screenId: screen.id,
-        startsAt: jstMinToUtcDate(targetDate, startMin),
-        endsAt: jstMinToUtcDate(targetDate, endMin),
+        startsAt,
+        endsAt,
         isPublic: true,
       })
       inserted++
@@ -202,9 +207,8 @@ async function seedEventSchedules(
 ): Promise<number> {
   if (events.length === 0) return 0
 
-  // JSTで曜日を判定 (0=日, 6=土)
-  const jstDate = new Date(targetDate.getTime() + 9 * 60 * 60 * 1000)
-  const dow = jstDate.getUTCDay()
+  // targetDate はJSTの日付を表す (0=日, 6=土)
+  const dow = targetDate.getUTCDay()
   const isWeekend = dow === 0 || dow === 6
   if (!isWeekend) return 0
 
@@ -221,27 +225,18 @@ async function seedEventSchedules(
 
   if (endMin > HOUR_END * 60) return 0
 
-  const [existingEventSchedule] = await db
-    .select({ id: schedules.id })
-    .from(schedules)
-    .innerJoin(screenings, eq(schedules.screeningId, screenings.id))
-    .where(
-      and(
-        eq(schedules.screenId, screen.id),
-        eq(schedules.isPublic, true),
-        eq(screenings.type, 'event'),
-        gte(schedules.startsAt, jstDateUtcRange(jstDateStr).start),
-        lt(schedules.startsAt, jstDateUtcRange(jstDateStr).end),
-      ),
-    )
-    .limit(1)
-  if (existingEventSchedule !== undefined) return 0
+  const startsAt = jstMinToUtcDate(targetDate, startMin)
+  const endsAt = jstMinToUtcDate(targetDate, endMin)
+  const booked = await findBooked(db, screen.id, jstDateStr)
+  if (booked.some((slot) => slot.type === 'event') || findConflict(booked, startsAt, endsAt)) {
+    return 0
+  }
 
-  await db.insert(schedules).values({
-    screeningId: event.id,
+  await db.insert(performances).values({
+    stageId: event.id,
     screenId: screen.id,
-    startsAt: jstMinToUtcDate(targetDate, startMin),
-    endsAt: jstMinToUtcDate(targetDate, endMin),
+    startsAt,
+    endsAt,
     isPublic: true,
   })
   return 1
@@ -253,10 +248,10 @@ export async function seedSchedules(db: Database): Promise<void> {
   try {
     // now_showing の上映アイテムを種別ごとに取得
     const allRows = await db
-      .select({ id: screenings.id, type: screenings.type, durationMin: screenings.durationMin })
-      .from(screenings)
-      .where(eq(screenings.status, 'now_showing'))
-      .orderBy(asc(screenings.id))
+      .select({ id: stageTable.id, type: stageTable.kind, durationMin: stageTable.durationMin })
+      .from(stageTable)
+      .where(eq(stageTable.status, 'now_showing'))
+      .orderBy(asc(stageTable.id))
     if (allRows.length === 0) {
       console.log('[seedSchedules] now_showingの上映アイテムがないためスキップ')
       return
@@ -266,7 +261,7 @@ export async function seedSchedules(db: Database): Promise<void> {
       .filter((r) => r.type === 'movie')
       .map((r) => ({ id: r.id, duration_min: r.durationMin }))
     const stages = allRows
-      .filter((r) => r.type === 'stage')
+      .filter((r) => r.type === 'play')
       .map((r) => ({ id: r.id, duration_min: r.durationMin }))
     const events = allRows
       .filter((r) => r.type === 'event')
@@ -289,25 +284,11 @@ export async function seedSchedules(db: Database): Promise<void> {
     let totalInserted = 0
 
     for (let dayOffset = 0; dayOffset < DAYS_AHEAD; dayOffset++) {
-      const targetDate = new Date()
+      // JSTの対象日を UTC 00:00 の Date で表す
+      const targetDate = new Date(Date.now() + 9 * 60 * 60 * 1000)
       targetDate.setUTCHours(0, 0, 0, 0)
       targetDate.setUTCDate(targetDate.getUTCDate() + dayOffset)
-
-      // JSTの日付文字列
-      const jstDate = new Date(targetDate.getTime() + 9 * 60 * 60 * 1000)
-      const jstDateStr = jstDate.toISOString().slice(0, 10)
-
-      // 映画スケジュール生成
-      if (movies.length > 0) {
-        totalInserted += await seedMovieSchedules(
-          db,
-          movies,
-          movieScreens,
-          targetDate,
-          jstDateStr,
-          dayOffset,
-        )
-      }
+      const jstDateStr = targetDate.toISOString().slice(0, 10)
 
       // 舞台スケジュール生成
       totalInserted += await seedStageSchedules(
@@ -328,6 +309,18 @@ export async function seedSchedules(db: Database): Promise<void> {
         jstDateStr,
         dayOffset,
       )
+
+      // 映画スケジュール生成
+      if (movies.length > 0) {
+        totalInserted += await seedMovieSchedules(
+          db,
+          movies,
+          movieScreens,
+          targetDate,
+          jstDateStr,
+          dayOffset,
+        )
+      }
     }
 
     if (totalInserted > 0) {

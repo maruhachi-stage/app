@@ -20,7 +20,7 @@ export function SidebarAccount({
     return (
         <>
             <div
-                className="mx-5 mb-3 flex h-14 min-h-14 flex-none cursor-pointer items-center gap-2.5 overflow-hidden rounded-full bg-white/[0.06] px-2.5 backdrop-blur-sm transition-colors duration-300 ease-out hover:bg-white/[0.1]"
+                className="mx-5 mb-3 flex h-14 min-h-14 flex-none cursor-pointer items-center gap-2.5 overflow-hidden rounded-m3-full bg-white/[0.06] px-2.5 backdrop-blur-sm transition-colors duration-300 ease-out hover:bg-white/[0.1]"
                 tabIndex={0}
                 role="button"
                 aria-haspopup="menu"
@@ -35,7 +35,7 @@ export function SidebarAccount({
                 }}
             >
                 <span
-                    className="grid size-9 flex-none place-items-center rounded-full bg-white/[0.08] text-sm font-black text-admin-foreground backdrop-blur-sm"
+                    className="grid size-9 flex-none place-items-center rounded-m3-full bg-white/[0.08] text-sm font-black text-admin-foreground backdrop-blur-sm"
                     aria-hidden
                 >
                     {staff.displayName.slice(0, 1)}

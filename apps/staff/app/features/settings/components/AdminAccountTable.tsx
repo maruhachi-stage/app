@@ -1,3 +1,7 @@
+import { Button } from 'material/react'
+import { SelectField } from '~/features/shared/components/FormFields'
+import { StatusBadge, type StatusTone } from '~/features/shared/components/StatusBadge'
+import { Table, td, th } from '~/features/shared/components/Table'
 import {
     ADMIN_ACCOUNT_STATUS_LABELS,
     type AdminAccount,
@@ -14,6 +18,12 @@ type AdminAccountTableProps = {
     onResendInvite: (account: AdminAccount) => void
 }
 
+const STATUS_TONE: Record<AdminAccountStatus, StatusTone> = {
+    active: 'success',
+    invited: 'warning',
+    disabled: 'default',
+}
+
 export function AdminAccountTable({
     accounts,
     roles,
@@ -21,94 +31,69 @@ export function AdminAccountTable({
     onToggleDisabled,
     onResendInvite,
 }: AdminAccountTableProps) {
+    const roleOptions = roles.map((role) => ({ value: role.id, label: role.name }))
     return (
-        <div className="admin-table-wrap">
-            <table className="admin-table">
-                <thead>
-                    <tr>
-                        <th>メールアドレス</th>
-                        <th>ロール</th>
-                        <th>最終ログイン</th>
-                        <th>状態</th>
-                        <th className="text-right">操作</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {accounts.map((account) => (
-                        <tr key={account.id}>
-                            <td className="font-bold">{account.email}</td>
-                            <td>
-                                <select
-                                    aria-label={`${account.email}のロール`}
-                                    value={account.roleId}
-                                    disabled={account.status === 'disabled'}
-                                    onChange={(event) =>
-                                        onChangeRole(account.id, event.target.value)
-                                    }
-                                    className="input h-9 w-40 px-2 text-sm disabled:opacity-50"
+        <Table label="管理者アカウント">
+            <thead>
+                <tr>
+                    <th className={th}>メールアドレス</th>
+                    <th className={th}>ロール</th>
+                    <th className={th}>最終ログイン</th>
+                    <th className={th}>状態</th>
+                    <th className={`${th} text-right`}>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {accounts.map((account) => (
+                    <tr key={account.id}>
+                        <td className={`${td} font-bold`}>{account.email}</td>
+                        <td className={td}>
+                            <SelectField
+                                ariaLabel={`${account.email}のロール`}
+                                value={account.roleId}
+                                disabled={account.status === 'disabled'}
+                                options={roleOptions}
+                                onChange={(roleId) => onChangeRole(account.id, roleId)}
+                                className="w-40"
+                            />
+                        </td>
+                        <td className={`${td} whitespace-nowrap`}>
+                            {account.lastLoginAt ? formatDateTime(account.lastLoginAt) : '—'}
+                        </td>
+                        <td className={td}>
+                            <StatusBadge tone={STATUS_TONE[account.status]}>
+                                {ADMIN_ACCOUNT_STATUS_LABELS[account.status]}
+                            </StatusBadge>
+                        </td>
+                        <td className={`${td} text-right`}>
+                            {account.status === 'invited' ? (
+                                <Button
+                                    variant="text"
+                                    size="s"
+                                    onClick={() => onResendInvite(account)}
                                 >
-                                    {roles.map((role) => (
-                                        <option key={role.id} value={role.id}>
-                                            {role.name}
-                                        </option>
-                                    ))}
-                                </select>
-                            </td>
-                            <td className="whitespace-nowrap">
-                                {account.lastLoginAt ? formatDateTime(account.lastLoginAt) : '—'}
-                            </td>
-                            <td>
-                                <StatusBadge status={account.status} />
-                            </td>
-                            <td className="text-right">
-                                {account.status === 'invited' ? (
-                                    <button
-                                        type="button"
-                                        onClick={() => onResendInvite(account)}
-                                        className="secondary-button h-8 px-3 text-xs whitespace-nowrap"
-                                    >
-                                        招待を再送
-                                    </button>
-                                ) : (
-                                    <button
-                                        type="button"
-                                        onClick={() => onToggleDisabled(account.id)}
-                                        className="secondary-button h-8 px-3 text-xs whitespace-nowrap"
-                                    >
-                                        {account.status === 'disabled' ? '有効化' : '無効化'}
-                                    </button>
-                                )}
-                            </td>
-                        </tr>
-                    ))}
-                    {accounts.length === 0 && (
-                        <tr>
-                            <td
-                                colSpan={5}
-                                className="py-10 text-center text-admin-muted-foreground"
-                            >
-                                該当する管理者がいません
-                            </td>
-                        </tr>
-                    )}
-                </tbody>
-            </table>
-        </div>
-    )
-}
-
-const BADGE_CLASSES: Record<AdminAccountStatus, string> = {
-    active: 'bg-admin-muted text-admin-foreground',
-    invited: 'bg-admin-accent text-admin-accent-foreground',
-    disabled: 'border border-admin-border text-admin-muted-foreground',
-}
-
-function StatusBadge({ status }: { status: AdminAccountStatus }) {
-    return (
-        <span
-            className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap ${BADGE_CLASSES[status]}`}
-        >
-            {ADMIN_ACCOUNT_STATUS_LABELS[status]}
-        </span>
+                                    招待を再送
+                                </Button>
+                            ) : (
+                                <Button
+                                    variant="text"
+                                    size="s"
+                                    onClick={() => onToggleDisabled(account.id)}
+                                >
+                                    {account.status === 'disabled' ? '有効化' : '無効化'}
+                                </Button>
+                            )}
+                        </td>
+                    </tr>
+                ))}
+                {accounts.length === 0 && (
+                    <tr>
+                        <td colSpan={5} className="py-10 text-center text-admin-muted-foreground">
+                            該当する管理者がいません
+                        </td>
+                    </tr>
+                )}
+            </tbody>
+        </Table>
     )
 }

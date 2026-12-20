@@ -46,7 +46,7 @@ export function AppShell({ staff, onLogout }: { staff: AuthenticatedStaff; onLog
                 onToggle={toggle}
                 onLogout={onLogout}
             />
-            <div className="relative mt-2 flex h-[calc(100dvh-0.5rem)] min-w-0 flex-1 flex-col overflow-hidden rounded-tl-3xl bg-[linear-gradient(180deg,#1a1f29_0%,#11141b_100%)]">
+            <div className="relative mt-2 flex h-[calc(100dvh-0.5rem)] min-w-0 flex-1 flex-col overflow-hidden rounded-tl-m3-xl bg-[linear-gradient(180deg,#1a1f29_0%,#11141b_100%)]">
                 <main ref={mainRef} className="min-h-0 flex-1 overflow-y-auto px-5 pt-6 pb-8">
                     <Outlet context={{ staff } satisfies AppLayoutContext} />
                 </main>

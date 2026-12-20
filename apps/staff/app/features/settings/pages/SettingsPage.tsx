@@ -1,16 +1,21 @@
-import { FiPlus } from 'react-icons/fi'
-import { Link } from 'react-router'
+import addIcon from '@material-symbols/svg-400/outlined/add.svg?raw'
+import { Button } from 'material/react'
+import { useNavigate } from 'react-router'
 import { ErrorMessage, LoadingMessage } from '~/components/ui/AsyncState'
-import { Notice } from '~/components/ui/Notice'
-import { PageHeader, SectionHeader } from '~/components/ui/PageHeader'
 import { AdminAccountTable } from '~/features/settings/components/AdminAccountTable'
 import { PermissionTable } from '~/features/settings/components/PermissionTable'
 import { RoleList } from '~/features/settings/components/RoleList'
 import { countAccountsByRole } from '~/features/settings/model/role'
 import { useSettings } from '~/features/settings/hooks/useSettings'
+import { AppCard } from '~/features/shared/components/AppCard'
+import { Feedback } from '~/features/shared/components/Feedback'
+import { SearchField } from '~/features/shared/components/FormFields'
+import { PageHeader, SectionHeader } from '~/features/shared/components/PageHeader'
+import { iconMarkup } from '~/features/shared/model/icon-markup'
 import { MOCK_NOTICE } from '~/features/shared/model/mock-notice'
 
 export function SettingsPage() {
+    const navigate = useNavigate()
     const settings = useSettings()
     const { selectedRole, permissions, notify } = settings
 
@@ -18,19 +23,18 @@ export function SettingsPage() {
         <PageHeader
             title="設定"
             actions={
-                <div className="flex flex-wrap gap-2">
-                    <Link to="/screens" className="secondary-button">
+                <>
+                    <Button variant="tonal" onClick={() => navigate('/screens')}>
                         スクリーン・座席
-                    </Link>
-                    <button
-                        type="button"
+                    </Button>
+                    <Button
+                        variant="filled"
+                        icon={iconMarkup(addIcon)}
                         onClick={() => notify(`管理者の招待は未実装です。${MOCK_NOTICE}`)}
-                        className="primary-button"
                     >
-                        <FiPlus />
                         管理者を招待
-                    </button>
-                </div>
+                    </Button>
+                </>
             }
         />
     )
@@ -53,29 +57,32 @@ export function SettingsPage() {
     return (
         <>
             {header}
-            <Notice message={settings.notice} onClose={() => notify('')} />
+            <Feedback message={settings.notice} onClose={() => notify('')} />
 
             <div className="grid gap-8 lg:grid-cols-[270px_minmax(0,1fr)]">
                 <section aria-labelledby="role-list-title">
-                    <div className="mb-3 flex items-center justify-between">
-                        <h2 id="role-list-title" className="text-base font-bold">
-                            ロール一覧
-                        </h2>
-                        <button
-                            type="button"
-                            onClick={() => notify(`ロールの追加は未実装です。${MOCK_NOTICE}`)}
-                            className="secondary-button h-8 px-3 text-xs"
-                        >
-                            <FiPlus />
-                            追加
-                        </button>
-                    </div>
-                    <RoleList
-                        roles={settings.roles}
-                        selectedRoleId={selectedRole?.id ?? null}
-                        countOf={(roleId) => countAccountsByRole(settings.accounts, roleId)}
-                        onSelect={settings.selectRole}
+                    <SectionHeader
+                        id="role-list-title"
+                        title="ロール一覧"
+                        actions={
+                            <Button
+                                variant="text"
+                                size="s"
+                                icon={iconMarkup(addIcon)}
+                                onClick={() => notify(`ロールの追加は未実装です。${MOCK_NOTICE}`)}
+                            >
+                                追加
+                            </Button>
+                        }
                     />
+                    <AppCard className="p-2">
+                        <RoleList
+                            roles={settings.roles}
+                            selectedRoleId={selectedRole?.id ?? null}
+                            countOf={(roleId) => countAccountsByRole(settings.accounts, roleId)}
+                            onSelect={settings.selectRole}
+                        />
+                    </AppCard>
                 </section>
 
                 {selectedRole && permissions && (
@@ -87,22 +94,20 @@ export function SettingsPage() {
                             onToggle={settings.toggle}
                         />
                         <div className="mt-4 flex justify-end gap-3">
-                            <button
-                                type="button"
+                            <Button
+                                variant="text"
                                 disabled={!settings.permissionsChanged}
                                 onClick={settings.resetPermissions}
-                                className="secondary-button"
                             >
                                 元に戻す
-                            </button>
-                            <button
-                                type="button"
+                            </Button>
+                            <Button
+                                variant="filled"
                                 disabled={!settings.permissionsChanged}
                                 onClick={settings.savePermissions}
-                                className="primary-button"
                             >
                                 権限を保存
-                            </button>
+                            </Button>
                         </div>
                     </section>
                 )}
@@ -112,16 +117,14 @@ export function SettingsPage() {
                 <SectionHeader
                     title="管理者アカウント"
                     actions={
-                        <label className="w-full sm:w-72">
-                            <span className="sr-only">メールアドレスで検索</span>
-                            <input
-                                type="search"
+                        <div className="w-full sm:w-72">
+                            <SearchField
                                 value={settings.accountQuery}
-                                onChange={(event) => settings.setAccountQuery(event.target.value)}
+                                onChange={settings.setAccountQuery}
                                 placeholder="メールアドレスで検索"
-                                className="input h-10"
+                                ariaLabel="メールアドレスで検索"
                             />
-                        </label>
+                        </div>
                     }
                 />
                 <AdminAccountTable

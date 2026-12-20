@@ -46,7 +46,10 @@ export function useStageDetail(stageId: number | null) {
         await fetchDetail()
     }, [fetchDetail])
 
-    return { detail, loading, notFound, error, reload }
+    /** 表示を保ったまま取り直す（保存のあとなど）。 */
+    const refresh = useCallback(() => fetchDetail(), [fetchDetail])
+
+    return { detail, loading, notFound, error, reload, refresh }
 }
 
 /** 同じ種別の作品を先に、ほかの作品を後ろに並べる。 */

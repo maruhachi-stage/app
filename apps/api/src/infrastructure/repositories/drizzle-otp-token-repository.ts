@@ -1,6 +1,6 @@
 import { and, desc, eq, gt } from 'drizzle-orm'
 import type { Database } from '#infrastructure/database/database.js'
-import { otpTokens } from '#infrastructure/database/schema.js'
+import { memberOtpChallenges } from '#infrastructure/database/schema.js'
 import type { OtpPurpose, OtpToken } from '#domain/entities/otp-token.js'
 import type { OtpTokenRepository } from '#domain/interfaces/repositories/otp-token-repository.js'
 
@@ -15,12 +15,12 @@ export class DrizzleOtpTokenRepository implements OtpTokenRepository {
     const since = new Date(Date.now() - sinceSeconds * 1000)
     const [row] = await this.db
       .select()
-      .from(otpTokens)
+      .from(memberOtpChallenges)
       .where(
         and(
-          eq(otpTokens.memberId, memberId),
-          eq(otpTokens.purpose, purpose),
-          gt(otpTokens.createdAt, since),
+          eq(memberOtpChallenges.memberId, memberId),
+          eq(memberOtpChallenges.purpose, purpose),
+          gt(memberOtpChallenges.createdAt, since),
         ),
       )
       .limit(1)
@@ -33,31 +33,36 @@ export class DrizzleOtpTokenRepository implements OtpTokenRepository {
     purpose: OtpPurpose,
     expiresAt: Date,
   ): Promise<void> {
-    await this.db.insert(otpTokens).values({ memberId, tokenHash, purpose, expiresAt })
+    await this.db.insert(memberOtpChallenges).values({ memberId, tokenHash, purpose, expiresAt })
   }
 
   async findLatest(memberId: number, purpose: OtpPurpose): Promise<OtpToken | null> {
     const [row] = await this.db
       .select()
-      .from(otpTokens)
-      .where(and(eq(otpTokens.memberId, memberId), eq(otpTokens.purpose, purpose)))
-      .orderBy(desc(otpTokens.createdAt))
+      .from(memberOtpChallenges)
+      .where(
+        and(eq(memberOtpChallenges.memberId, memberId), eq(memberOtpChallenges.purpose, purpose)),
+      )
+      .orderBy(desc(memberOtpChallenges.createdAt))
       .limit(1)
     return row ? this.token(row) : null
   }
 
   async recordFailure(id: number, failedAttempts: number, lockedUntil?: Date): Promise<void> {
     await this.db
-      .update(otpTokens)
+      .update(memberOtpChallenges)
       .set(lockedUntil ? { failedAttempts, lockedUntil } : { failedAttempts })
-      .where(eq(otpTokens.id, id))
+      .where(eq(memberOtpChallenges.id, id))
   }
 
   async markUsed(id: number): Promise<void> {
-    await this.db.update(otpTokens).set({ usedAt: new Date() }).where(eq(otpTokens.id, id))
+    await this.db
+      .update(memberOtpChallenges)
+      .set({ usedAt: new Date() })
+      .where(eq(memberOtpChallenges.id, id))
   }
 
-  private token(row: typeof otpTokens.$inferSelect): OtpToken {
+  private token(row: typeof memberOtpChallenges.$inferSelect): OtpToken {
     return {
       id: row.id,
       memberId: row.memberId,

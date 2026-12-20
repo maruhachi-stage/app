@@ -35,18 +35,12 @@ describe('route validation', () => {
     expect(((await notAnId.json()) as ErrorBody).error.code).toBe('VALIDATION_ERROR')
   })
 
-  it('validates the enum filters of the stage and product lists', async () => {
+  it('validates the enum filter of the stage list', async () => {
     const stages = await SELF.fetch(`${ORIGIN}/api/stages?type=event`)
     expect(stages.status).toBe(200)
 
     const badStage = await SELF.fetch(`${ORIGIN}/api/stages?type=concert`)
     expect(badStage.status).toBe(400)
-
-    const products = await SELF.fetch(`${ORIGIN}/api/products?category=goods`)
-    expect(products.status).toBe(200)
-
-    const badProduct = await SELF.fetch(`${ORIGIN}/api/products?category=bogus`)
-    expect(badProduct.status).toBe(400)
   })
 
   it('answers VALIDATION_ERROR for a body it cannot parse', async () => {

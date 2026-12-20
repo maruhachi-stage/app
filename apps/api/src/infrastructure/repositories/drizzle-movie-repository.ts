@@ -1,24 +1,18 @@
 import { and, asc, desc, eq, gte, lt, sql } from 'drizzle-orm'
 import type { Database } from '#infrastructure/database/database.js'
-import { schedules, screens, screenings } from '#infrastructure/database/schema.js'
+import { performances, screens, stages } from '#infrastructure/database/schema.js'
 import type { Movie } from '#domain/entities/movie.js'
 import type { MovieSchedule } from '#domain/entities/movie-schedule.js'
 import type { PublicSchedule } from '#domain/entities/public-schedule.js'
 import type { MovieRepository } from '#domain/interfaces/repositories/movie-repository.js'
 import { jstDateUtcRange } from '#lib/jst-date-range.js'
-import { screeningThumbnail } from './screening-thumbnail.js'
-
-const remainingSeats = (now: Date) => sql<number>`${screens.totalSeats} - COALESCE((
-  SELECT COUNT(*) FROM reservation_seats rs
-  JOIN reservations r ON r.id = rs.reservation_id
-  WHERE rs.schedule_id = ${schedules.id}
-    AND (r.status = 'confirmed' OR (r.status = 'pending' AND r.expires_at > ${now.getTime()}))
-), 0)`
+import { remainingSeats, screenTotalSeats } from './remaining-seats.js'
+import { apiStageType, stagePoster } from './stage-columns.js'
 
 const hasPublicScheduleOn = (date: string) => {
   const { start, end } = jstDateUtcRange(date)
-  return sql`${screenings.id} IN (
-    SELECT DISTINCT screening_id FROM schedules
+  return sql`${stages.id} IN (
+    SELECT DISTINCT stage_id FROM performances
     WHERE is_public = 1 AND starts_at >= ${start.getTime()} AND starts_at < ${end.getTime()}
   )`
 }
@@ -33,22 +27,22 @@ export class DrizzleMovieRepository implements MovieRepository {
     status?: Movie['status']
     date?: string
   }): Promise<Movie[]> {
-    const conditions = [eq(screenings.type, 'movie')]
-    if (status) conditions.push(eq(screenings.status, status))
+    const conditions = [eq(stages.kind, 'movie')]
+    if (status) conditions.push(eq(stages.status, status))
     if (date) conditions.push(hasPublicScheduleOn(date))
 
     const rows = await this.db
       .select({
-        id: screenings.id,
-        title: screenings.title,
-        description: screenings.description,
-        durationMin: screenings.durationMin,
-        status: screenings.status,
-        thumbnailFilename: screeningThumbnail,
+        id: stages.id,
+        title: stages.title,
+        description: stages.description,
+        durationMin: stages.durationMin,
+        status: stages.status,
+        thumbnailFilename: stagePoster,
       })
-      .from(screenings)
+      .from(stages)
       .where(and(...conditions))
-      .orderBy(desc(screenings.createdAt))
+      .orderBy(desc(stages.createdAt))
 
     return rows.map((row) => ({ ...row, status: row.status as Movie['status'] }))
   }
@@ -56,39 +50,39 @@ export class DrizzleMovieRepository implements MovieRepository {
   async findMovieById(movieId: number): Promise<Movie | null> {
     const [row] = await this.db
       .select({
-        id: screenings.id,
-        title: screenings.title,
-        description: screenings.description,
-        durationMin: screenings.durationMin,
-        status: screenings.status,
-        thumbnailFilename: screeningThumbnail,
+        id: stages.id,
+        title: stages.title,
+        description: stages.description,
+        durationMin: stages.durationMin,
+        status: stages.status,
+        thumbnailFilename: stagePoster,
       })
-      .from(screenings)
-      .where(and(eq(screenings.id, movieId), eq(screenings.type, 'movie')))
+      .from(stages)
+      .where(and(eq(stages.id, movieId), eq(stages.kind, 'movie')))
 
     return row ? { ...row, status: row.status as Movie['status'] } : null
   }
 
   async findSchedulesByMovieId(movieId: number, date?: string): Promise<MovieSchedule[]> {
-    const conditions = [eq(schedules.screeningId, movieId), eq(schedules.isPublic, true)]
+    const conditions = [eq(performances.stageId, movieId), eq(performances.isPublic, true)]
     if (date) {
       const { start, end } = jstDateUtcRange(date)
-      conditions.push(gte(schedules.startsAt, start), lt(schedules.startsAt, end))
+      conditions.push(gte(performances.startsAt, start), lt(performances.startsAt, end))
     }
 
     const rows = await this.db
       .select({
-        scheduleId: schedules.id,
+        scheduleId: performances.id,
         screenName: screens.name,
-        startsAt: schedules.startsAt,
-        endsAt: schedules.endsAt,
+        startsAt: performances.startsAt,
+        endsAt: performances.endsAt,
         remainingSeats: remainingSeats(new Date()),
-        totalSeats: screens.totalSeats,
+        totalSeats: screenTotalSeats,
       })
-      .from(schedules)
-      .innerJoin(screens, eq(screens.id, schedules.screenId))
+      .from(performances)
+      .innerJoin(screens, eq(screens.id, performances.screenId))
       .where(and(...conditions))
-      .orderBy(asc(schedules.startsAt))
+      .orderBy(asc(performances.startsAt))
 
     return rows.map((row) => ({
       ...row,
@@ -100,22 +94,22 @@ export class DrizzleMovieRepository implements MovieRepository {
   async findPublicScheduleById(scheduleId: number): Promise<PublicSchedule | null> {
     const [row] = await this.db
       .select({
-        scheduleId: schedules.id,
-        type: screenings.type,
-        screeningId: schedules.screeningId,
-        title: screenings.title,
-        thumbnailFilename: screeningThumbnail,
-        durationMin: screenings.durationMin,
+        scheduleId: performances.id,
+        type: apiStageType,
+        screeningId: performances.stageId,
+        title: stages.title,
+        thumbnailFilename: stagePoster,
+        durationMin: stages.durationMin,
         screenName: screens.name,
-        startsAt: schedules.startsAt,
-        endsAt: schedules.endsAt,
+        startsAt: performances.startsAt,
+        endsAt: performances.endsAt,
         remainingSeats: remainingSeats(new Date()),
-        totalSeats: screens.totalSeats,
+        totalSeats: screenTotalSeats,
       })
-      .from(schedules)
-      .innerJoin(screenings, eq(screenings.id, schedules.screeningId))
-      .innerJoin(screens, eq(screens.id, schedules.screenId))
-      .where(and(eq(schedules.id, scheduleId), eq(schedules.isPublic, true)))
+      .from(performances)
+      .innerJoin(stages, eq(stages.id, performances.stageId))
+      .innerJoin(screens, eq(screens.id, performances.screenId))
+      .where(and(eq(performances.id, scheduleId), eq(performances.isPublic, true)))
 
     if (!row) return null
     const isMovie = row.type === 'movie'

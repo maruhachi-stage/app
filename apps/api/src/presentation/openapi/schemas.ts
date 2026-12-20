@@ -7,7 +7,6 @@ import {
   createReservationRequestSchema,
   cancelReservationRequestSchema,
 } from '#application/dto/reservation-dto.js'
-import { posSaleRequestSchema } from '#application/dto/pos-dto.js'
 import {
   staffLoginRequestSchema,
   staffVerifyOtpRequestSchema,
@@ -27,9 +26,11 @@ import {
 } from '#application/dto/staff-auth.js'
 import { staffOverviewSchema } from '#application/dto/staff-dto.js'
 import {
+  createStaffStageRequestSchema,
   staffStageDetailSchema,
   staffStageListSchema,
-  createStaffStageRequestSchema,
+  staffStageUpdateRequestSchema,
+  staffStageUpdateResponseSchema,
 } from '#application/dto/staff-stage-dto.js'
 
 export const requestSchemas = {
@@ -40,12 +41,12 @@ export const requestSchemas = {
   HoldRequest: holdRequestSchema,
   CreateReservationRequest: createReservationRequestSchema,
   CancelReservationRequest: cancelReservationRequestSchema,
-  PosSaleRequest: posSaleRequestSchema,
   StaffLoginRequest: staffLoginRequestSchema,
   StaffOtpVerifyRequest: staffVerifyOtpRequestSchema,
   StaffChangePasswordRequest: staffChangePasswordRequestSchema,
   StaffCreateAccountRequest: staffCreateAccountRequestSchema,
   StaffUpdateAccountRequest: staffUpdateAccountRequestSchema,
+  StaffStageUpdateRequest: staffStageUpdateRequestSchema,
   CreateStaffStageRequest: createStaffStageRequestSchema,
 }
 
@@ -59,6 +60,7 @@ const responseSchemas = {
   StaffOverview: staffOverviewSchema,
   StaffStageList: staffStageListSchema,
   StaffStageDetail: staffStageDetailSchema,
+  StaffStageUpdateResponse: staffStageUpdateResponseSchema,
   StaffAccountsResponse: staffAccountsResponseSchema,
   StaffCreateAccountResponse: staffCreateAccountResponseSchema,
   StaffUpdateAccountResponse: staffUpdateAccountResponseSchema,

@@ -1,6 +1,6 @@
 ﻿import { staffApiPaths } from '~/features/shared/model/staff-api-paths'
 import type { Stage } from '~/features/stages/model/stage'
-import type { StageDetail, StageScreening } from '~/features/stages/model/stage-detail'
+import type { StageDetail, StageScreening, StageUpdate } from '~/features/stages/model/stage-detail'
 import { apiRequest } from '~/lib/api-client'
 
 export type { Stage } from '~/features/stages/model/stage'
@@ -18,6 +18,7 @@ type StageScheduleResponse = {
 
 type StageDetailResponse = {
     stage: StageResponse
+    registeredStatus: StageDetail['registeredStatus']
     upcomingSchedules: StageScheduleResponse[]
 }
 
@@ -32,8 +33,17 @@ export async function getStageDetail(stageId: number): Promise<StageDetail> {
     const response = await apiRequest<StageDetailResponse>(`${staffApiPaths.stages}/${stageId}`)
     return {
         stage: toStage(response.stage),
+        registeredStatus: response.registeredStatus,
         screenings: response.upcomingSchedules.map(toScreening),
     }
+}
+
+/** 作品の基本情報の更新。 */
+export async function updateStage(stageId: number, input: StageUpdate): Promise<void> {
+    await apiRequest(`${staffApiPaths.stages}/${stageId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(input),
+    })
 }
 
 function toStage(response: StageResponse): Stage {

@@ -44,23 +44,6 @@ export type StageIdParams = z.infer<typeof stageIdParamsSchema>
 export const screenIdParamsSchema = z.object({ screenId: positiveId })
 export type ScreenIdParams = z.infer<typeof screenIdParamsSchema>
 
-export const productListQuerySchema = z.object({
-  category: optionalQueryString(z.enum(['goods', 'food', 'drink', 'set'])),
-})
-export type ProductListQuery = z.infer<typeof productListQuerySchema>
-
-export const productIdParamsSchema = z.object({ productId: z.string().min(1) })
-export type ProductIdParams = z.infer<typeof productIdParamsSchema>
-
-/** `limit` is clamped rather than rejected, which is how the sales list always behaved. */
-const limitQuery = z.coerce
-  .number()
-  .default(10)
-  .transform((limit) => Math.min(Math.max(Math.trunc(limit), 1), 50))
-
-export const posSaleListQuerySchema = z.object({ limit: limitQuery })
-export type PosSaleListQuery = z.infer<typeof posSaleListQuerySchema>
-
 export const staffIdParamsSchema = z.object({ staffId: positiveId })
 export type StaffIdParams = z.infer<typeof staffIdParamsSchema>
 

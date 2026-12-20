@@ -6,7 +6,7 @@ import { iconMarkup } from '~/features/shared/model/icon-markup'
 import { stageDetailPath } from '~/features/stages/model/stage-detail'
 import type { Stage } from '~/features/stages/model/stage'
 
-/** 一覧の行末メニュー。編集で詳細ページへ、削除は確認ダイアログへ渡す。 */
+/** 一覧の行末メニュー。詳細で詳細ページへ、削除は確認ダイアログへ渡す。 */
 export function StageRowMenu({ stage, onDelete }: { stage: Stage; onDelete: () => void }) {
     const [open, setOpen] = useState(false)
     const [anchor, setAnchor] = useState<HTMLElement | null>(null)
@@ -28,12 +28,12 @@ export function StageRowMenu({ stage, onDelete }: { stage: Stage; onDelete: () =
                 aria-label="操作メニュー"
                 onClose={() => setOpen(false)}
                 onSelect={(event) => {
-                    if (event.detail.value === 'edit') navigate(stageDetailPath(stage))
+                    if (event.detail.value === 'detail') navigate(stageDetailPath(stage))
                     if (event.detail.value === 'delete') onDelete()
                     setOpen(false)
                 }}
             >
-                <MenuItem value="edit" label="編集" />
+                <MenuItem value="detail" label="詳細" />
                 <MenuItem value="delete" label="削除" />
             </Menu>
         </>

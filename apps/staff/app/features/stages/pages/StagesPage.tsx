@@ -1,8 +1,10 @@
-import { Snackbar } from 'material/react'
+import { Button } from 'material/react'
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { useNavigate } from 'react-router'
 import { DataTable, type DataColumn } from '~/features/shared/components/DataTable'
-import { Badge, PageHeader } from '~/components/ui/ManagementUi'
+import { Feedback } from '~/features/shared/components/Feedback'
+import { PageHeader } from '~/features/shared/components/PageHeader'
+import { StatusBadge } from '~/features/shared/components/StatusBadge'
 import { TablePagination } from '~/features/shared/components/TablePagination'
 import { StageDeleteDialog } from '~/features/stages/components/StageDeleteDialog'
 import { StageFilters } from '~/features/stages/components/StageFilters'
@@ -52,7 +54,9 @@ function stageColumns(onDelete: (stage: Stage) => void): DataColumn<Stage>[] {
             header: '状態',
             sortKey: 'status',
             width: '120px',
-            render: (x) => <Badge tone={badgeTone[x.status]}>{STAGE_STATUS_LABEL[x.status]}</Badge>,
+            render: (x) => (
+                <StatusBadge tone={badgeTone[x.status]}>{STAGE_STATUS_LABEL[x.status]}</StatusBadge>
+            ),
         },
         {
             key: 'duration',
@@ -79,6 +83,7 @@ function stageColumns(onDelete: (stage: Stage) => void): DataColumn<Stage>[] {
 }
 
 export function StagesPage({ items }: StagesPageProps) {
+    const navigate = useNavigate()
     const [rows, setRows] = useState<readonly Stage[]>(items)
     const [query, setQuery] = useState('')
     const [type, setType] = useState<'all' | StageType>('all')
@@ -123,16 +128,15 @@ export function StagesPage({ items }: StagesPageProps) {
             <PageHeader
                 title="ステージ"
                 description="上映・公演する作品情報を管理します"
-                action={
-                    <div className="flex gap-3">
-                        <Link to="/stages/new" className="secondary-button">
-                        追加
-                        </Link>
-
-                        <Link to="/pricing" className="secondary-button">
-                        料金
-                        </Link>
-                    </div>
+                actions={
+                    <>
+                        <Button variant="tonal" onClick={() => navigate('/stages/new')}>
+                            追加
+                        </Button>
+                        <Button variant="tonal" onClick={() => navigate('/pricing')}>
+                            料金
+                        </Button>
+                    </>
                 }
             />
 
@@ -192,12 +196,7 @@ export function StagesPage({ items }: StagesPageProps) {
                 onCancel={() => setPendingDelete(null)}
                 onConfirm={confirmDelete}
             />
-            <Snackbar
-                open={notice !== null}
-                message={notice ?? ''}
-                duration="short"
-                onClose={() => setNotice(null)}
-            />
+            <Feedback message={notice} onClose={() => setNotice(null)} />
         </div>
     )
 }

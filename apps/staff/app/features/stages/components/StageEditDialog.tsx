@@ -1,0 +1,147 @@
+import { Button, Dialog } from 'material/react'
+import { useState, type FormEvent } from 'react'
+import { STAGE_TYPE_LABEL, type Stage } from '~/features/stages/model/stage'
+import {
+    StageEditFields,
+    type StageFieldsProps,
+} from '~/features/stages/components/StageEditFields'
+import type { StageUpdate } from '~/features/stages/model/stage-detail'
+import { ApiError } from '~/lib/api-client'
+
+/** 保存に失敗したときの表示。API のメッセージは英語なので画面では使わない。 */
+function saveErrorMessage(cause: unknown): string {
+    if (cause instanceof ApiError) {
+        if (cause.status === 403) return 'この作品を編集する権限がありません'
+        if (cause.status === 400) return '入力内容を確認してください'
+    }
+    return '保存に失敗しました。時間をおいてもう一度お試しください'
+}
+
+/** 作品の基本情報の編集。保存に失敗したら入力を残したままエラーを出す。 */
+export function StageEditDialog({
+    stage,
+    status,
+    onClose,
+    onSave,
+}: {
+    stage: Stage
+    status: StageUpdate['status']
+    onClose: () => void
+    onSave: (input: StageUpdate) => Promise<void>
+}) {
+    const [saving, setSaving] = useState(false)
+    const [error, setError] = useState('')
+    const [title, setTitle] = useState(stage.title)
+    const [description, setDescription] = useState(stage.description)
+    const [durationMin, setDurationMin] = useState(String(stage.durationMin))
+    const [statusValue, setStatusValue] = useState(status)
+    const [playwright, setPlaywright] = useState(stage.playwright ?? '')
+    const [director, setDirector] = useState(stage.director ?? '')
+
+    async function save() {
+        if (!title.trim()) {
+            setError('タイトルを入力してください')
+            return
+        }
+        setSaving(true)
+        setError('')
+        try {
+            await onSave({
+                title: title.trim(),
+                description: description.trim(),
+                durationMin: Number(durationMin),
+                status: statusValue,
+                // 種別に無い欄はフォームに出さないので、登録済みの値をそのまま送る
+                playwright: stage.type === 'event' ? stage.playwright : playwright || null,
+                director: stage.type === 'event' ? stage.director : director || null,
+            })
+        } catch (cause) {
+            setError(saveErrorMessage(cause))
+            setSaving(false)
+        }
+    }
+
+    function close() {
+        if (!saving) onClose()
+    }
+
+    const fields: StageFieldsProps = {
+        stage,
+        title,
+        onTitleChange: setTitle,
+        description,
+        onDescriptionChange: setDescription,
+        durationMin,
+        onDurationMinChange: setDurationMin,
+        status: statusValue,
+        onStatusChange: setStatusValue,
+        playwright,
+        onPlaywrightChange: setPlaywright,
+        director,
+        onDirectorChange: setDirector,
+    }
+
+    return (
+        <StageEditView
+            {...fields}
+            headline={`${STAGE_TYPE_LABEL[stage.type]}情報の編集`}
+            saving={saving}
+            error={error}
+            onClose={close}
+            onSubmit={(event) => {
+                event.preventDefault()
+                void save()
+            }}
+            onSave={() => void save()}
+        />
+    )
+}
+
+type StageEditViewProps = StageFieldsProps & {
+    headline: string
+    saving: boolean
+    error: string
+    onClose: () => void
+    onSubmit: (event: FormEvent<HTMLFormElement>) => void
+    onSave: () => void
+}
+
+function StageEditView({
+    headline,
+    saving,
+    error,
+    onClose,
+    onSubmit,
+    onSave,
+    ...fields
+}: StageEditViewProps) {
+    return (
+        <Dialog
+            open
+            headline={headline}
+            onClose={onClose}
+            no-close-on-escape={saving}
+            no-close-on-scrim-click={saving}
+        >
+            <form onSubmit={onSubmit} className="grid gap-4">
+                <StageEditFields {...fields} />
+                <p className="text-xs text-admin-muted-foreground">
+                    上映時間を変えても、登録済みの上映の時刻は変わりません。
+                </p>
+                {error && (
+                    <p role="alert" className="text-sm font-bold text-admin-danger">
+                        {error}
+                    </p>
+                )}
+                {/* 入力欄で Enter を押したときの送信先。M3 のボタンは既定の送信ボタンにならない */}
+                <button type="submit" hidden disabled={saving} />
+            </form>
+            <Button slot="actions" variant="text" onClick={onClose} disabled={saving}>
+                キャンセル
+            </Button>
+            <Button slot="actions" variant="filled" onClick={onSave} disabled={saving}>
+                {saving ? '保存中…' : '保存'}
+            </Button>
+        </Dialog>
+    )
+}

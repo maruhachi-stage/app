@@ -113,6 +113,15 @@ describe('stage API', () => {
     expect(res.status).toBe(200)
   })
 
+  it('requires a staff session to update a stage', async () => {
+    const res = await SELF.fetch(`${ORIGIN}/api/v1/staff/stages/1`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json', origin: ORIGIN },
+      body: '{}',
+    })
+    expect(res.status).toBe(401)
+  })
+
   it('requires a staff session for the staff stage list', async () => {
     const res = await SELF.fetch(`${ORIGIN}/api/v1/staff/stages`)
     expect(res.status).toBe(401)

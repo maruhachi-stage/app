@@ -1,13 +1,24 @@
 import { and, asc, desc, eq, gte, sql } from 'drizzle-orm'
 import type { Database } from '#infrastructure/database/database.js'
-import { schedules, screens, screenings } from '#infrastructure/database/schema.js'
-import type { StaffStage, StaffStageSchedule } from '#domain/entities/staff-stage.js'
+import type { BatchItem } from 'drizzle-orm/batch'
+import {
+  parties,
+  performances,
+  screens,
+  stageCredits,
+  stages,
+} from '#infrastructure/database/schema.js'
+import type {
+  StaffStage,
+  StaffStageSchedule,
+  StaffStageUpdate,
+} from '#domain/entities/staff-stage.js'
 import type {
   StaffStageRepository,
   CreateStageInput,
 } from '#domain/interfaces/repositories/staff-stage-repository.js'
-import { remainingSeats } from './remaining-seats.js'
-import { screeningThumbnail } from './screening-thumbnail.js'
+import { remainingSeats, screenTotalSeats } from './remaining-seats.js'
+import { apiStageType, stageCreditName, stagePoster, toStageKind } from './stage-columns.js'
 
 type StaffStageRow = Omit<StaffStage, 'firstStartsAt' | 'lastEndsAt'> & {
   firstStartsAt: number | null
@@ -26,13 +37,78 @@ export class DrizzleStaffStageRepository implements StaffStageRepository {
   constructor(private readonly db: Database) {}
 
   async findAll(): Promise<StaffStage[]> {
-    const rows = await this.selectStages().orderBy(desc(screenings.createdAt), desc(screenings.id))
+    const rows = await this.selectStages().orderBy(desc(stages.createdAt), desc(stages.id))
     return rows.map(toStaffStage)
   }
 
   async findById(stageId: number): Promise<StaffStage | null> {
-    const [row] = await this.selectStages().where(eq(screenings.id, stageId))
+    const [row] = await this.selectStages().where(eq(stages.id, stageId))
     return row ? toStaffStage(row) : null
+  }
+
+  async create(input: CreateStageInput): Promise<number> {
+    const [created] = await this.db
+      .insert(stages)
+      .values({
+        kind: toStageKind(input.type),
+        title: input.title,
+        description: input.description,
+        durationMin: input.durationMin,
+        status: input.status,
+      })
+      .returning({ id: stages.id })
+
+    return created.id
+  }
+
+  async update(stageId: number, input: StaffStageUpdate): Promise<boolean> {
+    const { playwright, director, ...columns } = input
+    const rows = await this.db
+      .update(stages)
+      .set(columns)
+      .where(eq(stages.id, stageId))
+      .returning({ id: stages.id })
+    if (rows.length === 0) return false
+
+    // 監督・脚本は関係者として持つ。D1 に対話型 transaction がないため、
+    // 先に関係者を用意してから、役割ごとの付け替えを1つの batch で行う。
+    const credits = [
+      { role: 'director' as const, name: director },
+      { role: 'playwright' as const, name: playwright },
+    ]
+    const statements: BatchItem<'sqlite'>[] = []
+    for (const { role, name } of credits) {
+      statements.push(
+        this.db
+          .delete(stageCredits)
+          .where(and(eq(stageCredits.stageId, stageId), eq(stageCredits.role, role))),
+      )
+      if (name) {
+        const partyId = await this.findOrCreatePerson(name)
+        statements.push(this.db.insert(stageCredits).values({ stageId, partyId, role }))
+      }
+    }
+    await this.db.batch(statements as [BatchItem<'sqlite'>, ...BatchItem<'sqlite'>[]])
+    return true
+  }
+
+  /** 同じ名前の人がいればその人を、いなければ新しく登録した人を返す。 */
+  private async findOrCreatePerson(name: string): Promise<number> {
+    const existing = await this.db
+      .select({ id: parties.id })
+      .from(parties)
+      .where(and(eq(parties.kind, 'person'), eq(parties.name, name)))
+      .orderBy(asc(parties.id))
+      .limit(1)
+      .get()
+    if (existing) return existing.id
+    const created = await this.db
+      .insert(parties)
+      .values({ kind: 'person', name })
+      .returning({ id: parties.id })
+      .get()
+    if (!created) throw new Error('Failed to create party')
+    return created.id
   }
 
   async findUpcomingSchedules(
@@ -42,17 +118,17 @@ export class DrizzleStaffStageRepository implements StaffStageRepository {
   ): Promise<StaffStageSchedule[]> {
     const rows = await this.db
       .select({
-        scheduleId: schedules.id,
+        scheduleId: performances.id,
         screenName: screens.name,
-        startsAt: schedules.startsAt,
-        endsAt: schedules.endsAt,
-        totalSeats: screens.totalSeats,
+        startsAt: performances.startsAt,
+        endsAt: performances.endsAt,
+        totalSeats: screenTotalSeats,
         remainingSeats: remainingSeats(new Date()),
       })
-      .from(schedules)
-      .innerJoin(screens, eq(screens.id, schedules.screenId))
-      .where(and(eq(schedules.screeningId, stageId), gte(schedules.startsAt, from)))
-      .orderBy(asc(schedules.startsAt))
+      .from(performances)
+      .innerJoin(screens, eq(screens.id, performances.screenId))
+      .where(and(eq(performances.stageId, stageId), gte(performances.startsAt, from)))
+      .orderBy(asc(performances.startsAt))
       .limit(limit)
     return rows.map((row) => ({
       ...row,
@@ -65,38 +141,21 @@ export class DrizzleStaffStageRepository implements StaffStageRepository {
   private selectStages() {
     return this.db
       .select({
-        id: screenings.id,
-        type: screenings.type,
-        title: screenings.title,
-        description: screenings.description,
-        durationMin: screenings.durationMin,
-        thumbnailFilename: screeningThumbnail,
-        status: screenings.status,
-        playwright: screenings.playwright,
-        director: screenings.director,
-        firstStartsAt: sql<number | null>`MIN(${schedules.startsAt})`,
-        lastEndsAt: sql<number | null>`MAX(${schedules.endsAt})`,
+        id: stages.id,
+        type: apiStageType,
+        title: stages.title,
+        description: stages.description,
+        durationMin: stages.durationMin,
+        thumbnailFilename: stagePoster,
+        status: stages.status,
+        playwright: stageCreditName('playwright'),
+        director: stageCreditName('director'),
+        firstStartsAt: sql<number | null>`MIN(${performances.startsAt})`,
+        lastEndsAt: sql<number | null>`MAX(${performances.endsAt})`,
       })
-      .from(screenings)
-      .leftJoin(schedules, eq(schedules.screeningId, screenings.id))
-      .groupBy(screenings.id)
+      .from(stages)
+      .leftJoin(performances, eq(performances.stageId, stages.id))
+      .groupBy(stages.id)
       .$dynamic()
-  }
-
-
-
-  async create(input: CreateStageInput): Promise<number> {
-    const [created] = await this.db
-      .insert(screenings)
-      .values({
-        title: input.title,
-        type: input.type,
-        status: input.status,
-        durationMin: input.durationMin,
-        description: input.description,
-      })
-      .returning({ id: screenings.id })
-
-    return created.id
   }
 }

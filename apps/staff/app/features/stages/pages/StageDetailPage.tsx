@@ -1,7 +1,11 @@
-import { Card } from 'material/react'
-import { FiArrowLeft, FiCalendar, FiFilm, FiUsers } from 'react-icons/fi'
-import { Link } from 'react-router'
-import { Badge } from '~/components/ui/ManagementUi'
+import arrowBackIcon from '@material-symbols/svg-400/outlined/arrow_back.svg?raw'
+import editIcon from '@material-symbols/svg-400/outlined/edit.svg?raw'
+import { Button } from 'material/react'
+import { FiCalendar, FiFilm, FiUsers } from 'react-icons/fi'
+import { useNavigate } from 'react-router'
+import { AppCard } from '~/features/shared/components/AppCard'
+import { StatusBadge } from '~/features/shared/components/StatusBadge'
+import { iconMarkup } from '~/features/shared/model/icon-markup'
 import { StageRelatedCarousel } from '~/features/stages/components/StageRelatedCarousel'
 import {
     EMPTY_VALUE,
@@ -27,7 +31,7 @@ const statusTone: Record<StageStatus, 'success' | 'warning' | 'default'> = {
 
 /**
  * 種別ごとの詳細項目。配給・キャスト・劇団などは DB にまだ無いため「—」を出す
- * （登録・編集を作るときに API と一緒に足す）。
+ * （編集できるのは監督・脚本・演出だけ。ほかの項目は DB に足すときに一緒に対応する）。
  */
 function infoRows(stage: Stage): { label: string; value: string }[] {
     const value = (text: string | null) => text || EMPTY_VALUE
@@ -66,10 +70,10 @@ function StageHero({ stage, code }: { stage: Stage; code: string }) {
                 <img
                     src={stage.thumbnailUrl}
                     alt={`${stage.title}のポスター`}
-                    className="mx-auto aspect-[3/4] w-full max-w-[200px] rounded-2xl object-cover sm:mx-0 sm:max-w-none"
+                    className="mx-auto aspect-[3/4] w-full max-w-[200px] rounded-m3-lg object-cover sm:mx-0 sm:max-w-none"
                 />
             ) : (
-                <div className="mx-auto flex aspect-[3/4] w-full max-w-[200px] flex-col items-center justify-center gap-2 rounded-2xl bg-admin-muted text-admin-muted-foreground sm:mx-0 sm:max-w-none">
+                <div className="mx-auto flex aspect-[3/4] w-full max-w-[200px] flex-col items-center justify-center gap-2 rounded-m3-lg bg-admin-muted text-admin-muted-foreground sm:mx-0 sm:max-w-none">
                     <Icon className="text-3xl" aria-hidden />
                     <span className="text-xs font-bold">ポスター未登録</span>
                 </div>
@@ -82,9 +86,9 @@ function StageHero({ stage, code }: { stage: Stage; code: string }) {
                     <h1 className="mt-1 text-3xl font-black">{stage.title}</h1>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                    <Badge tone={statusTone[stage.status]}>
+                    <StatusBadge tone={statusTone[stage.status]}>
                         {STAGE_STATUS_LABEL[stage.status]}
-                    </Badge>
+                    </StatusBadge>
                 </div>
                 <dl className="grid max-w-md grid-cols-[5rem_1fr] gap-y-2 text-sm">
                     <dt className="font-bold text-admin-muted-foreground">公開期間</dt>
@@ -103,7 +107,7 @@ function StageHero({ stage, code }: { stage: Stage; code: string }) {
 /** 上映スケジュール（スクリーン・時間・満席率）。 */
 function ScreeningCard({ screenings }: { screenings: readonly StageScreening[] }) {
     return (
-        <Card variant="filled" className="p-5">
+        <AppCard>
             <div className="flex items-baseline justify-between gap-4">
                 <h2 className="text-lg font-black">上映スケジュール</h2>
                 <span className="text-xs font-bold text-admin-muted-foreground">満席率</span>
@@ -117,7 +121,7 @@ function ScreeningCard({ screenings }: { screenings: readonly StageScreening[] }
                     {screenings.map((screening) => (
                         <li
                             key={screening.id}
-                            className="flex items-center justify-between gap-4 rounded-lg px-2 py-3"
+                            className="flex items-center justify-between gap-4 rounded-m3-sm px-2 py-3"
                         >
                             <div>
                                 <p className="font-black">{screening.screen}</p>
@@ -125,14 +129,14 @@ function ScreeningCard({ screenings }: { screenings: readonly StageScreening[] }
                                     {screening.time}
                                 </p>
                             </div>
-                            <Badge tone={screening.rate > 80 ? 'danger' : 'success'}>
+                            <StatusBadge tone={screening.rate > 80 ? 'danger' : 'success'}>
                                 {screening.rate}%
-                            </Badge>
+                            </StatusBadge>
                         </li>
                     ))}
                 </ul>
             )}
-        </Card>
+        </AppCard>
     )
 }
 
@@ -142,25 +146,37 @@ export function StageDetailPage({
     code,
     screenings,
     related,
+    onEdit,
 }: {
     stage: Stage
     code: string
     screenings: readonly StageScreening[]
     related: readonly Stage[]
+    /** 編集できないときは渡さない */
+    onEdit?: () => void
 }) {
+    const navigate = useNavigate()
     return (
         <div className="space-y-6">
-            <Link
-                to="/stages"
-                className="inline-flex items-center gap-2 text-sm font-bold text-admin-muted-foreground hover:text-admin-foreground"
-            >
-                <FiArrowLeft aria-hidden /> ステージ一覧へ
-            </Link>
+            <div className="flex items-center justify-between gap-4">
+                <Button
+                    variant="text"
+                    icon={iconMarkup(arrowBackIcon)}
+                    onClick={() => navigate('/stages')}
+                >
+                    ステージ一覧へ
+                </Button>
+                {onEdit && (
+                    <Button variant="filled" icon={iconMarkup(editIcon)} onClick={onEdit}>
+                        編集
+                    </Button>
+                )}
+            </div>
 
             <StageHero stage={stage} code={code} />
 
             <div className="grid gap-6 lg:grid-cols-2">
-                <Card variant="filled" className="p-5">
+                <AppCard>
                     <h2 className="text-lg font-black">作品情報</h2>
                     <dl className="mt-4 grid grid-cols-[6rem_1fr] gap-y-3 text-sm">
                         {infoRows(stage).map((row) => (
@@ -172,7 +188,7 @@ export function StageDetailPage({
                             </div>
                         ))}
                     </dl>
-                </Card>
+                </AppCard>
                 <ScreeningCard screenings={screenings} />
             </div>
 

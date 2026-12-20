@@ -369,6 +369,20 @@ export const apiRoutes: ApiRoute[] = [
     response: ref('StaffStageList'),
   },
   {
+    method: 'post',
+    path: '/api/v1/staff/stages',
+    middleware: requireStaffPermission('staff.content.write'),
+    handler: (c) => c.get('container').staffStageController.create(c),
+    validators: [jsonBody(requestSchemas.CreateStaffStageRequest)],
+    operationId: 'createStaffStage',
+    summary: '新しい作品（映画・演劇・イベント）を登録する',
+    tags: ['Staff'],
+    requestBody: requestBody('CreateStaffStageRequest', '作品の登録情報'),
+    status: 201,
+    response: anyData,
+  },
+
+  {
     method: 'get',
     path: '/api/v1/staff/stages/:stageId',
     middleware: requireStaffPermission('staff.overview.read'),

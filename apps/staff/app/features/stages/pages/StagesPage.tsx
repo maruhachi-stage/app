@@ -129,9 +129,14 @@ export function StagesPage({ items }: StagesPageProps) {
                 title="ステージ"
                 description="上映・公演する作品情報を管理します"
                 actions={
-                    <Button variant="tonal" onClick={() => navigate('/pricing')}>
-                        料金
-                    </Button>
+                    <>
+                        <Button variant="tonal" onClick={() => navigate('/stages/new')}>
+                            追加
+                        </Button>
+                        <Button variant="tonal" onClick={() => navigate('/pricing')}>
+                            料金
+                        </Button>
+                    </>
                 }
             />
 

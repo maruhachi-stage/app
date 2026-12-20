@@ -26,6 +26,7 @@ import {
 } from '#application/dto/staff-auth.js'
 import { staffOverviewSchema } from '#application/dto/staff-dto.js'
 import {
+  createStaffStageRequestSchema,
   staffStageDetailSchema,
   staffStageListSchema,
   staffStageUpdateRequestSchema,
@@ -46,6 +47,7 @@ export const requestSchemas = {
   StaffCreateAccountRequest: staffCreateAccountRequestSchema,
   StaffUpdateAccountRequest: staffUpdateAccountRequestSchema,
   StaffStageUpdateRequest: staffStageUpdateRequestSchema,
+  CreateStaffStageRequest: createStaffStageRequestSchema,
 }
 
 const responseSchemas = {

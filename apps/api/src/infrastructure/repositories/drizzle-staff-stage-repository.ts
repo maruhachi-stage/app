@@ -13,9 +13,12 @@ import type {
   StaffStageSchedule,
   StaffStageUpdate,
 } from '#domain/entities/staff-stage.js'
-import type { StaffStageRepository } from '#domain/interfaces/repositories/staff-stage-repository.js'
+import type {
+  StaffStageRepository,
+  CreateStageInput,
+} from '#domain/interfaces/repositories/staff-stage-repository.js'
 import { remainingSeats, screenTotalSeats } from './remaining-seats.js'
-import { apiStageType, stageCreditName, stagePoster } from './stage-columns.js'
+import { apiStageType, stageCreditName, stagePoster, toStageKind } from './stage-columns.js'
 
 type StaffStageRow = Omit<StaffStage, 'firstStartsAt' | 'lastEndsAt'> & {
   firstStartsAt: number | null
@@ -41,6 +44,21 @@ export class DrizzleStaffStageRepository implements StaffStageRepository {
   async findById(stageId: number): Promise<StaffStage | null> {
     const [row] = await this.selectStages().where(eq(stages.id, stageId))
     return row ? toStaffStage(row) : null
+  }
+
+  async create(input: CreateStageInput): Promise<number> {
+    const [created] = await this.db
+      .insert(stages)
+      .values({
+        kind: toStageKind(input.type),
+        title: input.title,
+        description: input.description,
+        durationMin: input.durationMin,
+        status: input.status,
+      })
+      .returning({ id: stages.id })
+
+    return created.id
   }
 
   async update(stageId: number, input: StaffStageUpdate): Promise<boolean> {

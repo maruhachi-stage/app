@@ -17,6 +17,6 @@
     "@eslint/js": "^10.0.1",
     "@typescript-eslint/parser": "^8.74.0",
     "eslint": "^10.17.0",
-    "typescript": "^5.9.2"
+    "typescript": "^7.1.2"
   }
 }
